@@ -270,7 +270,8 @@
        only to this browser, and there was no way to sign out. -->
   <script type="module">
     import { signInWithGoogle, onAuthChange, signOutUser } from "./jsScripts/firebase.js";
-    import { confirmSignOut } from "./jsScripts/confirmDialog.js";
+    import { confirmAction, confirmSignOut } from "./jsScripts/confirmDialog.js";
+    import { everythingSaved } from "./jsScripts/utils.js";
 
     const accountButton = document.getElementById("accountButton");
     const accountMenu = document.getElementById("accountMenu");
@@ -311,6 +312,14 @@
     signOutButton.addEventListener("click", async () => {
       closeMenu();
       if (!(await confirmSignOut(accountButton))) return;
+      // The last thing typed may still be on its way to the account.
+      if (!(await everythingSaved()) && !(await confirmAction({
+        title: "Your latest changes aren't saved",
+        message: "They haven't reached your account, so signing out now would lose them.",
+        confirmLabel: "Sign out anyway",
+        cancelLabel: "Stay signed in",
+        returnFocus: accountButton,
+      }))) return;
       try {
         await signOutUser();
       } finally {

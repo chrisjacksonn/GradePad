@@ -301,13 +301,30 @@ export async function saveNow(key) {
   finishSave(null, false);
 }
 
+// Starts the save of every edit still waiting for one.
+function saveAllNow() {
+  [...waiting.keys()].forEach((key) => saveNow(key));
+}
+
+// Whether everything on the page is stored. Edits still waiting are started,
+// and they and any save already on its way get `ms` to land: false means that
+// one failed, or is still going. Signing out asks this first, because a save
+// that has not reached the account by then never will.
+export async function everythingSaved(ms = 4000) {
+  saveAllNow();
+  const giveUp = Date.now() + ms;
+  while (savingCount > 0 && Date.now() < giveUp) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  return savingCount === 0 && waiting.size === 0;
+}
+
 // Hiding the page is the last thing a browser is sure to tell it about,
 // whether the tab is being closed, reloaded or put behind another, so every
 // edit still waiting is started then. A guest's save is finished before the
 // page goes. An account's has to reach the network, and is lost if the page is
 // closed before it gets there.
 if (typeof document !== "undefined") {
-  const saveAllNow = () => [...waiting.keys()].forEach((key) => saveNow(key));
   window.addEventListener("pagehide", saveAllNow);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") saveAllNow();
