@@ -1,6 +1,6 @@
 import { calculateFinalGrade, calculateCurrentGPA } from './gradeCalc.js';
 import { setupMoveRowButton } from './dragDrop.js';
-import { toggleCollapse, showUndoToast, markSaving, markSaved, markSaveFailed, saveSoon, saveNow } from './utils.js';
+import { toggleCollapse, restoreFold, showUndoToast, markSaving, markSaved, markSaveFailed, saveSoon, saveNow } from './utils.js';
 import { attachSyllabusButtonListeners } from './modal.js';
 import { confirmAction } from './confirmDialog.js';
 import { saveCourse, saveEvaluation, deleteCourse, restoreCourse, deleteEvaluation } from './db.js';
@@ -19,8 +19,8 @@ function newEvalId() {
 // never something a user typed.
 export function evaluationRowHTML(placeholder = "") {
   return `
-    <td><input type="text"${placeholder ? ` placeholder="${placeholder}"` : ""}></td>
-    <td><input type="text" class="dueInput" placeholder="date"></td>
+    <td><input type="text" aria-label="Evaluation name"${placeholder ? ` placeholder="${placeholder}"` : ""}></td>
+    <td><input type="text" class="dueInput" aria-label="Due date" placeholder="date"></td>
     <td><input type="text" class="gradeInput" inputmode="decimal" aria-label="Mark, in percent"></td>
     <td><input type="text" class="weightInput" inputmode="decimal" aria-label="Weight, in percent"></td>
     <td><span class="lostOutput"></span></td>
@@ -148,6 +148,10 @@ async function restoreEvalRow(row, wrapper, semesterId, deleteSent) {
 export function attachEventListeners(wrapper) {
   const table = wrapper.querySelector("table");
   if (!table) return;
+
+  // A saved course is wired here once it has been given its id, which is the
+  // first moment it can be told whether it was left folded.
+  restoreFold(wrapper);
 
   // Every attachment below is guarded per element, so this can be called again
   // after rows are added (or on re-render) and it wires only the new elements
@@ -592,7 +596,7 @@ export function createNewTable(evaluations = []) {
       newTable.remove();
       calculateCurrentGPA();
       focusNext?.focus();
-      showUndoToast("Course deleted", async () => {
+      showUndoToast("Course removed", async () => {
         // Back in front of the first sheet made after this one, or in front of
         // "Add a course" when there is none. The sheet that stood next to it
         // is no guide: it may have been removed as well, and this one then

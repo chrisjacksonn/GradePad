@@ -1,10 +1,43 @@
+// Which courses are folded is remembered on this device, by course id. It is
+// a matter of how the page is laid out here, not part of the grades, so it
+// stays out of the saved gradebook and is not carried to other devices.
+const FOLDED_KEY = "gradepad_folded";
+
+function foldedIds() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(FOLDED_KEY));
+    return Array.isArray(ids) ? ids : [];
+  } catch (_) {
+    return [];
+  }
+}
+
 // Fold a course down to its title block and current mark, or open it again.
 // What a folded sheet shows is decided in the stylesheet, off table.collapsed.
 export function toggleCollapse(event) {
   const tableWrapper = event.target.closest(".table-wrapper");
   const table = tableWrapper?.querySelector("table");
   if (!table) return;
-  table.classList.toggle("collapsed");
+  const folded = table.classList.toggle("collapsed");
+
+  // A sheet that has not been saved yet has no id to remember it by.
+  const id = tableWrapper.dataset.courseId;
+  if (!id) return;
+  const ids = foldedIds().filter((other) => other !== id);
+  if (folded) ids.push(id);
+  try {
+    localStorage.setItem(FOLDED_KEY, JSON.stringify(ids));
+  } catch (_) {
+    // Storage is full or blocked: the fold still works, it is just forgotten.
+  }
+}
+
+// Folds a sheet again if it was left folded. Called once the sheet knows
+// which course it is.
+export function restoreFold(tableWrapper) {
+  const id = tableWrapper.dataset.courseId;
+  if (!id || !foldedIds().includes(id)) return;
+  tableWrapper.querySelector("table")?.classList.add("collapsed");
 }
 
 // --- Undo toast -------------------------------------------------------------

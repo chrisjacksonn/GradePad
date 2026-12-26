@@ -417,6 +417,32 @@ button.account__button:disabled {
   transition: color 0.12s ease;
 }
 
+/* The words are 14px tall, which is little to aim at with a finger. Each one
+   answers to the space round it as well: half the title block for Fold and
+   for Remove, and the full height of the foot or the dialog's head for the
+   rest. Nothing moves; only the area that takes a tap grows. */
+.titleCell--tools button,
+.sheetFoot button,
+.modal .close {
+  position: relative;
+}
+
+.titleCell--tools button::after,
+.sheetFoot button::after,
+.modal .close::after {
+  content: "";
+  position: absolute;
+  inset: -13px -10px;
+}
+
+.titleCell--tools .fullScreen::after {
+  inset: -13px -12px -3px;
+}
+
+.titleCell--tools .deleteButton::after {
+  inset: -4px -12px -13px;
+}
+
 .titleCell--tools button:hover,
 .sheetFoot button:hover,
 .modal .close:hover {
