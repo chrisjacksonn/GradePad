@@ -81,7 +81,7 @@ export function attachSyllabusButtonListeners(tableElement) {
             <td><input type="text" class="dueInput"></td>
             <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
             <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
-            <td><span class="lostOutput">—</span></td>
+            <td><span class="lostOutput"></span></td>
             <td class="actionsColumn">
               <button class="addRowBtn" title="Add row below">+</button>
               <button class="removeRowBtn" title="Remove selected row">-</button>
@@ -192,7 +192,7 @@ export function attachSyllabusButtonListeners(tableElement) {
         <td><input type="text" class="dueInput"></td>
         <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
         <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
-        <td><span class="lostOutput">—</span></td>
+        <td><span class="lostOutput"></span></td>
         <td class="actionsColumn">
           <button class="addRowBtn" title="Add row below">+</button>
           <button class="removeRowBtn" title="Remove selected row">-</button>

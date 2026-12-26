@@ -8,7 +8,6 @@ export function toggleCollapse(event) {
 
     const finalMarkLabel = finalGradeRow.children[0];
     const finalMarkValue = finalGradeRow.children[1];
-    const unitsCell = finalGradeRow.children[2];
 
     // Measure the course header before anything is hidden. Collapsing takes the
     // delete and syllabus buttons out of the flow, which shortened the whole
@@ -16,29 +15,18 @@ export function toggleCollapse(event) {
     const titleBox = table.querySelector(".titleBox");
     const expandedTitleHeight = titleBox ? titleBox.offsetHeight : 0;
 
-    // The chevron icon rotates via CSS on table.collapsed, so no text swap here.
+    // The stylesheet does the hiding (the units cell and the columns marked
+    // collapse-hide) and turns the chevron, all off table.collapsed.
     const isCollapsed = table.classList.toggle("collapsed");
 
     if (titleBox) {
       titleBox.style.minHeight = isCollapsed ? `${expandedTitleHeight}px` : "";
     }
 
-    const deleteButton = table.querySelector(".deleteButton");
-    if (deleteButton) deleteButton.style.display = isCollapsed ? "none" : "inline-block";
-
-    const syllabusButton = table.querySelector(".syllabusButton");
-    if (syllabusButton) {
-      syllabusButton.style.display = isCollapsed ? "none" : "inline-block";
-    }
-
-    const courseUnitsDropdown = table.querySelector(".courseUnitsDropdown");
-    if (courseUnitsDropdown) {
-      courseUnitsDropdown.style.display = isCollapsed ? "none" : "inline-block";
-    }
-
+    // Keep the answer row's two cells matched to the columns still showing:
+    // two when collapsed, all six when not.
     finalMarkLabel.setAttribute("colspan", isCollapsed ? "1" : "2");
-    finalMarkValue.setAttribute("colspan", isCollapsed ? "1" : "2");
-    if (unitsCell) unitsCell.style.display = isCollapsed ? "none" : "table-cell";
+    finalMarkValue.setAttribute("colspan", isCollapsed ? "1" : "4");
   }
 
 // --- Undo toast -------------------------------------------------------------

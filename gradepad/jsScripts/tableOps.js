@@ -23,7 +23,7 @@ export function addRow(event) {
     <td><input type="text" class="dueInput"></td>
     <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
     <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
-    <td><span class="lostOutput">—</span></td>
+    <td><span class="lostOutput"></span></td>
     <td class="actionsColumn">
       <button class="addRowBtn" title="Add row below">+</button>
       <button class="removeRowBtn" title="Remove selected row">-</button>
@@ -257,29 +257,47 @@ export function attachAllEventListeners() {
 }
 
 export function createNewTable(evaluations = []) {
-  // ✅ Create a new table wrapper
+  // Create a new table wrapper
   const lastTable = document.querySelector(".table-wrapper:last-of-type");
   const newTable = document.createElement("div");
   newTable.classList.add("table-wrapper");
 
+  // The course sheet: a title block, the column heads and the answer row.
+  // grades.html carries one copy of this for the first paint, so keep the two
+  // in step. Scripts find their way by these class names, by #finalGradeRow,
+  // and by the first cell of a row being the evaluation name.
   newTable.innerHTML = `
       <table>
         <tr>
           <td colspan="6" class="courseHeader">
             <div class="courseContainer">
               <div class="titleBox">
-                <input type="text" placeholder="Insert Course Code" class="courseCode">
-                <button class="deleteButton"><i data-lucide="trash-2" style="width: 20px; height: 20px;"></i></button>
-                <button class="fullScreen"><i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i></button>
-                <input type="text" placeholder="Insert Course Topic" class="courseTopic">
-                <button class="syllabusButton"><i data-lucide="file-text" style="width: 20px; height: 20px;"></i></button>
-                <div class="syllabusModal modal">
-                  <div class="modal-content">
-                    <span class="close">&times;</span>
-                    <textarea class="syllabusTextbox" placeholder="Paste the course syllabus here..."></textarea>
-                    <button class="parseSyllabusButton">Parse Syllabus</button>
-                    <p class="syllabusNote">Note: Syllabus parsing is not always 100% accurate. Please double check all values match the syllabus.</p>
-                  </div>
+                <label class="titleCell titleCell--code">
+                  <span class="label">Course</span>
+                  <input type="text" placeholder="Code" class="courseCode">
+                </label>
+                <label class="titleCell titleCell--topic">
+                  <span class="label">Topic</span>
+                  <input type="text" placeholder="Course name" class="courseTopic">
+                </label>
+                <label class="titleCell titleCell--units">
+                  <span class="label">Units</span>
+                  <select class="courseUnitsDropdown">
+                    <option value="0.25">0.25</option>
+                    <option value="0.50" selected>0.50</option>
+                    <option value="0.75">0.75</option>
+                    <option value="1.00">1.00</option>
+                    <option value="1.50">1.50</option>
+                    <option value="2.00">2.00</option>
+                  </select>
+                </label>
+                <div class="titleCell titleCell--syllabus">
+                  <span class="label">Syllabus</span>
+                  <button class="syllabusButton hand" type="button" title="Fill this course in from its syllabus">paste it in</button>
+                </div>
+                <div class="titleCell titleCell--tools">
+                  <button class="deleteButton" type="button" title="Delete this course" aria-label="Delete this course"></button>
+                  <button class="fullScreen" type="button" title="Collapse or expand this course" aria-label="Collapse or expand this course"></button>
                 </div>
               </div>
             </div>
@@ -294,24 +312,25 @@ export function createNewTable(evaluations = []) {
           <th class="collapse-hide">Actions</th>
         </tr>
         <tr id="finalGradeRow">
-          <td colspan="2" style="font-weight: bold; text-align: left; background-color: var(--final-grade-bg); color: black; padding: 14px;">
-            Current Mark:
-          </td>
-          <td colspan="2" class="finalGrade" style="font-weight: bold; text-align: left; background-color: var(--final-grade-bg); color: black; padding: 14px;">
-            0.00%
-          </td>
-          <td colspan="2" style="text-align: right; background-color: var(--final-grade-bg); padding: 14px;">
-            [<select class="courseUnitsDropdown">
-              <option value="0.25">0.25 units</option>
-              <option value="0.50" selected>0.50 units</option>
-              <option value="0.75">0.75 units</option>
-              <option value="1.00">1.00 units</option>
-              <option value="1.50">1.50 units</option>
-              <option value="2.00">2.00 units</option>
-            </select>]
+          <td colspan="2" class="finalLabel">Current mark</td>
+          <td colspan="4" class="finalCell">
+            <span class="answer"><span class="finalGrade hand">Pending</span><svg class="pen pen--ink pen--box" aria-hidden="true"><use href="#pen-box"/></svg></span>
           </td>
         </tr>
       </table>
+      <div class="syllabusModal modal">
+        <div class="modal-content sheet">
+          <div class="modal-head">
+            <p class="label">From the syllabus</p>
+            <button class="close" type="button" aria-label="Close">&times;</button>
+          </div>
+          <textarea class="syllabusTextbox" placeholder="Paste the course syllabus here..."></textarea>
+          <div class="modal-footer">
+            <p class="syllabusNote">Note: Syllabus parsing is not always 100% accurate. Please double check all values match the syllabus.</p>
+            <button class="parseSyllabusButton btn btn--ink" type="button">Parse Syllabus</button>
+          </div>
+        </div>
+      </div>
     `;
 
   if (lastTable) {
@@ -348,7 +367,7 @@ export function createNewTable(evaluations = []) {
         <td><input type="text" class="dueInput"></td>
         <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
         <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
-        <td><span class="lostOutput">—</span></td>
+        <td><span class="lostOutput"></span></td>
         <td class="actionsColumn">
           <button class="addRowBtn" title="Add row below">+</button>
           <button class="removeRowBtn" title="Remove selected row">-</button>
@@ -373,7 +392,7 @@ export function createNewTable(evaluations = []) {
         <td><input type="text" class="dueInput"></td>
         <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
         <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
-        <td><span class="lostOutput">—</span></td>
+        <td><span class="lostOutput"></span></td>
         <td class="actionsColumn">
           <button class="addRowBtn" title="Add row below">+</button>
           <button class="removeRowBtn" title="Remove selected row">-</button>
@@ -390,7 +409,7 @@ export function createNewTable(evaluations = []) {
         <td><input type="text" class="dueInput"></td>
         <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
         <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
-        <td><span class="lostOutput">—</span></td>
+        <td><span class="lostOutput"></span></td>
         <td class="actionsColumn">
           <button class="addRowBtn" title="Add row below">+</button>
           <button class="removeRowBtn" title="Remove selected row">-</button>
@@ -430,11 +449,6 @@ export function createNewTable(evaluations = []) {
         if (removed && semesterId) await restoreCourse(semesterId, removed);
       });
     });
-  }
-
-  // Initialize Lucide icons if available
-  if (typeof lucide !== 'undefined') {
-    lucide.createIcons();
   }
 
   attachEventListeners(newTable);

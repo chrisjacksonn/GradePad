@@ -18,16 +18,18 @@ export function calculateFinalGrade(event) {
     const weight = parseNumber(weightInput.value);
     const lost = lostPoints(grade, weight);
 
+    // The stylesheet decides how each state looks, from data-sign here and
+    // data-standing on the mark below. An unscorable row is left empty and the
+    // stylesheet rules in a dash.
     if (lost === null) {
-      lostOutput.innerText = "—";
-      lostOutput.style.color = "black";
+      lostOutput.innerText = "";
+      lostOutput.dataset.sign = "none";
       return;
     }
 
     entries.push({ grade, weight });
     lostOutput.innerText = `${lost > 0 ? "+" : ""}${lost.toFixed(2)}%`;
-    lostOutput.style.color =
-      lost > 0 ? "#6aa84f" : lost < 0 ? "#cc0000" : "black";
+    lostOutput.dataset.sign = lost > 0 ? "gain" : lost < 0 ? "loss" : "even";
   });
 
   const finalGradeCell = table.querySelector(".finalGrade");
@@ -37,11 +39,10 @@ export function calculateFinalGrade(event) {
 
   if (mark === null) {
     finalGradeCell.innerText = "Pending";
-    finalGradeCell.style.color = "black";
+    finalGradeCell.dataset.standing = "pending";
   } else {
     finalGradeCell.innerText = `${mark.toFixed(2)}%`;
-    finalGradeCell.style.color =
-      mark >= 80 ? "#6aa84f" : mark >= 50 ? "#E65100" : "#cc0000";
+    finalGradeCell.dataset.standing = mark >= 80 ? "good" : mark >= 50 ? "fair" : "low";
   }
 
   calculateCurrentGPA();
@@ -70,6 +71,7 @@ export function calculateCurrentGPA() {
 
   const gpaElement = document.getElementById("navGpa");
   if (gpaElement) {
-    gpaElement.textContent = `GPA: ${(average ?? 0).toFixed(2)}`;
+    // The header prints its own "GPA" label beside this figure.
+    gpaElement.textContent = (average ?? 0).toFixed(2);
   }
 }

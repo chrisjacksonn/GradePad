@@ -3,477 +3,63 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GradePad</title>
+  <meta name="theme-color" content="#e9f1e1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Roboto+Mono&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Mynerve&display=swap">
+  <link rel="stylesheet" href="styles/pad.css">
   <link rel="stylesheet" href="styles/styles.css">
-  <link rel="stylesheet" href="styles/legacy-shell.css">
-  <style>
-    /* Ensure navigation is at the top */
-    .top-header {
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      z-index: 1000 !important;
-      background-color: #000000 !important;
-      border-bottom: 1px solid #ffffff !important;
-    }
-    
-    /* Add padding to body to account for fixed header */
-    body {
-      padding-top: 0px !important;
-    }
-    
-    /* Ensure header styles work */
-    .header-left, .header-nav, .header-right {
-      display: flex !important;
-    }
-    
-    .top-header {
-      display: flex !important;
-      justify-content: space-between !important;
-      align-items: center !important;
-    }
-    
-    .header-center {
-      position: absolute !important;
-      left: 50% !important;
-      transform: translateX(-50%) !important;
-      display: flex !important;
-      align-items: center !important;
-    }
-    
-    .gpa-display {
-      white-space: nowrap !important;
-      background-color: rgba(255, 255, 255, 0.1) !important;
-      color: white !important;
-      padding: 8px 16px !important;
-      border-radius: 20px !important;
-      font-weight: 600 !important;
-      font-size: 1rem !important;
-      border: 1px solid rgba(255, 255, 255, 0.2) !important;
-    }
-    
-    /* Make all table rows the same color */
-    tr:nth-child(odd) td,
-    tr:nth-child(even) td {
-      background-color: #ffffff !important;
-    }
-    
-    /* Add lines between table rows (excluding course header) */
-    tr:not(:first-child):not(:last-child) td {
-      border-bottom: 1px solid #e0e0e0 !important;
-    }
-    
-    /* Add border to second-to-last row if it's not the course header */
-    tr:nth-last-child(2) td {
-      border-bottom: 1px solid #e0e0e0 !important;
-    }
-    
-    /* Align table with calculator logo */
-    .table-container {
-      margin-left: 20px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 12px !important;
-    }
-    .table-row {
-      display: flex !important;
-      align-items: flex-start !important;
-      gap: 12px !important;
-      width: 100% !important;
-    }
-    #addTable {
-      margin: 0 20px 0 0 !important;
-      align-self: flex-start !important;
-      white-space: nowrap !important;
-    }
-    
-    /* Update row highlighting color when dragging */
-    tr.dragging {
-      outline: 2px solid #4a90e2 !important;
-    }
-    
-    .header-nav a, .login-link, .cta-button {
-      color: #ffffff !important;
-      text-decoration: none !important;
-    }
-    
-    /* Style delete and parse syllabus buttons to match page format */
-    .deleteButton, .syllabusButton {
-      background: transparent !important;
-      color: #ffffff !important;
-      border: none !important;
-      border-radius: 8px !important;
-      padding: 10px 16px !important;
-      font-size: 13px !important;
-      font-weight: 600 !important;
-      cursor: pointer !important;
-      transition: all 0.3s ease !important;
-      text-transform: uppercase !important;
-      letter-spacing: 0.5px !important;
-      display: inline-block !important;
-      visibility: visible !important;
-    }
-    
-    /* Ensure syllabus button is visible */
-    .syllabusButton {
-      display: inline-block !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      position: relative !important;
-      z-index: 10 !important;
-    }
-    
-    /* Style the parse syllabus modal */
-    .syllabusModal.modal {
-      background-color: rgba(0, 0, 0, 0.8) !important;
-      backdrop-filter: blur(5px) !important;
-    }
-    
-    .syllabusModal .modal-content {
-      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%) !important;
-      border-radius: 16px !important;
-      padding: 30px !important;
-      max-width: 800px !important;
-      width: 95% !important;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5) !important;
-      border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    }
-    
-    .syllabusModal .close {
-      color: #ffffff !important;
-      font-size: 24px !important;
-      font-weight: bold !important;
-      background: rgba(255, 255, 255, 0.1) !important;
-      border-radius: 50% !important;
-      width: 40px !important;
-      height: 40px !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      cursor: pointer !important;
-      transition: all 0.3s ease !important;
-    }
-    
-    .syllabusModal .close:hover {
-      background: rgba(255, 255, 255, 0.2) !important;
-      transform: scale(1.1) !important;
-    }
-    
-    .syllabusModal textarea {
-      background: rgba(255, 255, 255, 0.05) !important;
-      border: 1px solid rgba(255, 255, 255, 0.2) !important;
-      border-radius: 8px !important;
-      padding: 15px !important;
-      color: #ffffff !important;
-      font-size: 14px !important;
-      line-height: 1.5 !important;
-      resize: vertical !important;
-      min-height: 200px !important;
-      width: 100% !important;
-      box-sizing: border-box !important;
-    }
-    
-    .syllabusModal textarea::placeholder {
-      color: rgba(255, 255, 255, 0.5) !important;
-    }
-    
-    .syllabusModal .modal-content {
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 15px !important;
-    }
-    
-    .syllabusModal .modal-footer {
-      display: flex !important;
-      justify-content: space-between !important;
-      align-items: center !important;
-      margin-top: 15px !important;
-    }
-    
-    .syllabusModal .parseSyllabusButton {
-      background: #ffffff !important;
-      color: #000000 !important;
-      border: 1px solid #e0e0e0 !important;
-      border-radius: 8px !important;
-      padding: 12px 24px !important;
-      font-size: 14px !important;
-      font-weight: 600 !important;
-      cursor: pointer !important;
-      transition: all 0.3s ease !important;
-      margin: 0 !important;
-    }
-    
-    .syllabusModal .parseSyllabusButton:hover {
-      background: #f5f5f5 !important;
-      transform: translateY(-2px) !important;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
-    }
-    
-    .syllabusModal .syllabusNote {
-      color: rgba(255, 255, 255, 0.7) !important;
-      font-size: 12px !important;
-      margin: 0 !important;
-      font-style: italic !important;
-    }
-    
-    .deleteButton:hover, .syllabusButton:hover {
-      background: rgba(255, 255, 255, 0.1) !important;
-      box-shadow: 0 0 20px rgba(255, 255, 255, 0.4) !important;
-      transform: translateY(-2px) !important;
-    }
-    
-    .deleteButton:active, .syllabusButton:active {
-      transform: translateY(0px) !important;
-      background: rgba(255, 255, 255, 0.05) !important;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.2) !important;
-    }
-    
-    /* Change course code and topic text to white */
-    .courseCode, .courseTopic {
-      color: #ffffff !important;
-    }
-    
-    /* Ensure input text is white with higher specificity */
-    input.courseCode, input.courseTopic {
-      color: #ffffff !important;
-    }
-    
-    /* Override any existing color styles */
-    .courseCode input, .courseTopic input,
-    .titleBox input.courseCode, .titleBox input.courseTopic {
-      color: #ffffff !important;
-    }
-    
-    /* Fix course units dropdown text color */
-    select, .courseUnits, .unitsDropdown {
-      color: #000000 !important;
-      background-color: transparent !important;
-    }
-    
-    /* Fix dropdown options */
-    select option, .courseUnits option, .unitsDropdown option {
-      color: #000000 !important;
-      background-color: transparent !important;
-    }
-    
-    /* Remove dots/periods from mark column inputs */
-    input[type="number"], input.markInput, td input, 
-    input[type="text"], input[placeholder*="Mark"], 
-    td:nth-child(3) input {
-      appearance: none !important;
-      -moz-appearance: textfield !important;
-      background-image: none !important;
-      background-position: none !important;
-      background-repeat: no-repeat !important;
-      background-size: 0 !important;
-      position: relative !important;
-    }
-    
-    /* Remove any pseudo-elements that might be creating dots */
-    input::after, input::before {
-      display: none !important;
-      content: none !important;
-    }
-    
-    /* Remove spinner arrows from number inputs */
-    input[type="number"]::-webkit-outer-spin-button,
-    input[type="number"]::-webkit-inner-spin-button {
-      -webkit-appearance: none !important;
-      margin: 0 !important;
-      display: none !important;
-    }
-    
-    .brand-name {
-      font-family: "Playfair Display", serif !important;
-      font-style: italic !important;
-      font-size: 2rem !important;
-      color: #ffffff !important;
-      background: transparent !important;
-      border: none !important;
-      outline: none !important;
-      padding: 0 !important;
-    }
-    
-    .brand-name::placeholder {
-      color: grey !important;
-    }
-    
-    .header-left a {
-      text-decoration: none !important;
-      display: flex !important;
-      align-items: center !important;
-    }
-    
-    .header-left a:hover {
-      opacity: 0.7 !important;
-    }
-
-    /* ---- UI polish ---- */
-    /* Destructive hover: the trash turns red instead of white */
-    .deleteButton:hover {
-      color: #ff5a5a !important;
-      background: rgba(255, 90, 90, 0.12) !important;
-      box-shadow: 0 0 16px rgba(255, 90, 90, 0.35) !important;
-    }
-    .deleteButton:hover svg { stroke: #ff5a5a !important; }
-
-    /* Collapse chevron rotates when the table is collapsed */
-    /* Collapse control: keep the chevron above the overlapping header input and
-       sized clearly (the old CSS sized a text arrow, not an icon). */
-    .fullScreen { position: relative !important; z-index: 5 !important; font-size: 0 !important; }
-    .fullScreen svg { width: 24px !important; height: 24px !important; stroke: #ffffff !important; transition: transform 0.2s ease; }
-    table.collapsed .fullScreen svg { transform: rotate(180deg); }
-
-    /* Hover affordances for the row and + Course buttons */
-    .addRowBtn, .removeRowBtn, .moveRowBtn {
-      transition: transform 0.12s ease, background 0.12s ease; border-radius: 6px;
-    }
-    /* Opaque hover fills: the row buttons sit on white cells, so a translucent
-       white/red fill would let the cell show through and hide the glyph. */
-    .addRowBtn:hover, .moveRowBtn:hover {
-      background: #333333 !important; transform: scale(1.12);
-    }
-    .removeRowBtn:hover {
-      background: #4a1f1f !important; color: #ff6b6b !important; transform: scale(1.12);
-    }
-    #addTable { transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease; }
-    #addTable:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 14px rgba(255, 255, 255, 0.15) !important;
-    }
-
-    /* Focus ring on inputs against the dark background */
-    .table-wrapper input:focus, #semesterName:focus {
-      outline: 2px solid rgba(120, 170, 255, 0.75) !important;
-      outline-offset: 1px; border-radius: 3px;
-    }
-
-    /* Undo toast */
-    #toastContainer {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-      display: flex; flex-direction: column; gap: 8px; z-index: 3000;
-    }
-    .toast {
-      display: flex; align-items: center; gap: 14px; white-space: nowrap;
-      background: #1a1a1a; color: #fff; border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 10px 14px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-      opacity: 0; transform: translateY(8px);
-      transition: opacity 0.2s ease, transform 0.2s ease; font-size: 14px;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-    .toast-undo {
-      background: none; border: none; color: #7aa2ff;
-      font-weight: 700; cursor: pointer; font-size: 14px; padding: 2px 4px;
-    }
-    .toast-undo:hover { text-decoration: underline; }
-
-    /* Save-status pill */
-    .save-status {
-      position: fixed; bottom: 20px; right: 20px; white-space: nowrap;
-      background: rgba(26, 26, 26, 0.95); color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 6px 12px; border-radius: 20px;
-      font-size: 13px; font-weight: 600;
-      opacity: 0; transform: translateY(6px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 3000; pointer-events: none;
-    }
-    .save-status.show { opacity: 1; transform: translateY(0); }
-    .save-status.saved { color: #6ee7a0; }
-    /* A failed save has to be able to stop someone, so it is not a quiet grey
-       pill like the success state. */
-    .save-status.failed {
-      color: #ffffff; background: #b3261e;
-      border-color: rgba(255, 255, 255, 0.35);
-    }
-
-    /* ---- Modern type system: Inter for text, JetBrains Mono for course codes,
-       tabular numerals so grades/weights/GPA line up in their columns. ---- */
-    body, input, select, textarea, button, th, td,
-    .brand-name, .gpa-display, #navGpa, #addTable, .courseTopic,
-    .finalGrade, .lostOutput, .courseUnitsDropdown {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-    }
-    /* Semester title: modern weight instead of the fallback serif italic */
-    .brand-name, input.brand-name {
-      font-style: normal !important;
-      font-weight: 700 !important;
-      letter-spacing: -0.02em !important;
-    }
-    /* Course codes read as identifiers */
-    .courseCode {
-      font-family: "JetBrains Mono", "Roboto Mono", monospace !important;
-      font-weight: 600 !important;
-      letter-spacing: 0 !important;
-    }
-    /* Tabular figures keep numeric columns aligned without a full mono look */
-    .gradeInput, .weightInput, .courseUnitsDropdown,
-    #navGpa, .gpa-display, .finalGrade, .lostOutput {
-      font-variant-numeric: tabular-nums !important;
-    }
-    #navGpa, .gpa-display, .finalGrade { font-weight: 700 !important; }
-    /* Column headers: a touch stronger and tighter */
-    th { font-weight: 600 !important; letter-spacing: 0.01em !important; }
-
-    /* Account control: the grades page had no sign-in state at all, so there
-       was no way to tell where your work was being saved. */
-    .header-right { position: relative; align-items: center; gap: 8px; }
-    .account-button {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(255, 255, 255, 0.1); color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;
-      padding: 8px 16px; margin-right: 20px;
-      font-size: 0.95rem; font-weight: 600; cursor: pointer;
-      max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      transition: background 0.2s ease;
-    }
-    .account-button:hover { background: rgba(255, 255, 255, 0.18); }
-    .account-menu {
-      position: absolute; top: 100%; right: 20px; margin-top: 6px;
-      background: #0b0b0b; border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 8px; padding: 8px; min-width: 180px; z-index: 1200;
-    }
-    .account-menu[hidden] { display: none; }
-    .account-menu .account-email {
-      display: block; color: rgba(255, 255, 255, 0.6);
-      font-size: 12px; padding: 2px 6px 8px; white-space: nowrap;
-      overflow: hidden; text-overflow: ellipsis;
-    }
-    .account-menu button {
-      width: 100%; background: #ffffff; color: #1f2937;
-      border: none; border-radius: 6px; padding: 8px 12px;
-      font-size: 14px; font-weight: 600; cursor: pointer;
-    }
-    .account-menu button:hover { background: #f0f0f0; }
-  </style>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><rect x=%224%22 y=%222%22 width=%2216%22 height=%2220%22 rx=%222%22/><path d=%22M8 6h8%22/><circle cx=%228%22 cy=%2210%22 r=%221%22/><circle cx=%2210%22 cy=%2210%22 r=%221%22/><circle cx=%2212%22 cy=%2210%22 r=%221%22/><circle cx=%228%22 cy=%2213%22 r=%221%22/><circle cx=%2210%22 cy=%2213%22 r=%221%22/><circle cx=%2212%22 cy=%2213%22 r=%221%22/><circle cx=%228%22 cy=%2216%22 r=%221%22/><circle cx=%2210%22 cy=%2216%22 r=%221%22/><circle cx=%2212%22 cy=%2216%22 r=%221%22/><rect x=%2214%22 y=%2210%22 width=%224%22 height=%227%22 rx=%221%22/></svg>">
-  <title>GradePad</title>
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect x=%224%22 y=%222%22 width=%2224%22 height=%2228%22 rx=%223%22 fill=%22%23e9f1e1%22 stroke=%22%2317211b%22 stroke-width=%222.2%22/><path d=%22M4 10h24%22 stroke=%22%2317211b%22 stroke-width=%221.8%22/><path d=%22M10 19.5l4.2 4.5 8.3-10%22 fill=%22none%22 stroke=%22%23c8201a%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
 </head>
-<body>
-  <header class="top-header">
-    <div class="header-left">
-      <a href="index.html">
-        <i data-lucide="calculator" style="width: 32px; height: 32px; color: white; margin-right: 10px;"></i>
+<body class="gradebook">
+  <!-- Pen strokes, drawn once here and reused with <use>: the box round each
+       current mark and the ring round the GPA. -->
+  <svg class="pen-sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <symbol id="pen-box" viewBox="0 0 200 100" preserveAspectRatio="none" overflow="visible">
+      <path vector-effect="non-scaling-stroke" d="M3 10.8C62 9.2 138 9.2 197 7.4"/>
+      <path vector-effect="non-scaling-stroke" d="M191.6 3.2C192.6 34 191.2 66 192.6 97"/>
+      <path vector-effect="non-scaling-stroke" d="M4.5 91.2C68 92.4 134 91.6 196 89.8"/>
+      <path vector-effect="non-scaling-stroke" d="M9.2 4C8.4 34 9.8 66 8.4 95.5"/>
+    </symbol>
+    <symbol id="pen-circle" viewBox="0 0 200 100" preserveAspectRatio="none" overflow="visible">
+      <path vector-effect="non-scaling-stroke" d="M49 9.6C35 11.8 14 25 13 49C11.5 75 42 94.5 94 93.5C144 92.5 191 80 193 52C194.6 30 160 11 116 10.5C86 10.2 52 11 34 15.5C22 18.5 11 26 6.5 37"/>
+    </symbol>
+  </svg>
+
+  <header class="site-header top-header">
+    <div class="site-header__inner">
+      <a class="brand" href="/gradepad/index.html" aria-label="GradePad home">
+        <svg class="brand__mark" viewBox="0 0 26 26" aria-hidden="true">
+          <rect x="3" y="2" width="20" height="22" rx="2" fill="#fbfbf6" stroke="#17211b" stroke-width="1.8"/>
+          <path d="M3 8.5h20" stroke="#17211b" stroke-width="1.4"/>
+          <path d="M8 15.5l3.4 3.6 6.8-8.2" fill="none" stroke="#c8201a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand__name">GradePad</span>
       </a>
-      <input type="text" class="brand-name" id="semesterName" placeholder="Insert semester name">
-    </div>
-    <div class="header-center">
-      <span id="navGpa" class="gpa-display">GPA: 0.00</span>
-    </div>
-    <div class="header-right">
-      <button id="accountButton" class="account-button" aria-haspopup="true" aria-expanded="false">Sign in</button>
-      <div id="accountMenu" class="account-menu" hidden>
-        <span id="accountEmail" class="account-email"></span>
-        <button id="signOutButton" type="button">Sign out</button>
+      <label class="header-cell header-cell--term">
+        <span class="label">Semester</span>
+        <input type="text" id="semesterName" placeholder="Semester name">
+      </label>
+      <div class="header-cell header-cell--gpa">
+        <span class="label">GPA</span>
+        <span class="gpa"><span id="navGpa" class="gpa-display hand"></span><svg class="pen pen--circle" aria-hidden="true"><use href="#pen-circle"/></svg></span>
+      </div>
+      <div class="header-right">
+        <div class="account">
+          <button id="accountButton" class="account__button" type="button" aria-haspopup="true" aria-expanded="false">Sign in</button>
+          <div id="accountMenu" class="account-menu" hidden>
+            <span id="accountEmail" class="account-email"></span>
+            <button id="signOutButton" class="account-menu__signout" type="button">Sign out</button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
-  <div class="table-container">
+  <!-- One course sheet for the first paint. tableOps.js builds every sheet you
+       actually use from the same markup, so keep the two in step. -->
+  <main class="table-container">
     <div class="table-row">
       <div class="table-wrapper">
       <table>
@@ -481,20 +67,32 @@
           <td colspan="6" class="courseHeader">
             <div class="courseContainer">
               <div class="titleBox">
-                <input type="text" placeholder="Insert Course Code" class="courseCode">
-                <button class="deleteButton"><i data-lucide="trash-2" style="width: 20px; height: 20px;"></i></button>
-                <button class="fullScreen"><i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i></button>
-                <input type="text" placeholder="Insert Course Topic" class="courseTopic">
-                <button class="syllabusButton"><i data-lucide="file-text" style="width: 20px; height: 20px;"></i></button>
-                <div class="syllabusModal modal">
-                  <div class="modal-content">
-                    <span class="close">&times;</span>
-                    <textarea class="syllabusTextbox" placeholder="Paste the course syllabus here..."></textarea>
-                    <div class="modal-footer">
-                      <p class="syllabusNote">Note: Syllabus parsing is not always 100% accurate. Please double check all values match the syllabus.</p>
-                    <button class="parseSyllabusButton">Parse Syllabus</button>
-                    </div>
-                  </div>
+                <label class="titleCell titleCell--code">
+                  <span class="label">Course</span>
+                  <input type="text" placeholder="Code" class="courseCode">
+                </label>
+                <label class="titleCell titleCell--topic">
+                  <span class="label">Topic</span>
+                  <input type="text" placeholder="Course name" class="courseTopic">
+                </label>
+                <label class="titleCell titleCell--units">
+                  <span class="label">Units</span>
+                  <select class="courseUnitsDropdown">
+                    <option value="0.25">0.25</option>
+                    <option value="0.50" selected>0.50</option>
+                    <option value="0.75">0.75</option>
+                    <option value="1.00">1.00</option>
+                    <option value="1.50">1.50</option>
+                    <option value="2.00">2.00</option>
+                  </select>
+                </label>
+                <div class="titleCell titleCell--syllabus">
+                  <span class="label">Syllabus</span>
+                  <button class="syllabusButton hand" type="button" title="Fill this course in from its syllabus">paste it in</button>
+                </div>
+                <div class="titleCell titleCell--tools">
+                  <button class="deleteButton" type="button" title="Delete this course" aria-label="Delete this course"></button>
+                  <button class="fullScreen" type="button" title="Collapse or expand this course" aria-label="Collapse or expand this course"></button>
                 </div>
               </div>
             </div>
@@ -511,9 +109,9 @@
         <tr>
           <td><input type="text" placeholder="Evaluation 1"></td>
           <td><input type="text" class="dueInput"></td>
-          <td><input type="number" class="gradeInput" step="1" min="0"></td>
+          <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
           <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
-          <td><span class="lostOutput">—</span></td>
+          <td><span class="lostOutput"></span></td>
           <td class="actionsColumn">
             <button class="addRowBtn" title="Add row below">+</button>
             <button class="removeRowBtn" title="Remove selected row">-</button>
@@ -523,9 +121,9 @@
         <tr>
           <td><input type="text" placeholder="Evaluation 2"></td>
           <td><input type="text" class="dueInput"></td>
-          <td><input type="number" class="gradeInput" step="1" min="0"></td>
+          <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
           <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
-          <td><span class="lostOutput">—</span></td>
+          <td><span class="lostOutput"></span></td>
           <td class="actionsColumn">
             <button class="addRowBtn" title="Add row below">+</button>
             <button class="removeRowBtn" title="Remove selected row">-</button>
@@ -535,9 +133,9 @@
         <tr>
           <td><input type="text" placeholder="Evaluation 3"></td>
           <td><input type="text" class="dueInput"></td>
-          <td><input type="number" class="gradeInput" step="1" min="0"></td>
+          <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
           <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
-          <td><span class="lostOutput">—</span></td>
+          <td><span class="lostOutput"></span></td>
           <td class="actionsColumn">
             <button class="addRowBtn" title="Add row below">+</button>
             <button class="removeRowBtn" title="Remove selected row">-</button>
@@ -545,29 +143,29 @@
           </td>
         </tr>
         <tr id="finalGradeRow">
-          <td colspan="2" style="font-weight: bold; text-align: left; background-color: var(--final-grade-bg); color: black; padding: 14px;">
-            Current Mark:
-          </td>
-          <td colspan="2" class="finalGrade" style="font-weight: bold; text-align: left; background-color: var(--final-grade-bg); color: black; padding: 14px;">
-            0.00%
-          </td>
-          <td colspan="2" style="text-align: right; background-color: var(--final-grade-bg); padding: 14px;">
-            [<select class="courseUnitsDropdown">
-              <option value="0.25">0.25 units</option>
-              <option value="0.50" selected>0.50 units</option>
-              <option value="0.75">0.75 units</option>
-              <option value="1.00">1.00 units</option>
-              <option value="1.50">1.50 units</option>
-              <option value="2.00">2.00 units</option>
-            </select>]
+          <td colspan="2" class="finalLabel">Current mark</td>
+          <td colspan="4" class="finalCell">
+            <span class="answer"><span class="finalGrade hand">Pending</span><svg class="pen pen--ink pen--box" aria-hidden="true"><use href="#pen-box"/></svg></span>
           </td>
         </tr>
-        
       </table>
+      <div class="syllabusModal modal">
+        <div class="modal-content sheet">
+          <div class="modal-head">
+            <p class="label">From the syllabus</p>
+            <button class="close" type="button" aria-label="Close">&times;</button>
+          </div>
+          <textarea class="syllabusTextbox" placeholder="Paste the course syllabus here..."></textarea>
+          <div class="modal-footer">
+            <p class="syllabusNote">Note: Syllabus parsing is not always 100% accurate. Please double check all values match the syllabus.</p>
+            <button class="parseSyllabusButton btn btn--ink" type="button">Parse Syllabus</button>
+          </div>
+        </div>
       </div>
-      <button id="addTable">+ Course</button>
+      </div>
+      <button id="addTable" type="button">Add a course</button>
     </div>
-  </div>
+  </main>
 
   <script type="module" src="jsScripts/main.js"></script>
   <script type="module" src="jsScripts/db.js"></script>
@@ -872,10 +470,6 @@ onAuthChange(async (user) => {
   }
 });
 
-    </script>
-    
-    <script>
-      lucide.createIcons();
     </script>
     
     <script>
