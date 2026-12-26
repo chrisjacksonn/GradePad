@@ -2,14 +2,16 @@ import { saveCourse, clearEvaluations, saveEvaluation } from './db.js';
 import { attachEventListeners, evaluationRowHTML } from './tableOps.js';
 import { calculateFinalGrade } from './gradeCalc.js';
 import { confirmAction } from './confirmDialog.js';
-import { markSaving, markSaved, markSaveFailed } from './utils.js';
+import { readSyllabus } from './syllabus.js';
+import { markSaving, markSaved, markSaveFailed, moveFocus, showUndoToast } from './utils.js';
 
 // "Fill from syllabus": the student pastes a course outline, and the rows read
 // from it take the place of the rows on the sheet. Reading comes first and
 // touches nothing. The rows, on the sheet and in storage, change only once
 // there are rows to put there and, if rows the student typed are in the way,
-// once they have agreed to lose them. So a parse that fails, finds nothing or
-// is abandoned leaves the course as it was.
+// once they have agreed to lose them. So a fill that finds nothing or is
+// abandoned leaves the course as it was, and one that goes through can be
+// undone while its notice is up.
 
 // The rows of a sheet that hold an evaluation, top to bottom.
 function evaluationRows(table) {
@@ -23,71 +25,9 @@ function newEvalId() {
     (Date.now().toString(36) + Math.random().toString(36).slice(2)));
 }
 
-const textOf = (value) => (value == null ? "" : String(value).trim());
+const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-// A row that has no name, or only repeats the course code or its title, is
-// not an evaluation.
-function evaluationsOnly({ code, title, rows }) {
-  const headings = [code, title].filter(Boolean).map((heading) => heading.toLowerCase());
-  return { code, title, rows: rows.filter(({ name }) => name && !headings.includes(name.toLowerCase())) };
-}
-
-// What the AI parser made of the text. Its reply is whatever a model wrote,
-// so nothing in it is trusted to have the right shape.
-async function readWithAI(text) {
-  const parsed = await window.parseSyllabusWithAI(text);
-  const list = Array.isArray(parsed) ? parsed : parsed?.assignments;
-  const rows = (Array.isArray(list) ? list : [])
-    // skip lines with no useful fields
-    .filter((item) => textOf(item?.weight) || textOf(item?.dueDate || item?.due))
-    .map((item) => ({
-      name: textOf(item?.name),
-      due: textOf(item?.dueDate || item?.due) || "TBD",
-      weight: item?.weight ?? 0,
-    }));
-  return evaluationsOnly({ code: textOf(parsed?.courseCode), title: textOf(parsed?.courseTitle), rows });
-}
-
-// The simple local parser: a line that is a name, then a tab or a gap of two
-// spaces or more, then a number.
-function readLocally(text) {
-  const lines = text.trim().split("\n");
-  const rows = [];
-
-  let code = "";
-  let title = "";
-  const saveLocalCopyIndex = lines.findIndex((line) => line.includes("Save a Local Copy"));
-  if (saveLocalCopyIndex !== -1) {
-    code = textOf(lines[saveLocalCopyIndex + 1]);
-    title = textOf(lines[saveLocalCopyIndex + 3]);
-  }
-
-  for (const line of lines) {
-    const parts = line.trim().split(/\s{2,}|\t+/);
-    if (parts.length >= 2) {
-      const weight = parseFloat(parts[1]);
-      if (!isNaN(weight)) rows.push({ name: parts[0], due: "", weight });
-    }
-  }
-  return evaluationsOnly({ code, title, rows });
-}
-
-// Tries the AI parser, then the local one, and resolves to the first that read
-// at least one row, or to null when neither did. It never throws.
-async function readSyllabus(text) {
-  if (window.parseSyllabusWithAI) {
-    try {
-      const found = await readWithAI(text);
-      if (found.rows.length > 0) return found;
-    } catch (error) {
-      console.log('AI parsing failed, falling back to local parsing:', error.message);
-    }
-  }
-  const found = readLocally(text);
-  return found.rows.length > 0 ? found : null;
-}
-
-// What a parse would take off the sheet: the rows with anything written in
+// What a fill would take off the sheet: the rows with anything written in
 // them, and how many of those hold a mark.
 function typedRows(table) {
   const typed = evaluationRows(table).filter((row) =>
@@ -102,7 +42,6 @@ function typedRows(table) {
 // The question asked before typed rows are replaced: how many go, what takes
 // their place, and whether any marks go with them.
 function askToReplace(table, typed, found, returnFocus) {
-  const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
   const name = table.querySelector(".courseCode")?.value.trim()
     || table.querySelector(".courseTopic")?.value.trim();
   const rows = `Its ${count(typed.rows, "filled-in row")} will be replaced by the ${count(found.rows.length, "row")} read from the syllabus`;
@@ -118,40 +57,84 @@ function askToReplace(table, typed, found, returnFocus) {
   });
 }
 
-// Puts what was read onto the sheet in place of its rows.
+// What the notice says once the rows are in: how many, and what their weights
+// add to. Weights such as three of 33.33 never quite reach 100, so a hair
+// either way counts as 100. A row can be wrong and the total still right, so it
+// asks for a look at them either way. Any other total means that something is
+// off, and its notice stays up for longer.
+function fillNotice({ rows, total }) {
+  const filled = `Filled ${count(rows.length, "row")} from the syllabus.`;
+  if (Math.abs(total - 100) < 0.05) return { message: `${filled} The weights add to 100. Check each row against the outline.`, ms: 8000 };
+  return {
+    message: `${filled} The weights add to ${Number(total.toFixed(2))}, not 100, so check them against the outline.`,
+    ms: 12000,
+  };
+}
+
+// Fills in the course code or topic if it is blank. One that is already filled
+// in is the student's own, and stays. Hands back what undoes this, which in
+// turn leaves alone anything typed there since.
+function fillBlank(input, text) {
+  if (!input || !text || input.value.trim()) return () => {};
+  const before = input.value;
+  input.value = text;
+  const filled = input.value;
+  return () => { if (input.value === filled) input.value = before; };
+}
+
+// Puts what was read onto the sheet in place of its rows. Hands back `undo`,
+// which puts the sheet back as it was, and `keep`, which lets the old rows go.
 function writeRows(table, found) {
   const finalGradeRow = table.querySelector("#finalGradeRow");
+  const undoCode = fillBlank(table.querySelector(".courseCode"), found.code);
+  const undoTopic = fillBlank(table.querySelector(".courseTopic"), found.title);
 
-  // A course code or topic that is already filled in is the student's own,
-  // and stays. The syllabus only fills in a blank one.
-  const codeInput = table.querySelector(".courseCode");
-  const topicInput = table.querySelector(".courseTopic");
-  if (codeInput && found.code && !codeInput.value.trim()) codeInput.value = found.code;
-  if (topicInput && found.title && !topicInput.value.trim()) topicInput.value = found.title;
-
-  // A save for one of the old rows may still be on its way. Marked like a row
-  // taken off by hand, it is not put back in storage when that save lands.
-  evaluationRows(table).forEach((row) => {
+  // A comment keeps the place of each old row, so that Undo can put back the
+  // row itself, with its id and its mark. A save for one may still be on its
+  // way. Marked like a row taken off by hand, it is not put back in storage
+  // when that save lands.
+  const replaced = evaluationRows(table).map((row) => {
+    const place = document.createComment("replaced row");
     row.dataset.removed = "true";
-    row.remove();
+    row.replaceWith(place);
+    return { row, place };
   });
 
-  found.rows.forEach(({ name, due, weight }) => {
+  const written = found.rows.map(({ name, due, weight }) => {
     const newRow = document.createElement("tr");
     newRow.innerHTML = evaluationRowHTML();
     // The id is settled now, so the save below and any edit the student makes
     // before it lands write to one record and not two.
     newRow.dataset.evalId = newEvalId();
-    // Parser output is attacker-influenceable (a malicious syllabus); set
+    // What was read is attacker-influenceable (a malicious syllabus); set
     // values as properties so they can never execute as HTML.
     newRow.querySelector("td:nth-child(1) input").value = name;
     newRow.querySelector(".dueInput").value = due;
     newRow.querySelector(".weightInput").value = weight;
     finalGradeRow.before(newRow);
+    return newRow;
   });
 
   attachEventListeners(table.closest(".table-wrapper"));
   calculateFinalGrade(table);
+
+  return {
+    // Only the rows written here go. One the student has added since is theirs.
+    undo: () => {
+      written.forEach((row) => {
+        row.dataset.removed = "true";
+        row.remove();
+      });
+      replaced.forEach(({ row, place }) => {
+        delete row.dataset.removed;
+        place.replaceWith(row);
+      });
+      undoCode();
+      undoTopic();
+      calculateFinalGrade(table);
+    },
+    keep: () => replaced.forEach(({ place }) => place.remove()),
+  };
 }
 
 const headerOf = (table) => ({
@@ -162,37 +145,26 @@ const headerOf = (table) => ({
 
 // The record the rows will be saved under, as { semesterId, courseId }, or
 // null when the page has no semester to save to. A course is created by its
-// first save and must be created once: if an edit made just before is still
-// creating it, that is waited for, and if nothing has, it is created here with
-// the promise left where tableOps.js looks for one, so a later edit waits for
-// this in turn.
-async function courseRecord(wrapper, table) {
+// first save, and tableOps.js does that for every save there is: it creates it
+// once, and in the place its sheet has on the page.
+async function courseRecord(wrapper) {
   const semesterId = new URLSearchParams(window.location.search).get("semesterId");
   if (!semesterId) return null;
-
-  if (!wrapper.dataset.courseId && !wrapper._coursePromise) {
-    wrapper._coursePromise = saveCourse({ semesterId, ...headerOf(table) })
-      .then((newId) => {
-        if (newId) wrapper.dataset.courseId = newId;
-        wrapper._coursePromise = null;
-        return newId || null;
-      })
-      .catch(() => { wrapper._coursePromise = null; return null; });
-  }
-  return { semesterId, courseId: wrapper.dataset.courseId || await wrapper._coursePromise };
+  return { semesterId, courseId: await wrapper._ensureCourse?.() };
 }
 
-// Stores the rows just written in place of the ones stored before, so they
-// survive a reload. The dialog has closed by now and the student may already
-// be typing, so all of this joins the queue of saves in one go, with nothing
-// between: an edit made while it is on its way is saved after it, and is not
-// wiped by the clearing of the old rows.
+// Stores the rows on the sheet in place of the ones stored before, after a fill
+// and again if it is undone, so they survive a reload. The dialog has closed by
+// now and the student may already be typing, so all of this joins the queue of
+// saves in one go, with nothing between: an edit made while it is on its way is
+// saved after it, and is not wiped by the clearing of the old rows.
 async function saveRows(wrapper, table, { semesterId, courseId }) {
   markSaving();
   try {
     if (!courseId) return markSaveFailed();
 
-    const rows = evaluationRows(table);
+    // A row with no id is a blank one that was never stored, and stays that way.
+    const rows = evaluationRows(table).filter((row) => row.dataset.evalId);
     const saveUnder = (id) => Promise.all(rows.filter((row) => row.isConnected).map((row, index) =>
       saveEvaluation({
         semesterId,
@@ -221,9 +193,25 @@ async function saveRows(wrapper, table, { semesterId, courseId }) {
     if (saved && evaluations.every(Boolean)) markSaved();
     else markSaveFailed();
   } catch (error) {
-    console.error('Failed to save the rows read from the syllabus:', error);
+    console.error('Failed to save the rows after a syllabus fill:', error);
     markSaveFailed();
   }
+}
+
+// The second click of a double-click on a button that opens or closes the dialog
+// lands on whatever is under the pointer by then: the pad round the sheet, which
+// closes it again, or "Add a course" behind it on a phone. It was not meant for
+// that, so it is dropped. The next click made on its own ends this.
+function ignoreDoubleClick() {
+  const onClick = (event) => {
+    if (event.detail < 2) {
+      document.removeEventListener("click", onClick, true);
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  document.addEventListener("click", onClick, true);
 }
 
 export function attachSyllabusButtonListeners(tableElement) {
@@ -241,7 +229,7 @@ export function attachSyllabusButtonListeners(tableElement) {
   // modal is rendered does not permanently block wiring.
   tableElement.dataset.syllabusWired = "true";
 
-  // Where the dialog says, in words, that a parse came to nothing. It is made
+  // Where the dialog says, in words, that a fill came to nothing. It is made
   // here so the sheet's markup, which exists in two places, stays as it is.
   const message = document.createElement("p");
   message.className = "syllabusMessage";
@@ -255,21 +243,24 @@ export function attachSyllabusButtonListeners(tableElement) {
   // What it said was about the text as it stood.
   syllabusTextbox.addEventListener("input", () => say(""));
 
-  // Which parse the dialog is waiting on. Closing the dialog moves this on, so
-  // the reply to a parse that was abandoned is known for one when it lands.
-  let currentParse = 0;
+  // Which fill the dialog is waiting on. Closing the dialog moves this on, so a
+  // fill that was abandoned while it waited knows not to go ahead.
+  let currentFill = 0;
   // True while the question about replacing rows is up. That dialog has the
   // keyboard until it is answered.
   let asking = false;
+  // Takes down the notice of the last fill, if it is still up.
+  let closeNotice = null;
 
+  // Reading is instant, but a fill can still have a question to put and a
+  // course record to wait for. The button is off until it is settled, so a
+  // second press cannot fill the sheet twice. The cursor waits in the text,
+  // ready for another try: a button that is disabled while it has focus drops
+  // the keyboard onto the page behind.
   const setBusy = (busy) => {
-    // The text cannot be changed while it is being read, and the cursor waits
-    // in it: a button that is disabled while it has focus drops the keyboard
-    // onto the page behind.
     syllabusTextbox.readOnly = busy;
-    if (busy) syllabusTextbox.focus();
+    if (busy) moveFocus(syllabusTextbox);
     parseSyllabusButton.disabled = busy;
-    parseSyllabusButton.textContent = busy ? 'Parsing...' : 'Parse Syllabus';
   };
 
   // The keys are listened for on the whole page while the dialog is open, so
@@ -316,19 +307,21 @@ export function attachSyllabusButtonListeners(tableElement) {
   // behind the dialog.
   const openDialog = () => {
     syllabusModal.style.display = "flex";
-    syllabusTextbox.focus();
+    ignoreDoubleClick();
+    moveFocus(syllabusTextbox);
     document.addEventListener("keydown", onKeydown, true);
     document.addEventListener("focusin", onFocusIn);
   };
   // Every way out of the dialog comes through here, and each one abandons a
-  // parse that is still under way: whatever it sends back is dropped.
+  // fill that is still waiting to go ahead.
   const closeDialog = () => {
-    currentParse++;
+    currentFill++;
     setBusy(false);
     say("");
     syllabusModal.style.display = "none";
     releaseKeyboard();
-    syllabusButton.focus();
+    ignoreDoubleClick();
+    moveFocus(syllabusButton);
   };
 
   syllabusButton.addEventListener("click", openDialog);
@@ -348,16 +341,14 @@ export function attachSyllabusButtonListeners(tableElement) {
       return;
     }
 
-    const thisParse = ++currentParse;
-    // True once the dialog has been closed under this parse, or the sheet has
-    // been redrawn. Either way the parse was abandoned and changes nothing.
-    const abandoned = () => thisParse !== currentParse || !tableElement.isConnected;
-    say("");
+    const thisFill = ++currentFill;
+    // True once the dialog has been closed under this fill, or the sheet has
+    // been redrawn. Either way the fill was abandoned and changes nothing.
+    const abandoned = () => thisFill !== currentFill || !tableElement.isConnected;
     setBusy(true);
-    const found = await readSyllabus(syllabusText);
-    if (abandoned()) return;
 
-    if (!found) {
+    const found = readSyllabus(syllabusText);
+    if (found.rows.length === 0) {
       setBusy(false);
       say("Nothing could be read from that text, so this course has been left as it was. Try pasting just the part that lists each evaluation and its weight.");
       return;
@@ -379,11 +370,26 @@ export function attachSyllabusButtonListeners(tableElement) {
     // The course has its record before the dialog lets go of the page. Removing
     // the course straight afterwards then finds a record to remove, where one
     // still being created would have been stored behind its back.
-    const record = await courseRecord(tableElement, table);
+    const record = await courseRecord(tableElement);
     if (abandoned()) return;
 
-    writeRows(table, found);
+    const { undo, keep } = writeRows(table, found);
     closeDialog();
     if (record) saveRows(tableElement, table, record);
+
+    // A notice still up from an earlier fill speaks of rows that have just been
+    // replaced, so it goes, and its Undo with it.
+    closeNotice?.();
+    const { message: notice, ms } = fillNotice(found);
+    closeNotice = showUndoToast(notice, async () => {
+      // The sheet itself may have gone since (its course removed, or the page
+      // redrawn for another account), and then there is nowhere to put the rows.
+      if (!tableElement.isConnected) return;
+      undo();
+      // With no course record, nothing of the fill was stored either.
+      if (!record || !tableElement.dataset.courseId) return;
+      const current = await courseRecord(tableElement);
+      if (tableElement.isConnected) saveRows(tableElement, table, current);
+    }, { ms, onCommit: keep, focusAfterUndo: () => syllabusButton });
   });
 }

@@ -269,6 +269,8 @@ export function attachEventListeners(wrapper) {
       }
       return wrapper._coursePromise;
     };
+    // A syllabus fill saves under the same course: see modal.js.
+    wrapper._ensureCourse = ensureCourse;
 
     // Persist course-header edits. Creates the course if needed; no longer
     // requires a 2+ character code before anything is saved.
@@ -509,7 +511,7 @@ export function createNewTable(evaluations = []) {
           </div>
           <textarea class="syllabusTextbox" placeholder="Paste the course syllabus here..."></textarea>
           <div class="modal-footer">
-            <p class="syllabusNote">Note: Syllabus parsing is not always 100% accurate. Please double check all values match the syllabus. Parsing replaces the rows already in this course.</p>
+            <p class="syllabusNote">Paste the whole outline, or just the part that lists what is graded. It is read here in your browser and sent nowhere. Check the rows against the outline before you rely on them. Filling replaces the rows already in this course.</p>
             <button class="parseSyllabusButton btn btn--ink" type="button">Parse Syllabus</button>
           </div>
         </div>

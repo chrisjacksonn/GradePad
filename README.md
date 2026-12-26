@@ -36,9 +36,9 @@ npm run dev
 ```
 
 The app opens at `http://localhost:3003`. The placeholder config is enough to use it
-as a guest; add a real [Firebase web config](https://firebase.google.com/docs/web/setup)
-for Google sign-in and cloud sync. Syllabus parsing needs `netlify dev` and a
-`GROQ_API_KEY`, and falls back to a local text parser without one.
+as a guest, filling a course from a syllabus included; add a real
+[Firebase web config](https://firebase.google.com/docs/web/setup) for Google sign-in
+and cloud sync.
 
 ## How it works
 
@@ -61,15 +61,16 @@ Goal blank. GradePad writes what that takes on the work still to come, pencils t
 figure into each empty mark, and says so plainly when the goal is already secured or
 out of reach.
 
-**Syllabi become tables.** An LLM pulls out the course code, assignments, dates and
-weights. Its output is written to inputs as values, never as markup, and a local
-parser takes over if the call fails.
+**Syllabi become tables.** Plain rules pick the course code, graded work, dates and
+weights out of a pasted outline. They run in the browser, so the text is sent nowhere.
+What they find is written to inputs as values, never as markup, and a notice says
+whether the weights add to 100.
 
 **Nothing is quietly lost.** A field saves a moment after you stop typing, not only
 when you leave it. Removing a course asks first, and removing a row or a course can be
-undone. A syllabus that cannot be read leaves the course as it was. Guest grades move
-into your account the first time you sign in, and a failed write says so instead of
-showing a green tick anyway.
+undone. So can filling one from a syllabus, and a syllabus that cannot be read leaves
+the course as it was. Guest grades move into your account the first time you sign in,
+and a failed write says so instead of showing a green tick anyway.
 
 **Marks are read the way they are written.** `17/20` is 85 and `85,5` is 85.5. A mark
 that cannot be right is ringed in red and left out until it is corrected.
@@ -93,7 +94,8 @@ Every page shares one look, an engineering computation pad, set out in
 | `jsScripts/gradeCalc.js` | Reads the table into `grading.js` and writes the result back |
 | `jsScripts/goal.js` | Writes a course's goal onto its sheet: the note, and the pencilled marks |
 | `jsScripts/tableOps.js` | Builds course tables and wires them to storage |
-| `jsScripts/modal.js` | Syllabus dialog and parsing, AI and local |
+| `jsScripts/syllabus.js` | Reads a pasted outline into a course code, topic and rows, by plain rules. Pure, no DOM |
+| `jsScripts/modal.js` | The syllabus dialog. Puts what was read on the sheet, and takes it back on Undo |
 | `jsScripts/settings.js` | The student's settings: the chosen GPA scale, read from and written to storage |
 | `jsScripts/settingsDialog.js` | The Settings dialog: the list of scales and the bands of the chosen one |
 | `jsScripts/confirmDialog.js` | The question asked before a course is removed |
@@ -102,7 +104,6 @@ Every page shares one look, an engineering computation pad, set out in
 | `jsScripts/landing.js` | The live example table on the home page, run on `grading.js` |
 | `jsScripts/landingSections.js` | The home page sections under it: the syllabus reveal and the term average |
 | `jsScripts/utils.js` | Folding, undo notices, the save stamp and saving as you type |
-| `netlify/functions/groq.js` | Syllabus parsing proxy. Same-origin only, model and size capped |
 
 Writes run through a single promise chain and rewrite the whole document, so
 concurrent edits in a tab cannot overwrite each other, and evaluations carry stable
@@ -139,9 +140,9 @@ One document per user, at `users/{uid}` in Firestore or under `gradepad_data` in
 | `npm run preview` | Serve the built output |
 | `npm test` | Unit tests, Node's built-in runner, no test dependencies |
 
-Tests cover `grading.js`, `gpaScales.js`, `target.js`, `ordering.js` and the course
-order kept by `db.js` (those need Node 22.15 or newer). Anything touching the page still
-needs checking in a browser.
+Tests cover `grading.js`, `gpaScales.js`, `target.js`, `ordering.js`, `syllabus.js` and
+the course order kept by `db.js` (those need Node 22.15 or newer). Anything touching the
+page still needs checking in a browser.
 
 Firestore access is restricted to each user's own document. Those rules live in
 [`firestore.rules`](firestore.rules) so they are reviewable next to the code, and ship
@@ -149,7 +150,6 @@ with `firebase deploy --only firestore:rules`. Editing them in the console inste
 leaves that file stale.
 
 Netlify builds from `master`, writing `firebase-config.js` from `FIREBASE_API_KEY`.
-The syllabus function reads `GROQ_API_KEY`.
 
 ## License
 

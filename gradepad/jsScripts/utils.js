@@ -77,7 +77,7 @@ document.addEventListener("keydown", (event) => {
 // A key held down a moment too long keeps firing, and until it is let go it
 // must not press that control as well: Enter held on Undo would go on to press
 // the Remove button of the course it had just brought back.
-function moveFocus(control, preventScroll = false) {
+export function moveFocus(control, preventScroll = false) {
   control.focus({ preventScroll });
   if (document.activeElement !== control) return false;
   const onKey = (event) => {
@@ -101,6 +101,9 @@ function moveFocus(control, preventScroll = false) {
 // After an undo it moves to the control focusAfterUndo returns. That is asked
 // for the moment onUndo returns, without waiting on anything onUndo awaits, so
 // onUndo should put its thing back on the page before it saves.
+//
+// Hands back a function that takes the notice down early, as if its time had
+// run out. It does nothing once the notice has gone.
 export function showUndoToast(message, onUndo, { onCommit, ms = 5000, focusAfterUndo } = {}) {
   let container = document.getElementById("toastContainer");
   if (!container) {
@@ -121,8 +124,8 @@ export function showUndoToast(message, onUndo, { onCommit, ms = 5000, focusAfter
   requestAnimationFrame(() => toast.classList.add("show"));
 
   // Read out without taking focus. A newer notice takes this one's place, so
-  // each is heard once.
-  const spoken = document.createTextNode(`${message}. Press ${undoKeys} to undo.`);
+  // each is heard once. A message in full sentences brings its own full stop.
+  const spoken = document.createTextNode(`${message.replace(/\.$/, "")}. Press ${undoKeys} to undo.`);
   announcer.replaceChildren(spoken);
 
   let done = false;
@@ -140,12 +143,14 @@ export function showUndoToast(message, onUndo, { onCommit, ms = 5000, focusAfter
       toast.remove();
     }, 250);
   };
-  const timer = setTimeout(() => {
+  const commit = () => {
     if (done) return;
     done = true;
+    clearTimeout(timer);
     if (onCommit) onCommit();
     dismiss();
-  }, ms);
+  };
+  const timer = setTimeout(commit, ms);
   const undo = (click) => {
     if (done) return;
     done = true;
@@ -159,6 +164,7 @@ export function showUndoToast(message, onUndo, { onCommit, ms = 5000, focusAfter
   };
   btn.addEventListener("click", undo);
   undos.add(undo);
+  return commit;
 }
 
 // --- Save status indicator --------------------------------------------------
