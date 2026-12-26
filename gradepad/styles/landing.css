@@ -466,22 +466,22 @@
   text-align: center;
 }
 
-/* What the goal takes, in the hand. One square to a line, so a note that
+/* What the goal takes, printed. One square to a line, so a note that
    wraps adds whole squares to the sheet. */
 .goal__needs {
   flex: 1 1 12ch;
   min-width: 0;
   min-height: 20px;
-  font-size: 1.2rem;
+  font-size: 1rem;
   line-height: 20px;
+  translate: 0 2px; /* onto the baseline of the label beside it */
   color: var(--ink-soft);
   text-wrap: balance;
 }
 
-/* The part to read first, the figure or the verdict. The hand has one
-   weight, so it is picked out in ink and not in bold. */
+/* The part to read first, the figure or the verdict. */
 .goal__needs b {
-  font-weight: 400;
+  font-weight: 700;
   color: var(--ink);
 }
 

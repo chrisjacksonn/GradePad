@@ -815,13 +815,18 @@ tr.dragging {
   outline: none;
 }
 
-/* What the goal takes, as a note in the hand beside it. One square to a
-   line, so a note that wraps keeps the sheet on the grid. */
+/* What the goal takes, as a printed note beside it: the hand is for marks, and
+   is hard to read as a sentence. One square to a line, so a note that wraps
+   keeps the sheet on the grid. */
 .goal__note {
   flex: 1 1 0;
   min-width: 0;
-  font-size: 1.1rem;
+  font-size: 0.92rem;
+  font-weight: 400;
+  font-stretch: normal;
+  letter-spacing: 0;
   line-height: 20px;
+  text-transform: none;
   color: var(--ink-soft);
   text-wrap: balance;
 }
@@ -830,10 +835,9 @@ tr.dragging {
   display: none;
 }
 
-/* The part to read first, the figure or the verdict. The hand has one
-   weight, so it is picked out in ink and not in bold. */
+/* The part to read first, the figure or the verdict. */
 .goal__note b {
-  font-weight: 400;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -927,11 +931,12 @@ tr.dragging {
 }
 
 /* What the weights on a sheet add to, when that is more than 100: one more
-   line in the hand under the goal, a square tall like the lines above it, and
+   printed line under the goal, a square tall like the lines above it, and
    quiet like them. Only the figure is in red, as the marker's own total. */
 .weightsNote {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 0.92rem;
+  font-weight: 400;
   font-stretch: normal;
   letter-spacing: 0;
   line-height: 20px;
@@ -940,7 +945,7 @@ tr.dragging {
 }
 
 .weightsNote b {
-  font-weight: 400;
+  font-weight: 700;
   color: var(--red);
 }
 
@@ -952,7 +957,7 @@ tr.dragging {
     grid-area: 4 / 1 / auto / -1;
     margin-top: -14px;
     padding: 0 8px 14px;
-    font-size: 1.05rem;
+    font-size: 0.9rem;
   }
 
   .table-wrapper #finalGradeRow:has(.finalPoints:not(:empty)):has(.goal__note:empty) .weightsNote {
@@ -1897,7 +1902,7 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
     grid-area: 3 / 1 / auto / -1;
     margin-top: -14px;
     padding: 0 8px 14px;
-    font-size: 1.05rem;
+    font-size: 0.9rem;
   }
 
   /* With a letter under the boxed mark, the note starts one square lower, so

@@ -62,7 +62,7 @@ function noteWeights(table, target) {
     const cell = table.querySelector('.finalLabel');
     if (!cell) return;
     note = document.createElement('p');
-    note.className = 'weightsNote hand';
+    note.className = 'weightsNote';
     cell.append(note);
   }
   const total = String(Number(target.enteredWeight.toFixed(2)));
