@@ -50,6 +50,57 @@
   --measure: 1180px; /* content width */
   --gutter: clamp(20px, 5vw, 56px);
   --header-h: 60px;
+  --logo-w: 144px; /* from the content's edge to the rule after the logo */
+
+  /* Where the grid is hung from, across the page: phones start at the edge. */
+  --grid-x-major: 0px;
+  --grid-x-minor: 0px;
+}
+
+/* Where the logo is ruled off, that rule stands on a heavy grid line, and the
+   margin line, nine squares to its left, on a light one. The content is
+   centred, so the grid is hung from the content and not from the window.
+   A percentage here is of the page less one tile, hence the half tiles. */
+@media (min-width: 561px) {
+  body:not(.gradebook) {
+    --grid-x-major: max(var(--gutter) + var(--logo-w), 50% + 50px - var(--measure) / 2 + var(--logo-w));
+    --grid-x-minor: max(var(--gutter) + var(--logo-w), 50% + 10px - var(--measure) / 2 + var(--logo-w));
+  }
+}
+
+@media (min-width: 881px) {
+  .gradebook {
+    --grid-x-major: max(var(--gutter) + var(--logo-w), 50% + 50px - var(--measure) / 2 + var(--logo-w));
+    --grid-x-minor: max(var(--gutter) + var(--logo-w), 50% + 10px - var(--measure) / 2 + var(--logo-w));
+  }
+}
+
+/* Centred in an odd width that is half a pixel, which would blur every line,
+   so it goes to the nearest whole one on the screen, as the header's do. */
+@supports (background-position-x: round(50% + 1px, 1px)) {
+  :root {
+    --px: 1px;
+  }
+
+  @media (min-resolution: 2dppx) {
+    :root {
+      --px: 0.5px;
+    }
+  }
+
+  @media (min-width: 561px) {
+    body:not(.gradebook) {
+      --grid-x-major: round(max(var(--gutter) + var(--logo-w), 50% + 50px - var(--measure) / 2 + var(--logo-w)), var(--px));
+      --grid-x-minor: round(max(var(--gutter) + var(--logo-w), 50% + 10px - var(--measure) / 2 + var(--logo-w)), var(--px));
+    }
+  }
+
+  @media (min-width: 881px) {
+    .gradebook {
+      --grid-x-major: round(max(var(--gutter) + var(--logo-w), 50% + 50px - var(--measure) / 2 + var(--logo-w)), var(--px));
+      --grid-x-minor: round(max(var(--gutter) + var(--logo-w), 50% + 10px - var(--measure) / 2 + var(--logo-w)), var(--px));
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ base */
@@ -90,7 +141,11 @@ body {
     20px 20px;
   /* Hang the grid from the header's rule, so a grid line never lands a pixel
      or two under it and reads as a second rule. */
-  background-position: 0 var(--header-h);
+  background-position:
+    var(--grid-x-major) var(--header-h),
+    var(--grid-x-major) var(--header-h),
+    var(--grid-x-minor) var(--header-h),
+    var(--grid-x-minor) var(--header-h);
 }
 
 /* The pad's margin line. Only drawn when there is a real margin to rule off.
@@ -352,6 +407,23 @@ html:not([data-auth="in"]) .signed-in-only {
    The gradebook's next cell brings that rule itself. */
 body:not(.gradebook) .brand {
   border-right: 1px solid var(--rule);
+}
+
+/* The rule is a pixel wide: inside this cell here, the next one's there. */
+@media (min-width: 561px) {
+  body:not(.gradebook) .brand {
+    flex: none;
+    width: calc(var(--logo-w) + 1px);
+    padding-right: 0;
+  }
+}
+
+@media (min-width: 881px) {
+  .gradebook .brand {
+    flex: none;
+    width: var(--logo-w);
+    padding-right: 0;
+  }
 }
 
 .header-right {
@@ -620,7 +692,11 @@ body:not(.gradebook) > main {
 .site-footer {
   border-top: 1px solid var(--rule);
   background: inherit;
-  background-position: 0 0;
+  background-position:
+    var(--grid-x-major) 0,
+    var(--grid-x-major) 0,
+    var(--grid-x-minor) 0,
+    var(--grid-x-minor) 0;
   background-origin: border-box;
   font-size: 0.95rem;
   line-height: 40px;
@@ -638,7 +714,11 @@ body:not(.gradebook) > main {
   height: 5px;
   margin-top: -6px;
   background: inherit;
-  background-position: 0 5px;
+  background-position:
+    var(--grid-x-major) 5px,
+    var(--grid-x-major) 5px,
+    var(--grid-x-minor) 5px,
+    var(--grid-x-minor) 5px;
 }
 
 .site-footer__inner {
