@@ -364,13 +364,14 @@ export function attachEventListeners(wrapper) {
   }
 
   // One "Add a row" for the sheet: it goes after the last evaluation, and the
-  // cursor follows it there.
+  // cursor follows it there. A sheet with no evaluations left still takes one:
+  // it goes under the column heads, where the first row belongs.
   const addLast = wrapper.querySelector(".addLastRow");
   if (addLast && addLast.dataset.wired !== "true") {
     addLast.dataset.wired = "true";
     addLast.addEventListener("click", () => {
       const rows = [...table.querySelectorAll("tr")].filter((row) => row.querySelector(".gradeInput"));
-      const last = rows[rows.length - 1];
+      const last = rows[rows.length - 1] || table.querySelector(".columnTitles");
       if (!last) return;
       addRow({ target: last });
       last.nextElementSibling?.querySelector("input")?.focus();
