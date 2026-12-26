@@ -332,12 +332,15 @@ export async function loadSemesters() {
 // Leave it out to keep whatever is stored, pass null to clear it, or a number
 // to set it.
 //
-// `after` (optional, for a new course) is the ids of the saved courses that
-// stand before it on the page. The course is stored straight after the last of
-// them, or first when there is none. Without it a new course goes last, which
-// is only right for the last sheet on the page: a blank sheet in the middle,
-// filled in after a later one had been saved, came back at the end on reload.
-export async function saveCourse({ semesterId, code, topic, units, goal, courseId = null, after = null }) {
+// `after` and `before` (optional, for a new course) are the ids of the saved
+// courses that stand before and after it on the page. The course is stored
+// straight after the last of the ones before it, or failing that in front of
+// the first of the ones after it. A new course used to go last whatever the
+// page showed, so a blank sheet in the middle, filled in after a later one had
+// been saved, came back at the end on reload. It still goes last when storage
+// knows neither neighbour, which is the case when the page could not be given
+// the saved courses: they keep their places and the new one follows them.
+export async function saveCourse({ semesterId, code, topic, units, goal, courseId = null, after = null, before = null }) {
   try {
     return await mutate((data) => {
       const semester = data.semesters.find(s => s.id === semesterId);
@@ -364,10 +367,14 @@ export async function saveCourse({ semesterId, code, topic, units, goal, courseI
       // Create new course
       const newCourseId = generateId();
       let at = semester.courses.length;
-      if (Array.isArray(after)) {
-        at = 0;
-        semester.courses.forEach((c, i) => { if (after.includes(c.id)) at = i + 1; });
-      }
+      let lastBefore = -1;
+      let firstAfter = -1;
+      semester.courses.forEach((c, i) => {
+        if (after?.includes(c.id)) lastBefore = i;
+        if (firstAfter < 0 && before?.includes(c.id)) firstAfter = i;
+      });
+      if (lastBefore >= 0) at = lastBefore + 1;
+      else if (firstAfter >= 0) at = firstAfter;
       semester.courses.splice(at, 0, {
         id: newCourseId,
         code,
