@@ -1,0 +1,2213 @@
+[
+  {
+    "name": "tab table with a header row and a total row",
+    "text": "ECON 118: Prices, Wages and Rent\nGrading\n\nComponent\tWeight\tDue date\nProblem sets\t20%\tWeekly\nMidterm test\t30%\tOctober 21\nPolicy memo\t10%\tNovember 13\nFinal exam\t40%\tFinal exam period\nTotal\t100%\t",
+    "expected": {
+      "code": "ECON 118",
+      "title": "Prices, Wages and Rent",
+      "rows": [
+        {
+          "name": "Problem sets",
+          "weight": 20,
+          "due": "Weekly"
+        },
+        {
+          "name": "Midterm test",
+          "weight": 30,
+          "due": "Oct 21"
+        },
+        {
+          "name": "Policy memo",
+          "weight": 10,
+          "due": "Nov 13"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "tab table with the date in the first column",
+    "text": "Date\tAssessment\tValue\nSept 26\tMap quiz\t10%\nOct 17\tField notebook\t25%\nNov 7\tMidterm exam\t25%\nDec 3\tSite report\t40%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Map quiz",
+          "weight": 10,
+          "due": "Sep 26"
+        },
+        {
+          "name": "Field notebook",
+          "weight": 25,
+          "due": "Oct 17"
+        },
+        {
+          "name": "Midterm exam",
+          "weight": 25,
+          "due": "Nov 7"
+        },
+        {
+          "name": "Site report",
+          "weight": 40,
+          "due": "Dec 3"
+        }
+      ]
+    }
+  },
+  {
+    "name": "tab table with the weight first and no header row",
+    "text": "15%\tStudio journal\tOngoing\n20%\tFirst critique\tOct 9\n25%\tSecond critique\tNov 6\n40%\tPortfolio\tDec 4",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Studio journal",
+          "weight": 15,
+          "due": "Ongoing"
+        },
+        {
+          "name": "First critique",
+          "weight": 20,
+          "due": "Oct 9"
+        },
+        {
+          "name": "Second critique",
+          "weight": 25,
+          "due": "Nov 6"
+        },
+        {
+          "name": "Portfolio",
+          "weight": 40,
+          "due": "Dec 4"
+        }
+      ]
+    }
+  },
+  {
+    "name": "tab table with bare numbers under a Weight (%) header",
+    "text": "CHEM 104L Kitchen Chemistry Lab\n\nAssessment\tWeight (%)\tDue\nLab notebook\t15\tOngoing\nMidterm\t25\tOct 15\nLab practical\t20\tNov 19\nFinal examination\t40\tTBA\nTotal\t100\t",
+    "expected": {
+      "code": "CHEM 104L",
+      "title": "Kitchen Chemistry Lab",
+      "rows": [
+        {
+          "name": "Lab notebook",
+          "weight": 15,
+          "due": "Ongoing"
+        },
+        {
+          "name": "Midterm",
+          "weight": 25,
+          "due": "Oct 15"
+        },
+        {
+          "name": "Lab practical",
+          "weight": 20,
+          "due": "Nov 19"
+        },
+        {
+          "name": "Final examination",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "tab table with other columns full of numbers",
+    "text": "Assessment\tFormat\tOutcomes\tLength\tWeight\tDue\nQuiz\tOnline\t1, 2\t45 minutes\t10%\t2 October\nCase study\tWritten\t2, 3\t1500 words\t35%\t30 October\nSeminar\tIn person\t1, 4\t20 minutes\t15%\t13 November\nExam\tIn person\t1, 2, 3, 4\t3 hours\t40%\tExam period",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Quiz",
+          "weight": 10,
+          "due": "Oct 2"
+        },
+        {
+          "name": "Case study",
+          "weight": 35,
+          "due": "Oct 30"
+        },
+        {
+          "name": "Seminar",
+          "weight": 15,
+          "due": "Nov 13"
+        },
+        {
+          "name": "Exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "PDF table with one space between cells",
+    "text": "PSYC101 Introduction to Memory and Attention\nAssessment Weight Due Date\nLab reports 25% Weekly\nMidterm exam 25% October 28\nResearch poster 15% November 25\nFinal exam 35% To be announced",
+    "expected": {
+      "code": "PSYC 101",
+      "title": "Introduction to Memory and Attention",
+      "rows": [
+        {
+          "name": "Lab reports",
+          "weight": 25,
+          "due": "Weekly"
+        },
+        {
+          "name": "Midterm exam",
+          "weight": 25,
+          "due": "Oct 28"
+        },
+        {
+          "name": "Research poster",
+          "weight": 15,
+          "due": "Nov 25"
+        },
+        {
+          "name": "Final exam",
+          "weight": 35,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "PDF table with two spaces between cells and no header",
+    "text": "Homework  Weekly  20%\nTerm test 1  Oct 3  20%\nTerm test 2  Nov 14  20%\nFinal exam  TBA  40%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Homework",
+          "weight": 20,
+          "due": "Weekly"
+        },
+        {
+          "name": "Term test 1",
+          "weight": 20,
+          "due": "Oct 3"
+        },
+        {
+          "name": "Term test 2",
+          "weight": 20,
+          "due": "Nov 14"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "PDF table with full dates, bare numbers and numbered essays",
+    "text": "Assessment Due Date Weight (%)\nReading responses Every Monday 10\nEssay 1 October 2, 2025 20\nEssay 2 November 20, 2025 30\nFinal exam December 11, 2025 40\nTotal 100",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Reading responses",
+          "weight": 10,
+          "due": "Weekly"
+        },
+        {
+          "name": "Essay 1",
+          "weight": 20,
+          "due": "Oct 2"
+        },
+        {
+          "name": "Essay 2",
+          "weight": 30,
+          "due": "Nov 20"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "Dec 11"
+        }
+      ]
+    }
+  },
+  {
+    "name": "every cell on its own line, date first, bare numbers",
+    "text": "Due date\nTask\nWeight (%)\nSept 25\nAnnotated bibliography\n10\nOct 23\nLiterature review\n30\nNov 20\nPeer review\n10\nDec 8\nFinal paper\n50\nTotal\n100",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Annotated bibliography",
+          "weight": 10,
+          "due": "Sep 25"
+        },
+        {
+          "name": "Literature review",
+          "weight": 30,
+          "due": "Oct 23"
+        },
+        {
+          "name": "Peer review",
+          "weight": 10,
+          "due": "Nov 20"
+        },
+        {
+          "name": "Final paper",
+          "weight": 50,
+          "due": "Dec 8"
+        }
+      ]
+    }
+  },
+  {
+    "name": "every cell on its own line, no header",
+    "text": "Homework \n30% \nEvery Friday \nMidterm \n30% \nOct 20 \nFinal \n40% \nDec 15 ",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Homework",
+          "weight": 30,
+          "due": "Weekly"
+        },
+        {
+          "name": "Midterm",
+          "weight": 30,
+          "due": "Oct 20"
+        },
+        {
+          "name": "Final",
+          "weight": 40,
+          "due": "Dec 15"
+        }
+      ]
+    }
+  },
+  {
+    "name": "PDF table with names broken over two lines",
+    "text": "Assessment Weight Date\nGroup design project and\npresentation 30% Nov 28\nIndividual reflection\npaper 20% Dec 5\nMidterm test 15% Oct 10\nFinal exam 35% TBA",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Group design project and presentation",
+          "weight": 30,
+          "due": "Nov 28"
+        },
+        {
+          "name": "Individual reflection paper",
+          "weight": 20,
+          "due": "Dec 5"
+        },
+        {
+          "name": "Midterm test",
+          "weight": 15,
+          "due": "Oct 10"
+        },
+        {
+          "name": "Final exam",
+          "weight": 35,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "list with colons",
+    "text": "CS215 Sorting, Searching and Storing\n\nMarking scheme:\nProgramming assignments: 35%\nMidterm: 25%\nFinal exam: 40%",
+    "expected": {
+      "code": "CS 215",
+      "title": "Sorting, Searching and Storing",
+      "rows": [
+        {
+          "name": "Programming assignments",
+          "weight": 35,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 25,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "list with the weight before the name",
+    "text": "Course evaluation\n20% Homework\n10% Participation\n30% Midterm (October 24)\n40% Final exam",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Homework",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Participation",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 30,
+          "due": "Oct 24"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "list with the weight in brackets",
+    "text": "Course: BIOL-1130\n\nAssessment\nDissection report (20%)\nPond survey (15%), due 14 October\nMidterm exam (25%), 4 November\nFinal exam (40%)",
+    "expected": {
+      "code": "BIOL 1130",
+      "title": "",
+      "rows": [
+        {
+          "name": "Dissection report",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Pond survey",
+          "weight": 15,
+          "due": "Oct 14"
+        },
+        {
+          "name": "Midterm exam",
+          "weight": 25,
+          "due": "Nov 4"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "list with rows of dots",
+    "text": "MUSC 150, Chords and Where They Go\n\nKeyboard skills test ............. 15%\nHarmony exercises ................ 25%\nMidterm .......................... 20%\nFinal composition ................ 40%",
+    "expected": {
+      "code": "MUSC 150",
+      "title": "Chords and Where They Go",
+      "rows": [
+        {
+          "name": "Keyboard skills test",
+          "weight": 15,
+          "due": "TBD"
+        },
+        {
+          "name": "Harmony exercises",
+          "weight": 25,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Final composition",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "list with three kinds of dash",
+    "text": "Participation - 10%\nReading quizzes \u2013 15%\nMidterm \u2014 30%\nFinal project \u2014 45%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Participation",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Reading quizzes",
+          "weight": 15,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 30,
+          "due": "TBD"
+        },
+        {
+          "name": "Final project",
+          "weight": 45,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "bullets of several kinds",
+    "text": "How the grade is worked out:\n• Homework 15%\n● Quizzes 10%\n▪ Oral report 10%\n◦ Midterm 25%\n* Lab exam 10%\n- Final exam 30%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Homework",
+          "weight": 15,
+          "due": "TBD"
+        },
+        {
+          "name": "Quizzes",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Oral report",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 25,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab exam",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 30,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "numbered list with numbered midterms",
+    "text": "1. Homework 20%\n2. Midterm 1 20%\n3. Midterm 2 20%\n4. Final exam 40%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Homework",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm 1",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm 2",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a space before the percent sign, and decimals",
+    "text": "Translation exercises 27.5 %\nVocabulary tests 12.5 %\nMidterm 20 %\nFinal exam 40 %",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Translation exercises",
+          "weight": 27.5,
+          "due": "TBD"
+        },
+        {
+          "name": "Vocabulary tests",
+          "weight": 12.5,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "marks out of 100",
+    "text": "Assessment\nClass test: 20 marks\nPractical file: 15 marks\nViva: 15 marks\nFinal paper: 50 marks\nTotal: 100 marks",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Class test",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Practical file",
+          "weight": 15,
+          "due": "TBD"
+        },
+        {
+          "name": "Viva",
+          "weight": 15,
+          "due": "TBD"
+        },
+        {
+          "name": "Final paper",
+          "weight": 50,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "thirds of the grade",
+    "text": "Midterm: 1/3 of the grade, October 26\nResearch paper: 1/3 of the grade, November 30\nFinal exam: 1/3 of the grade, December 16",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Midterm",
+          "weight": 33.33,
+          "due": "Oct 26"
+        },
+        {
+          "name": "Research paper",
+          "weight": 33.33,
+          "due": "Nov 30"
+        },
+        {
+          "name": "Final exam",
+          "weight": 33.33,
+          "due": "Dec 16"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a range and an up to use the larger figure",
+    "text": "Participation: up to 10%\nHomework: 20%\nTerm paper: 25-30%\nFinal exam: 40%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Participation",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Homework",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Term paper",
+          "weight": 30,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a count with a weight each becomes numbered rows",
+    "text": "MGMT 134 Running a Small Shop\n\n4 assignments, 5% each\n2 case studies, 10% each\nMidterm, 20%\nFinal exam, 40%",
+    "expected": {
+      "code": "MGMT 134",
+      "title": "Running a Small Shop",
+      "rows": [
+        {
+          "name": "Assignment 1",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Assignment 2",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Assignment 3",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Assignment 4",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Case study 1",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Case study 2",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "counts written as 10 x 2% and 2 @ 15%",
+    "text": "Quizzes (10 x 2%)\nEssays: 2 @ 15% = 30%\nFinal exam: 50%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Quiz 1",
+          "weight": 2,
+          "due": "TBD"
+        },
+        {
+          "name": "Quiz 2",
+          "weight": 2,
+          "due": "TBD"
+        },
+        {
+          "name": "Quiz 3",
+          "weight": 2,
+          "due": "TBD"
+        },
+        {
+          "name": "Quiz 4",
+          "weight": 2,
+          "due": "TBD"
+        },
+        {
+          "name": "Quiz 5",
+          "weight": 2,
+          "due": "TBD"
+        },
+        {
+          "name": "Quiz 6",
+          "weight": 2,
+          "due": "TBD"
+        },
+        {
+          "name": "Quiz 7",
+          "weight": 2,
+          "due": "TBD"
+        },
+        {
+          "name": "Quiz 8",
+          "weight": 2,
+          "due": "TBD"
+        },
+        {
+          "name": "Quiz 9",
+          "weight": 2,
+          "due": "TBD"
+        },
+        {
+          "name": "Quiz 10",
+          "weight": 2,
+          "due": "TBD"
+        },
+        {
+          "name": "Essay 1",
+          "weight": 15,
+          "due": "TBD"
+        },
+        {
+          "name": "Essay 2",
+          "weight": 15,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 50,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "counts that stay one row: best 8 of 10, a group total, more than fifteen",
+    "text": "Labs (best 8 of 10) 20%\nReading checks (20 x 1%)\nAssignments (4) 10%\nFinal exam 50%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Labs",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Reading checks",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Assignments",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 50,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a numbered run such as Assignments 1-4 with a weight each",
+    "text": "Assignments 1-4: 5% each\nLabs 1\u20135: 2% each\nProject: 30%\nFinal exam: 40%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Assignment 1",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Assignment 2",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Assignment 3",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Assignment 4",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab 1",
+          "weight": 2,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab 2",
+          "weight": 2,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab 3",
+          "weight": 2,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab 4",
+          "weight": 2,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab 5",
+          "weight": 2,
+          "due": "TBD"
+        },
+        {
+          "name": "Project",
+          "weight": 30,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "two midterms with a weight each and a date each",
+    "text": "There are two midterms worth 20% each, on Oct 8 and Nov 12. Homework counts for 25% and the final exam for 35%.",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Midterm 1",
+          "weight": 20,
+          "due": "Oct 8"
+        },
+        {
+          "name": "Midterm 2",
+          "weight": 20,
+          "due": "Nov 12"
+        },
+        {
+          "name": "Homework",
+          "weight": 25,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 35,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "prose with the weight before the name",
+    "text": "In this course 30% of your mark comes from the midterm on October 18, 45% comes from the final exam, and the remaining 25% comes from lab reports.",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Midterm",
+          "weight": 30,
+          "due": "Oct 18"
+        },
+        {
+          "name": "Final exam",
+          "weight": 45,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab reports",
+          "weight": 25,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "prose with dates in the middle, percent as a word, lines broken by a PDF",
+    "text": "The midterm, held in class on October 22, counts for 30 percent of\nthe grade. The term paper is due on November 26 and is worth 30\npercent. The final exam, on December 12, makes up the other 40 per\ncent.",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Midterm",
+          "weight": 30,
+          "due": "Oct 22"
+        },
+        {
+          "name": "Term paper",
+          "weight": 30,
+          "due": "Nov 26"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "Dec 12"
+        }
+      ]
+    }
+  },
+  {
+    "name": "several weights in one sentence, among other paragraphs",
+    "text": "ANTH 245 Meals, Manners and Ritual\n\nThis course looks at how people share meals and what those meals mean to them. No earlier coursework is needed. About 60% of past students came from outside the department.\n\nGrades are based on a food diary (15%), a recipe history due October 30 (25%), an interview project due November 27 (30%) and a take-home final (30%).\n\nPlease bring the reading to class. Phones should stay in your bag.",
+    "expected": {
+      "code": "ANTH 245",
+      "title": "Meals, Manners and Ritual",
+      "rows": [
+        {
+          "name": "Food diary",
+          "weight": 15,
+          "due": "TBD"
+        },
+        {
+          "name": "Recipe history",
+          "weight": 25,
+          "due": "Oct 30"
+        },
+        {
+          "name": "Interview project",
+          "weight": 30,
+          "due": "Nov 27"
+        },
+        {
+          "name": "Take-home final",
+          "weight": 30,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "points out of 500",
+    "text": "Grading (500 points)\nHomework: 100 points\nQuizzes: 50 points\nMidterm: 150 points\nFinal exam: 200 points",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Homework",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Quizzes",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 30,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "points in a table that do not divide evenly",
+    "text": "Item\tPoints\tDue\nDiscussion posts\t60\tWeekly\nUnit tests\t240\tTBA\nService project\t150\tNov 21\nFinal exam\t200\tDec 12\nTotal\t650\t",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Discussion posts",
+          "weight": 9.23,
+          "due": "Weekly"
+        },
+        {
+          "name": "Unit tests",
+          "weight": 36.92,
+          "due": "TBD"
+        },
+        {
+          "name": "Service project",
+          "weight": 23.08,
+          "due": "Nov 21"
+        },
+        {
+          "name": "Final exam",
+          "weight": 30.77,
+          "due": "Dec 12"
+        }
+      ]
+    }
+  },
+  {
+    "name": "group headings with their parts under them",
+    "text": "Coursework (60%)\n   Lab reports 20%\n   Field trip write-up 10%\n   Midterm 30%\nFinal assessment (40%)\n   Written exam 25%\n   Oral exam 15%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Lab reports",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Field trip write-up",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 30,
+          "due": "TBD"
+        },
+        {
+          "name": "Written exam",
+          "weight": 25,
+          "due": "TBD"
+        },
+        {
+          "name": "Oral exam",
+          "weight": 15,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a group with its parts on the same line",
+    "text": "Term project (35%): proposal 5%, draft 10%, final report 20%\nMidterm: 25%\nFinal exam: 40%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Proposal",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Draft",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Final report",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 25,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "groups whose parts have no weight or only a share of the group",
+    "text": "Group project (30%)\n   - Proposal\n   - Progress meeting\n   - Final report\nLab work (20%)\n   - Reports: 70% of the lab grade\n   - Notebook: 30% of the lab grade\nFinal exam (50%)",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Group project",
+          "weight": 30,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab work",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 50,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "two schemes one after the other, the higher one counts",
+    "text": "PHIL 120 \u2014 Arguments and How to Have Them\n\nYour grade is the higher of these two schemes.\n\nScheme A\nHomework 20%\nMidterm 30%\nFinal exam 50%\n\nScheme B\nHomework 20%\nMidterm 10%\nFinal exam 70%",
+    "expected": {
+      "code": "PHIL 120",
+      "title": "Arguments and How to Have Them",
+      "rows": [
+        {
+          "name": "Homework",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 30,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 50,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "two schemes side by side in a table",
+    "text": "Item\tOption 1\tOption 2\nAssignments\t25%\t25%\nMidterm\t35%\t0%\nFinal exam\t40%\t75%\nWe use whichever option gives you the better grade.",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Assignments",
+          "weight": 25,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 35,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "six ways to write a date",
+    "text": "Quiz 1 (10%): Thursday, September 18, 2025\nQuiz 2 (10%): Oct. 2nd\nMidterm (20%): 23 Oct\nLab exam (15%): November 6th\nPaper (15%): 11/20\nFinal exam (30%): 2025-12-12",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Quiz 1",
+          "weight": 10,
+          "due": "Sep 18"
+        },
+        {
+          "name": "Quiz 2",
+          "weight": 10,
+          "due": "Oct 2"
+        },
+        {
+          "name": "Midterm",
+          "weight": 20,
+          "due": "Oct 23"
+        },
+        {
+          "name": "Lab exam",
+          "weight": 15,
+          "due": "Nov 6"
+        },
+        {
+          "name": "Paper",
+          "weight": 15,
+          "due": "Nov 20"
+        },
+        {
+          "name": "Final exam",
+          "weight": 30,
+          "due": "Dec 12"
+        }
+      ]
+    }
+  },
+  {
+    "name": "weekly, every other Friday, several dates, a date range, the final exam period",
+    "text": "Discussion posts: 10%, weekly\nProblem sets: 25%, every other Friday\nLab reports (3): 15%, due Sept 26, Oct 24 and Nov 21\nCase presentation: 15%, November 17-21\nFinal exam: 35%, final exam period",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Discussion posts",
+          "weight": 10,
+          "due": "Weekly"
+        },
+        {
+          "name": "Problem sets",
+          "weight": 25,
+          "due": "Biweekly"
+        },
+        {
+          "name": "Lab reports",
+          "weight": 15,
+          "due": "Sep 26"
+        },
+        {
+          "name": "Case presentation",
+          "weight": 15,
+          "due": "Nov 17"
+        },
+        {
+          "name": "Final exam",
+          "weight": 35,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a week number is not a date",
+    "text": "Library exercise\tWeek 3\t10%\nMidterm\tWeek 6\t30%\nFilm review\tWeek 9\t20%\nFinal exam\tExam period\t40%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Library exercise",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 30,
+          "due": "TBD"
+        },
+        {
+          "name": "Film review",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "late penalty, pass requirement and grade scale after the list",
+    "text": "Evaluation\nEssays 30%\nMidterm 25%\nFinal exam 45%\n\nLate essays lose 10% per day. You must score at least 50% on the final exam to pass the course.\n\nA+ 90-100%\nA 80-89%\nB 70-79%\nC 60-69%\nD 50-59%\nF below 50%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Essays",
+          "weight": 30,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 25,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 45,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "graded attendance next to an attendance rule, class statistics, credits and a prerequisite",
+    "text": "Prerequisite: MATH 112. This course is worth 0.5 credits.\nAbout 80% of students finish it on the first try.\nYou must attend at least 75% of the tutorials to write the final exam.\n\nAttendance: 5%\nProblem sets: 35%\nMidterm: 20%\nFinal exam: 40%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Attendance",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Problem sets",
+          "weight": 35,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "bonus marks and extra credit are left out",
+    "text": "Homework 30%\nMidterm 30%\nFinal exam 40%\nBonus quiz 5%\nExtra credit: up to 2% for helping at the plant sale",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Homework",
+          "weight": 30,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 30,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "room numbers, times, phone extensions and years",
+    "text": "GEOL 220 Rocks of the Coast, Fall 2025\nLectures: Tue and Thu 10:00-11:20, Room 340\nOffice: Weaver Hall 215, phone 555-0142 ext. 4417\n\nRock identification test: 25%, October 14, 2025, 10:00, Room 118\nField report: 35%, November 18, 2025, 11:59 pm\nFinal exam: 40%, December 9, 2025, 14:00-17:00, Room 340",
+    "expected": {
+      "code": "GEOL 220",
+      "title": "Rocks of the Coast",
+      "rows": [
+        {
+          "name": "Rock identification test",
+          "weight": 25,
+          "due": "Oct 14"
+        },
+        {
+          "name": "Field report",
+          "weight": 35,
+          "due": "Nov 18"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "Dec 9"
+        }
+      ]
+    }
+  },
+  {
+    "name": "one exam worth 100% is not a total row",
+    "text": "This is a reading course with one assessment.\nOral exam: 100%, December 17\nYou choose the reading list with your supervisor in the first week.",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Oral exam",
+          "weight": 100,
+          "due": "Dec 17"
+        }
+      ]
+    }
+  },
+  {
+    "name": "part of a scheme, adds up to 45 and not 100",
+    "text": "Lab quizzes: 20%, weekly\nMidterm: 25%, Oct 29\nThe rest of the scheme is on the next page.",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Lab quizzes",
+          "weight": 20,
+          "due": "Weekly"
+        },
+        {
+          "name": "Midterm",
+          "weight": 25,
+          "due": "Oct 29"
+        }
+      ]
+    }
+  },
+  {
+    "name": "an email with nothing graded in it",
+    "text": "Subject: See you on Monday\n\nHi everyone,\n\nA quick note before we start. We meet in Room 204 at 9:30, not in the old lab. Please bring a notebook and a pen that works. The bookstore received only 40% of the copies we ordered, so plan to share a book for the first week.\n\nIf you have a question before then, call 555-0163 and ask for extension 2210.\n\nSee you soon,\nWren Tallowby",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": []
+    }
+  },
+  {
+    "name": "a poem",
+    "text": "The kettle hums, the window fogs,\na grey cat counts the passing dogs.\nSomewhere a hundred swallows turn\nand two late leaves refuse to burn.\n\nI left the porch light on for you,\na small moon, ninety percent blue.\nCome home by any road you choose\nin borrowed coat and muddy shoes.",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": []
+    }
+  },
+  {
+    "name": "only a grade scale, nothing graded",
+    "text": "Letter grades\nA+ 90-100%\nA 85-89%\nA- 80-84%\nB+ 75-79%\nB 70-74%\nC+ 65-69%\nC 60-64%\nD 50-59%\nF 0-49%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": []
+    }
+  },
+  {
+    "name": "policies with percentages but no grading scheme",
+    "text": "ARTH 205 Doors, Domes and Towers\n\nLate work loses 10% per day for up to five days.\nStudents who miss more than 20% of the site visits cannot pass the course.\nWork that is more than 30% quoted text will be returned for rewriting.\nThe grading scheme will be posted in the second week of term.",
+    "expected": {
+      "code": "ARTH 205",
+      "title": "Doors, Domes and Towers",
+      "rows": []
+    }
+  },
+  {
+    "name": "whole outline with a tab table in the middle",
+    "text": "Larkmoor University\nDepartment of Mathematics\nMATH 214: Calculus for Hills and Valleys\nFall 2025\n\nInstructor: Dr. Petra Vollmoss\nOffice: Tamarack Hall 318\nOffice hours: Monday 13:00-14:30 and Wednesday 11:00-12:00\nPhone: 555-0118 ext. 2206\nLectures: Monday, Wednesday and Friday 9:30-10:20, Room 105\nTutorial: Thursday 16:00-16:50, Room 220\n\nCourse description\nThis course carries the ideas of first-year calculus into two and three dimensions. Topics include partial derivatives, multiple integrals and line integrals. It is worth 0.5 credits.\n\nPrerequisite\nMATH 112 with a grade of at least 60%.\n\nTextbook\nW. Tallowby, The Patient Integral, 4th edition. Two copies are on reserve at the library desk.\n\nEvaluation\nComponent\tWeight\tDate\nWritten homework\t15%\tEvery Thursday\nMidterm 1\t20%\tFriday, October 3\nMidterm 2\t20%\tFriday, November 7\nFinal exam\t45%\tFinal exam period\nTotal\t100%\t\n\nYou must score at least 40% on the final exam to pass the course. Calculators are not allowed on any test.\n\nLate homework\nHomework is collected at the start of the tutorial. Late homework loses 20% per day and is not accepted after three days.\n\nWeekly schedule\nWeek\tDates\tTopic\tSections\n1\tSept 3-5\tVectors and planes\t1.1-1.3\n2\tSept 8-12\tCurves in space\t1.4-2.1\n3\tSept 15-19\tFunctions of two variables\t2.2-2.4\n4\tSept 22-26\tPartial derivatives\t3.1-3.3\n5\tSept 29-Oct 3\tChain rule, Midterm 1\t3.4\n6\tOct 6-10\tGradients and tangent planes\t3.5-3.7\n7\tOct 14-17\tLargest and smallest values\t4.1-4.2\n8\tOct 20-24\tDouble integrals\t5.1-5.3\n9\tOct 27-31\tPolar coordinates\t5.4\n10\tNov 3-7\tTriple integrals, Midterm 2\t5.5-5.6\n11\tNov 10-14\tLine integrals\t6.1-6.2\n12\tNov 17-21\tReview\t\n\nLetter grades\nA 80-100%\nB 70-79%\nC 60-69%\nD 50-59%\nF 0-49%\n\nAcademic honesty\nYou may talk about homework with classmates, but the work you hand in must be written by you.\n\nGetting help\nThe math help room, Tamarack Hall 110, is open on weekdays from 11:00 to 15:00.",
+    "expected": {
+      "code": "MATH 214",
+      "title": "Calculus for Hills and Valleys",
+      "rows": [
+        {
+          "name": "Written homework",
+          "weight": 15,
+          "due": "Weekly"
+        },
+        {
+          "name": "Midterm 1",
+          "weight": 20,
+          "due": "Oct 3"
+        },
+        {
+          "name": "Midterm 2",
+          "weight": 20,
+          "due": "Nov 7"
+        },
+        {
+          "name": "Final exam",
+          "weight": 45,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "whole outline with the grading in one paragraph",
+    "text": "Quillhaven College\nHIST 236 - Fall 2025 - Salt, Bread and Empire\n\nInstructor: Dr. Ignace Murrow\nEmail: imurrow@quillhaven.example\nOffice: Old Mill Building, Room 12\nOffice hours: Tuesdays 2 to 4 pm, or by appointment\nClass meets: Tuesdays and Thursdays, 11:30 am to 12:50 pm, Room 231\n\nAbout the course\n\nSalt and bread look like small things. This course follows both of them from harvest to table and asks who grew rich along the way. In some of the towns we study, close to 70% of all taxes came from salt alone, and we will spend three weeks on what that did to ordinary kitchens. No earlier history course is needed.\n\nBooks\n\nC. Hartlebone, The Salt Road Ledger, 2nd edition, 2019. The bookstore has 35 copies.\nA course reader, sold at the print shop for $18.\n\nHow you will be graded\n\nYour grade rests on four pieces of work. The source analysis is due on October 9 and counts for 20%. The midterm, written in class on October 30, counts for 25%. A research essay, due on December 2, is worth 35%, and class participation makes up the last 20%.\n\nEssays are read for argument, use of sources and clarity, in that order. Please number your pages.\n\nLate work\n\nLate papers lose 5% for each day, weekends included. After seven days a paper is not accepted without a note.\n\nAttendance\n\nWe learn a lot from each other in this class. Anyone who misses more than 25% of our meetings should come and talk to me.\n\nSchedule\n\nSeptember 4: Welcome, and a short walk through the reader\nSeptember 9: Where salt comes from. Hartlebone, chapter 1\nSeptember 11: Salt roads and river tolls. Hartlebone, chapter 2\nSeptember 16: A day in the life of a baker\nSeptember 18: Bread laws and bread riots\nSeptember 23: Reading a tax ledger\nSeptember 25: Smugglers. Reader, pages 40 to 66\nSeptember 30: Writing workshop\nOctober 7: The price of flour. Reader, pages 67 to 90\nOctober 9: Source analysis due\nOctober 14: Kitchens and servants\nOctober 21: Salt at sea. Hartlebone, chapter 5\nOctober 28: Review\nOctober 30: Midterm in class\nNovember 4: Empires and ovens\nNovember 11: Hunger years\nNovember 18: Library day, no class\nNovember 25: Draft exchange\nDecember 2: Research essay due\nDecember 4: Last class and a shared meal\n\nRespect in the classroom\n\nWe will read some hard things together. Disagree with ideas as much as you like, and be kind to people.",
+    "expected": {
+      "code": "HIST 236",
+      "title": "Salt, Bread and Empire",
+      "rows": [
+        {
+          "name": "Source analysis",
+          "weight": 20,
+          "due": "Oct 9"
+        },
+        {
+          "name": "Midterm",
+          "weight": 25,
+          "due": "Oct 30"
+        },
+        {
+          "name": "Research essay",
+          "weight": 35,
+          "due": "Dec 2"
+        },
+        {
+          "name": "Class participation",
+          "weight": 20,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "whole outline graded in points",
+    "text": "ESCI 140 | Weather for Everyone\nTarn Valley College, Spring 2026\n\nInstructor: Prof. Lucan Abernethy-Moss\nOffice: Science Annex 126\nOffice hours: Monday 11:00 am to 12:00 pm, Thursday 2:00 to 3:00 pm\nClass: Tuesday and Thursday, 9:30 to 10:45 am, Room 210\nLab: Friday, 1:00 to 2:50 pm, Room 014\nCredits: 4\n\nWelcome\nWhy is it foggy in the valley and clear on the hill? This course explains everyday weather with very little math. We watch the sky, keep records and learn to read a forecast map. Air is about 78% nitrogen, but by May you will care more about the small part that is water.\n\nMaterials\nD. Winterbourne-Achebe, The Sky at Breakfast, 1st edition, 312 pages\nA notebook for the cloud journal\nA rain gauge, handed out in the first lab\n\nGrading\nThe course has 800 points in all.\n\nEntry quizzes: 80 points\nLab reports: 5 reports, 40 points each\nExam 1: 120 points, February 19\nExam 2: 120 points, April 2\nCloud journal: 80 points, April 23\nFinal exam: 200 points, May 7\n\nLetter grades\nA: 720 to 800 points\nB: 640 to 719 points\nC: 560 to 639 points\nD: 480 to 559 points\nF: fewer than 480 points\n\nExtra credit\nYou can earn up to 15 extra points by logging rain at home.\n\nLate work\nA late lab report loses 4 points per day. Exams cannot be taken late without a note from the dean.\n\nAttendance\nCome to every lab. If you miss 3 or more labs you cannot pass the course.\n\nCalendar\nWeek 1, Jan 20: Air, water and sunlight\nWeek 2, Jan 27: Why warm air rises\nWeek 3, Feb 3: Clouds and their names\nWeek 4, Feb 10: Rain, sleet and snow\nWeek 5, Feb 17: Review and Exam 1\nWeek 6, Feb 24: Wind\nWeek 7, Mar 3: Fronts\nWeek 8, Mar 10: Storms\nWeek 9, Mar 17: Spring break\nWeek 10, Mar 24: Reading a forecast map\nWeek 11, Mar 31: Review and Exam 2\nWeek 12, Apr 7: Weather and farms\nWeek 13, Apr 14: Weather and cities\nWeek 14, Apr 21: Sharing the cloud journals\nWeek 15, Apr 28: Looking back",
+    "expected": {
+      "code": "ESCI 140",
+      "title": "Weather for Everyone",
+      "rows": [
+        {
+          "name": "Entry quizzes",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab report 1",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab report 2",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab report 3",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab report 4",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab report 5",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Exam 1",
+          "weight": 15,
+          "due": "Feb 19"
+        },
+        {
+          "name": "Exam 2",
+          "weight": 15,
+          "due": "Apr 2"
+        },
+        {
+          "name": "Cloud journal",
+          "weight": 10,
+          "due": "Apr 23"
+        },
+        {
+          "name": "Final exam",
+          "weight": 25,
+          "due": "May 7"
+        }
+      ]
+    }
+  },
+  {
+    "name": "whole outline from a PDF with every cell on its own line",
+    "text": "Saltmarrow College\nSchool of Health Studies\nCOURSE OUTLINE\nCourse code: NURS 226\nCourse title: Everyday Care for Older Adults\nTerm: Winter 2026\nCredits: 3\nInstructor: Odile Farrowgate\nOffice: Building C, Room 417\nOffice hours: Fridays 12:00 to 13:00\nCourse description\nStudents learn to plan and give safe, respectful care to older adults\nat home and in long-term care. The course links classroom work with a\nplacement of four hours a week.\nRequired reading\nFarrowgate, O. Listening First: Notes on Gentle Care. Saltmarrow\nCollege Press, 2023.\nPage 1 of 3\nAssessment summary\nAssessment\nDue date\nWeight\nSkills checklist\nOngoing\n10%\nCare plan\nFebruary 12\n25%\nMidterm test\nMarch 5\n25%\nPlacement reflection\nMarch 26\n10%\nFinal examination\nExam period\n30%\nTotal\n100%\nTo pass the course a student must earn at least 60% overall and must\ncomplete 100% of the placement hours.\nLate assignments lose 5% per day, to a limit of 25%.\nPage 2 of 3\nWeekly topics\nWeek\nTopic\n1\nGetting to know your placement\n2\nTalking and listening\n3\nMoving safely\n4\nFood and drink\n5\nSkin care\n6\nMemory loss\n7\nStudy week\n8\nMedicines at home\n9\nSleep and rest\n10\nPain\n11\nFamilies\n12\nReview\nStudent support\nThe nursing lab is open for practice on weekdays from 8:00 to 18:00.\nPage 3 of 3",
+    "expected": {
+      "code": "NURS 226",
+      "title": "Everyday Care for Older Adults",
+      "rows": [
+        {
+          "name": "Skills checklist",
+          "weight": 10,
+          "due": "Ongoing"
+        },
+        {
+          "name": "Care plan",
+          "weight": 25,
+          "due": "Feb 12"
+        },
+        {
+          "name": "Midterm test",
+          "weight": 25,
+          "due": "Mar 5"
+        },
+        {
+          "name": "Placement reflection",
+          "weight": 10,
+          "due": "Mar 26"
+        },
+        {
+          "name": "Final examination",
+          "weight": 30,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "whole outline with two schemes, whichever is higher",
+    "text": "STAT 251\nLuck, Data and Decisions\nCinderbrook Institute of Technology\nWinter 2026\n\nInstructor: Dr. Thaddea Quenby\nOffice: Foundry Building 3.07\nOffice hours: Tuesday 14:00-15:30, Friday 9:00-10:00\nLectures: Tuesday and Thursday, 12:30-13:50, Room 1.21\nComputer lab: Wednesday, 17:00-18:50, Room 0.15\n\nCOURSE DESCRIPTION\nHow sure can we be? This course is about answering that question with numbers. We cover probability, sampling, estimation and lines of best fit. When a forecast gives a 30% chance of rain, you will know what that does and does not tell you.\n\nWHAT YOU NEED\nA laptop that can run the free software listed on the course page.\nB. Ostrander-Nkemi, Guesses You Can Check, 2nd edition.\nAbout five hours of study time each week outside class.\n\nHOW MARKS ARE WORKED OUT\nWe work out your mark both ways and keep whichever is higher.\nScheme 1: assignments 20%, midterm 30% (February 24), final exam 50%\nScheme 2: assignments 20%, final exam 80%\nIf you miss the midterm, Scheme 2 is used. There is no make-up midterm.\n\nASSIGNMENTS\nHand in assignments through the course page before the lab starts. An assignment that is up to 24 hours late loses 25%. After that it gets zero.\n\nEXAMS\nThe midterm is 75 minutes long and is held during class. The final exam is two and a half hours long and covers the whole course. You may bring one sheet of notes to each.\n\nTOPICS BY WEEK\nJan 6   What counts as a random event\nJan 13  Rules of probability\nJan 20  Expected value\nJan 27  The normal curve\nFeb 3   Sampling\nFeb 10  Estimates and error\nFeb 17  Reading week, no classes\nFeb 24  Midterm\nMar 3   Confidence intervals, from 90% to 99%\nMar 10  Testing a claim\nMar 17  Comparing two groups\nMar 24  Lines of best fit\nMar 31  Review\n\nGRADE BANDS\nA 80 to 100\nB 70 to 79\nC 60 to 69\nD 50 to 59\nF under 50\n\nSUPPORT\nThe tutoring desk is on the second floor of the library, next to Room 2.30.",
+    "expected": {
+      "code": "STAT 251",
+      "title": "Luck, Data and Decisions",
+      "rows": [
+        {
+          "name": "Assignments",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 30,
+          "due": "Feb 24"
+        },
+        {
+          "name": "Final exam",
+          "weight": 50,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "whole outline with groups, then each part described again",
+    "text": "Rivers and the Cities That Hid Them (ENVS 310)\nNorthmere University, School of the Environment\nFall 2025\n\nTeaching team\nCourse lead: Dr. Saoirse Kettlewell\nTeaching assistant: Bram Oduya-Lind\nOffice hours: Wednesdays 1:00-2:30 pm, Room 2.14\nLecture: Mondays and Wednesdays 10:00-11:20 am, Room 140\nField lab: Fridays 1:00-3:30 pm, meet at the north gate\n\nWhat the course is about\nMost cities began beside water, and many of them later buried it. We walk along three local streams, read old maps and ask what a healthy river in a busy city could look like. About 40% of class time is spent outdoors, so dress for the weather.\n\nWhat to buy\nA waterproof notebook and a pair of boots. There is no textbook.\n\nAssessment\nIndividual work (55%)\n  • Site journal: 15%, ongoing\n  • Midterm: 20%, October 22\n  • Position paper: 20%, November 12\nTeam work (45%)\n  • Watershed map: 15%, October 8\n  • Restoration plan: 20%, December 3\n  • Team presentation: 10%, November 24-26\n\nMore about each piece\n\nSite journal (15%)\nVisit the same stretch of river again and again. Write half a page and draw one sketch each time.\n\nMidterm (20%)\nShort answers on the readings and the field labs. You may bring one page of notes.\n\nPosition paper (20%)\nTake a side in a planning debate. The limit is 1200 words.\n\nWatershed map (15%)\nEach team maps one stream from its source to the lake.\n\nRestoration plan (20%)\nA ten-page plan with a budget.\n\nTeam presentation (10%)\nTwelve minutes, plus questions.\n\nLate work\nWork that is late loses 5% per day. Team work cannot be late, because other teams are waiting for it.\n\nField safety\nTell the teaching assistant about allergies before the first field lab. If the river is above the 2 metre mark, the lab moves to Room 140.\n\nReading list\nWeek 1: How a stream works\nWeek 2: Old maps, new streets\nWeek 4: Who owns the riverbank\nWeek 6: Floods\nWeek 8: Fish in the city\nWeek 10: Digging up a buried stream",
+    "expected": {
+      "code": "ENVS 310",
+      "title": "Rivers and the Cities That Hid Them",
+      "rows": [
+        {
+          "name": "Site journal",
+          "weight": 15,
+          "due": "Ongoing"
+        },
+        {
+          "name": "Midterm",
+          "weight": 20,
+          "due": "Oct 22"
+        },
+        {
+          "name": "Position paper",
+          "weight": 20,
+          "due": "Nov 12"
+        },
+        {
+          "name": "Watershed map",
+          "weight": 15,
+          "due": "Oct 8"
+        },
+        {
+          "name": "Restoration plan",
+          "weight": 20,
+          "due": "Dec 3"
+        },
+        {
+          "name": "Team presentation",
+          "weight": 10,
+          "due": "Nov 24"
+        }
+      ]
+    }
+  },
+  {
+    "name": "whole outline with counts and a date for each",
+    "text": "Course outline, Fall 2025\nCMPT187 Building Small Programs\nSection 003, CRN 40217\n\nInstructor: Dr. Yevanna Strood\nOffice: Engineering West 2051, ext. 3390\nDrop-in hours: Monday 3:00-4:00 pm, Thursday 11:00 am-12:00 pm\nLectures: Tuesday and Thursday 1:00-2:20 pm, Room 1010\nLabs: Wednesday 4:00-5:50 pm, Room B12\n\n1. Overview\nA first course for people who have never written a program. We start with ten-line scripts and finish with a small game. In past years about 90% of the class had no experience at all, so do not worry if you are new to this.\n\n2. Learning goals\nBy the end of the course you will be able to:\na) read a short program and say what it does\nb) break a problem into small steps\nc) test your own work and fix what is wrong\n\n3. Materials\nThere is no textbook. The notes are free on the course site. A used laptop with 8 GB of memory is plenty.\n\n4. Grading\nAssignments: 5 x 6% (due Sept 19, Oct 3, Oct 24, Nov 7 and Nov 28)\nQuizzes: best 6 of 8, 12%\nTwo term tests, 14% each (October 9 and November 13)\nFinal exam: 30%\n\n5. Assignment rules\n- Hand in your work by 11:59 pm on the due date.\n- You have 3 late days to use as you like. After that, late work loses 15% per day.\n- If two programs are more than 85% alike, both students will be asked to explain their work.\n\n6. Passing the course\nYou need 50% overall and at least 45% on the final exam.\n\n7. Schedule\nWeek 1 (Sept 2-5): Hello, computer\nWeek 2 (Sept 8-12): Names and numbers\nWeek 3 (Sept 15-19): Making choices\nWeek 4 (Sept 22-26): Doing things again\nWeek 5 (Sept 29-Oct 3): Lists\nWeek 6 (Oct 6-10): Review and term test\nWeek 7 (Oct 14-17): Functions\nWeek 8 (Oct 20-24): Reading files\nWeek 9 (Oct 27-31): Drawing on the screen\nWeek 10 (Nov 3-7): Moving things around\nWeek 11 (Nov 10-14): Review and term test\nWeek 12 (Nov 17-21): Keeping score\nWeek 13 (Nov 24-28): Show and tell\n\n8. Getting help\nPost questions on the class forum first. Most of them are answered within 24 hours.",
+    "expected": {
+      "code": "CMPT 187",
+      "title": "Building Small Programs",
+      "rows": [
+        {
+          "name": "Assignment 1",
+          "weight": 6,
+          "due": "Sep 19"
+        },
+        {
+          "name": "Assignment 2",
+          "weight": 6,
+          "due": "Oct 3"
+        },
+        {
+          "name": "Assignment 3",
+          "weight": 6,
+          "due": "Oct 24"
+        },
+        {
+          "name": "Assignment 4",
+          "weight": 6,
+          "due": "Nov 7"
+        },
+        {
+          "name": "Assignment 5",
+          "weight": 6,
+          "due": "Nov 28"
+        },
+        {
+          "name": "Quizzes",
+          "weight": 12,
+          "due": "TBD"
+        },
+        {
+          "name": "Term test 1",
+          "weight": 14,
+          "due": "Oct 9"
+        },
+        {
+          "name": "Term test 2",
+          "weight": 14,
+          "due": "Nov 13"
+        },
+        {
+          "name": "Final exam",
+          "weight": 30,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "whole outline with no course code and the grading near the end",
+    "text": "Course title: Keeping Bees in Small Gardens\nFennick Community College, Evening and Weekend Program\nSpring 2026\n\nYour teacher\nMarguerite Dellacroft-Yuen has kept bees on rooftops and in back gardens for twenty years. The best time to ask a question is before class, from 8:30 am, in the tool shed.\n\nWhen and where\nSaturdays, 9:00 am to 12:00 pm, April 11 to June 20.\nThe first four classes are in Room 8. After that we meet behind Parking Lot 3.\n\nWhat this course is about\nA garden of 20 square metres is enough for one hive. You will learn what bees need in each season, how to open a hive calmly and how to talk to worried neighbours. After a hard winter a careful keeper may still lose 30% of a colony, so we also cover what to do when things go wrong.\n\nWhat to bring\n• A veil and gloves (we have 12 sets to lend)\n• Boots that cover your ankles\n• A pencil, because ink runs in the rain\n\nWhat to read\nA Hive by the Back Door, a 64-page booklet given out in the first class.\n\nClass plan\nApril 11   Meet the hive\nApril 18   Tools and smoke\nApril 25   What grows here\nMay 2      Queens and workers\nMay 9      Plant walk\nMay 16     No class\nMay 23     Pests and illness\nMay 30     Equipment test\nJune 6     Honey, step by step\nJune 13    Getting ready for winter\nJune 20    Final hive inspection\n\nSafety\nTell us before the first class if you are allergic to stings. There is a first aid kit in the shed and another in Room 8.\n\nFees and refunds\nThe fee is $140. If you leave before April 18 you get 80% of it back. After that there is no refund.\n\nHow you will be graded\n• Hive journal \u2014 25% \u2014 every other Saturday\n• Plant list \u2014 15% \u2014 May 9\n• Equipment test \u2014 20% \u2014 May 30\n• Final hive inspection \u2014 40% \u2014 June 20\n\nYou need 60% in total to receive the certificate. Please come to at least 8 of the 10 classes.",
+    "expected": {
+      "code": "",
+      "title": "Keeping Bees in Small Gardens",
+      "rows": [
+        {
+          "name": "Hive journal",
+          "weight": 25,
+          "due": "Biweekly"
+        },
+        {
+          "name": "Plant list",
+          "weight": 15,
+          "due": "May 9"
+        },
+        {
+          "name": "Equipment test",
+          "weight": 20,
+          "due": "May 30"
+        },
+        {
+          "name": "Final hive inspection",
+          "weight": 40,
+          "due": "Jun 20"
+        }
+      ]
+    }
+  },
+  {
+    "name": "names broken over the lines above their weight",
+    "text": "Task When Share of the\nmark (%)\nField notes (4 x 5%) Every second\nFriday\n20% All\nRiver test Thursday, Oct 24 30% 1, 2\nParticipation in studio\ncritiques\nN/A 15% 1, 3\nDesign report Monday, Dec 2 35% 2, 4",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Field note 1",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Field note 2",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Field note 3",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "Field note 4",
+          "weight": 5,
+          "due": "TBD"
+        },
+        {
+          "name": "River test",
+          "weight": 30,
+          "due": "Oct 24"
+        },
+        {
+          "name": "Participation in studio critiques",
+          "weight": 15,
+          "due": "TBD"
+        },
+        {
+          "name": "Design report",
+          "weight": 35,
+          "due": "Dec 2"
+        }
+      ]
+    }
+  },
+  {
+    "name": "points as a count, each and in all",
+    "text": "Grading # pts each total\nQuizzes 5 20 100\nMidterm 1 150 150\nLab reports* 10 15 150\nFinal Exam 1 200 200\nTotal Points 600",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Quiz 1",
+          "weight": 3.33,
+          "due": "TBD"
+        },
+        {
+          "name": "Quiz 2",
+          "weight": 3.33,
+          "due": "TBD"
+        },
+        {
+          "name": "Quiz 3",
+          "weight": 3.33,
+          "due": "TBD"
+        },
+        {
+          "name": "Quiz 4",
+          "weight": 3.33,
+          "due": "TBD"
+        },
+        {
+          "name": "Quiz 5",
+          "weight": 3.33,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 25,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab report 1",
+          "weight": 2.5,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab report 2",
+          "weight": 2.5,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab report 3",
+          "weight": 2.5,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab report 4",
+          "weight": 2.5,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab report 5",
+          "weight": 2.5,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab report 6",
+          "weight": 2.5,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab report 7",
+          "weight": 2.5,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab report 8",
+          "weight": 2.5,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab report 9",
+          "weight": 2.5,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab report 10",
+          "weight": 2.5,
+          "due": "TBD"
+        },
+        {
+          "name": "Final Exam",
+          "weight": 33.33,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a column of weights under a column of names, and a total",
+    "text": "Marked work Percent of\nthe mark\nSoil survey 25%\nSite discussion\nPlanting plan\nGarden presentation\nPeer review\n10%\n15%\n40%\n10%\nTotal 100%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Soil survey",
+          "weight": 25,
+          "due": "TBD"
+        },
+        {
+          "name": "Site discussion",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Planting plan",
+          "weight": 15,
+          "due": "TBD"
+        },
+        {
+          "name": "Garden presentation",
+          "weight": 40,
+          "due": "TBD"
+        },
+        {
+          "name": "Peer review",
+          "weight": 10,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "daily, minor and major grades",
+    "text": "Daily grades: 15%\nMinor grades: 35%\nMajor grades: 30%\nFinal exam: 20%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Daily grades",
+          "weight": 15,
+          "due": "TBD"
+        },
+        {
+          "name": "Minor grades",
+          "weight": 35,
+          "due": "TBD"
+        },
+        {
+          "name": "Major grades",
+          "weight": 30,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 20,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "another scheme offered in place of the first",
+    "text": "Component\n\nValue\n\nTerm test 1 (one hour, Tuesday October 17)\n\n15%\n\nTerm test 2 (one hour, Tuesday November 14)\n\n15%\n\nReading quizzes\n\n10%\n\nFinal exam (2.5 hours) in the regular exam period (December)*\n\n60%\n\nAlternative evaluation: 10% Reading quizzes + 20% Best term test + 70% Final exam",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Term test 1",
+          "weight": 15,
+          "due": "Oct 17"
+        },
+        {
+          "name": "Term test 2",
+          "weight": 15,
+          "due": "Nov 14"
+        },
+        {
+          "name": "Reading quizzes",
+          "weight": 10,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 60,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "an exam with a month and no day",
+    "text": "Exam 1 Wed, Oct 23 30%\nExam 2 December TBA 30%\nLab assignment Fri, Nov 8 40%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Exam 1",
+          "weight": 30,
+          "due": "Oct 23"
+        },
+        {
+          "name": "Exam 2",
+          "weight": 30,
+          "due": "TBD"
+        },
+        {
+          "name": "Lab assignment",
+          "weight": 40,
+          "due": "Nov 8"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a weight on the line under its table row",
+    "text": "Item\tDate\tPlace\tWeight\nEssay\tOct 9\tonline\n30%\nFinal exam\tTBD\tin person\n70%",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Essay",
+          "weight": 30,
+          "due": "Oct 9"
+        },
+        {
+          "name": "Final exam",
+          "weight": 70,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a timetable that writes 9-Feb-23",
+    "text": "Assignments (2 @ 20%) 40%\nQuizzes (2 @ 5%) 10%\nFinal exam 50%\n\nSchedule\n23-Jan-23 Rivers\n30-Jan-23 Quiz 1\n8-Feb-23 Lakes and wetlands, a first look at how they fill and drain\n9-Feb-23 Assignment 1 due\n6-Mar-23 Quiz 2\n20-Mar-23 Groundwater, wells and what a town takes out of them\n21-Mar-23 Assignment 2 due\n19-Apr-23 Final exam",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Assignment 1",
+          "weight": 20,
+          "due": "Feb 9"
+        },
+        {
+          "name": "Assignment 2",
+          "weight": 20,
+          "due": "Mar 21"
+        },
+        {
+          "name": "Quiz 1",
+          "weight": 5,
+          "due": "Jan 30"
+        },
+        {
+          "name": "Quiz 2",
+          "weight": 5,
+          "due": "Mar 6"
+        },
+        {
+          "name": "Final exam",
+          "weight": 50,
+          "due": "Apr 19"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a table of teaching hours before the marks",
+    "text": "Hours to set aside\nKind of class, weeks, hours in\neach\nLecture 6 2 12\nTutorial 6 2 12\nPrivate study 6 4 24\nTotal 48\n\nComponent Weight (%) Approximate Date\nMidterm 30 Week 6\nFinal exam 45 TBD\nParticipation 25 Ongoing",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Midterm",
+          "weight": 30,
+          "due": "Week 6"
+        },
+        {
+          "name": "Final exam",
+          "weight": 45,
+          "due": "TBD"
+        },
+        {
+          "name": "Participation",
+          "weight": 25,
+          "due": "Ongoing"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a week number in the cell before the date",
+    "text": "Homework\t20%\nMidterm\t30%\nFinal exam\t50%\n\nWeek\tDate\tTopic\n5\tMay 6\tMidterm (in class)\n9\tJun. 3\tReview\nend of 11\tJun. 9 (Mon.)\tFinal exam (9:00 am - 12:00 pm)",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Homework",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 30,
+          "due": "May 6"
+        },
+        {
+          "name": "Final exam",
+          "weight": 50,
+          "due": "Jun 9"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a midterm described with its kinds of question",
+    "text": "Grade breakdown\nMidterm 30%\nPortfolio 30%\nFinal exam 40%\n\nA midterm, made up of short-answer and essay questions, on Thursday, February 17, 2022.\n\nA final exam covering the whole term, in the same format. On Monday, May 9, 2022, from 9:00 to 11:50 am.",
+    "expected": {
+      "code": "",
+      "title": "",
+      "rows": [
+        {
+          "name": "Midterm",
+          "weight": 30,
+          "due": "Feb 17"
+        },
+        {
+          "name": "Portfolio",
+          "weight": 30,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "May 9"
+        }
+      ]
+    }
+  },
+  {
+    "name": "the school on the line of the title",
+    "text": "GEOL 214 - Rocks and the Stories in Them - University of the North Shore\nCourse Outline (Winter 2024)\nAssignments: 40%\nMidterm: 20%\nFinal exam: 40%",
+    "expected": {
+      "code": "GEOL 214",
+      "title": "Rocks and the Stories in Them",
+      "rows": [
+        {
+          "name": "Assignments",
+          "weight": 40,
+          "due": "TBD"
+        },
+        {
+          "name": "Midterm",
+          "weight": 20,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a title with a year in it, and class times with room numbers",
+    "text": "History 3564\nSyllabus\nHistory 3564\nThe Northern Railways: 1880 to the Present Day\nFall 2023\nLecture\tMW\t1:00 pm - 2:15 pm\tSB 265\nLab\tF\t2:30 pm - 5:15 pm\tLA 175\nEssays: 60%\nFinal exam: 40%",
+    "expected": {
+      "code": "History 3564",
+      "title": "The Northern Railways: 1880 to the Present Day",
+      "rows": [
+        {
+          "name": "Essays",
+          "weight": 60,
+          "due": "TBD"
+        },
+        {
+          "name": "Final exam",
+          "weight": 40,
+          "due": "TBD"
+        }
+      ]
+    }
+  }
+]
