@@ -273,15 +273,16 @@ export async function saveSemester({ name, startDate, endDate, semesterId = null
         // value is provided, so callers that omit them (e.g. the semester-name
         // auto-save passing null) do not wipe stored dates.
         const index = data.semesters.findIndex(s => s.id === semesterId);
-        if (index !== -1) {
-          data.semesters[index] = {
-            ...data.semesters[index],
-            name,
-            ...(startDate != null ? { startDate } : {}),
-            ...(endDate != null ? { endDate } : {}),
-            updatedAt: new Date().toISOString()
-          };
-        }
+        // An id that is not one of this student's semesters stores nothing,
+        // so it must not come back looking like a save that worked.
+        if (index === -1) return null;
+        data.semesters[index] = {
+          ...data.semesters[index],
+          name,
+          ...(startDate != null ? { startDate } : {}),
+          ...(endDate != null ? { endDate } : {}),
+          updatedAt: new Date().toISOString()
+        };
         return semesterId;
       }
 
@@ -304,13 +305,25 @@ export async function saveSemester({ name, startDate, endDate, semesterId = null
 }
 
 // --- Load Semesters ---
+// Resolves to null when they could not be read. That is not the same as there
+// being none: a page that took a failed read for an empty list would make a
+// first semester on top of the ones already stored, and hide them behind it.
 export async function loadSemesters() {
   try {
-    const { data } = await readData();
+    const { data, user } = await readData();
+    // An empty account in a browser that still holds a guest's grades is the
+    // same case. Signing in moves them into the account, so finding them
+    // still here means the move failed this time, and it is never tried
+    // again once the account has a semester of its own.
+    if (user && !hasSemesters(data)) {
+      let waiting = false;
+      try { waiting = hasSemesters(getAllDataLocal()); } catch (_) {}
+      if (waiting) return null;
+    }
     return data.semesters || [];
   } catch (error) {
     console.error('❌ Failed to load semesters:', error);
-    return [];
+    return null;
   }
 }
 

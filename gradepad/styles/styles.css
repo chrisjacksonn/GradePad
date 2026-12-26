@@ -1648,6 +1648,91 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
   color: var(--red);
 }
 
+/* --------------------------------------------------------------- start-up */
+
+/* The sheet in the page's own markup is on screen before the script that
+   draws the student's courses has arrived, and anything typed into it would
+   be thrown away with it. So until that script marks the page ready, and
+   again while a sign-in or sign-out redraws it, the sheets and the semester
+   name take no input. Nothing is dimmed or moved: they only stop answering,
+   and the cursor shows that the page is busy. Where interactivity is not
+   known, clicks and taps are still stopped here, and the script's inert
+   stops the keyboard from the moment it runs. */
+.gradebook:not(.is-ready) {
+  cursor: progress;
+}
+
+.gradebook:not(.is-ready) .table-container,
+.gradebook:not(.is-ready) .header-cell--term {
+  pointer-events: none;
+  interactivity: inert;
+}
+
+/* A slip at the head of the page for as long as a guest's grades cannot be
+   kept in this browser. The stamp in the corner fades, so this is the same
+   stamp made to stay, with the reason beside it in ink.
+
+   Its rules sit on the pad's lines, one square under the header's. Each line
+   of words is a square tall and the padding makes up one more, so however
+   the words wrap, the sheets under the slip stay on the grid as well. */
+.save-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 16px;
+  width: fit-content;
+  max-width: min(700px, calc(100% - 2 * var(--gutter)));
+  margin: 19px max(var(--gutter), calc((100% - var(--measure)) / 2)) 0;
+  padding: 9px 16px 10px;
+  background: var(--sheet);
+  border: 1px solid var(--ink);
+  font-size: 0.95rem;
+  line-height: 20px;
+}
+
+/* The slip sets its own display, so it has to give way to hidden itself. */
+.save-notice[hidden] {
+  display: none;
+}
+
+/* No wider than the sheet under it, where sheets sit two up. */
+@media (min-width: 1260px) {
+  .save-notice {
+    max-width: calc((min(100% - 2 * var(--gutter), var(--measure)) - 28px) / 2);
+  }
+}
+
+/* The sheets start one square under the slip, not the two they keep clear
+   of the header. */
+.save-notice:not([hidden]) + .table-container {
+  padding-top: 19px;
+}
+
+/* The stamp and the gap under it make one square, like a line of the words. */
+.save-notice strong {
+  flex: none;
+  height: 18px;
+  margin-bottom: 2px;
+  padding-inline: 7px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius);
+  color: var(--red);
+  font-size: 0.72rem;
+  font-weight: 750;
+  font-stretch: 84%;
+  line-height: 15px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  rotate: -3deg;
+}
+
+/* On a phone there is no room beside the stamp, and the words go under it. */
+.save-notice span {
+  flex: 1 1 36ch;
+  min-width: 0;
+}
+
 /* ------------------------------------------------------------------ phone */
 
 /* On a phone a row of six cells will not fit, so the table's own elements are

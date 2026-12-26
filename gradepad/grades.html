@@ -37,7 +37,7 @@
       <a class="brand" href="/gradepad/index.html" aria-label="GradePad home">
         <span class="brand__name">GradePad<svg class="brand__underline" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M2.5 7.6C34 5.4 78 4.3 118 4.9C150 5.4 178 6.9 197.5 3.6"/></svg></span>
       </a>
-      <label class="header-cell header-cell--term">
+      <label class="header-cell header-cell--term" inert>
         <span class="label">Semester</span>
         <input type="text" id="semesterName" placeholder="Semester name">
       </label>
@@ -61,9 +61,19 @@
     </div>
   </header>
 
+  <!-- Stays up for as long as a guest's grades cannot be kept in this browser.
+       The save stamp fades, so this is what goes on saying it. The start-up
+       script further down decides when it shows. -->
+  <p id="storageNotice" class="save-notice" role="alert" hidden>
+    <strong>Not saved</strong>
+    <span>This browser is blocking storage for GradePad. Any grades saved here before cannot be shown, and nothing you type now will be kept. Allow cookies and site data for this site, then reload the page.</span>
+  </p>
+
   <!-- One course sheet for the first paint. tableOps.js builds every sheet you
-       actually use from the same markup, so keep the two in step. -->
-  <main class="table-container">
+       actually use from the same markup, so keep the two in step. It is inert,
+       like the semester name above, until the start-up script has put the
+       student's own sheets in its place. -->
+  <main class="table-container" inert>
     <div class="table-row">
       <div class="table-wrapper">
       <table>
@@ -279,7 +289,7 @@
     <script type="module">
 import { onAuthChange } from "./jsScripts/firebase.js";
 import { loadCourses, saveSemester, loadSemesters, saveCourse, saveEvaluation } from "./jsScripts/db.js";
-import { createNewTable, attachEventListeners, attachAllEventListeners } from "./jsScripts/tableOps.js";
+import { createNewTable, attachEventListeners } from "./jsScripts/tableOps.js";
 import { calculateCurrentGPA } from "./jsScripts/gradeCalc.js";
 import { markSaving, markSaved, markSaveFailed, saveSoon, saveNow } from "./jsScripts/utils.js";
 import { refreshSettings } from "./jsScripts/settings.js";
@@ -287,28 +297,23 @@ import { updateGoal } from "./jsScripts/goal.js";
 
 let currentSemesterId = new URLSearchParams(window.location.search).get("semesterId");
 const semesterNameInput = document.getElementById("semesterName");
+const storageNotice = document.getElementById("storageNotice");
 
-// Create the active semester at most once, shared between the semester-name
-// auto-save and the first-load bootstrap, so a fast typist cannot create a
-// duplicate default semester.
-let semesterCreating = null;
-function ensureSemester(name) {
-  if (currentSemesterId) return Promise.resolve(currentSemesterId);
-  if (!semesterCreating) {
-    semesterCreating = Promise.resolve(saveSemester({ name: name || "My Semester", startDate: null, endDate: null }))
-      .then((id) => {
-        if (id) {
-          currentSemesterId = id;
-          const url = new URL(window.location);
-          url.searchParams.set("semesterId", id);
-          window.history.replaceState({}, "", url);
-          try { localStorage.setItem('lastSemesterId', id); } catch (_) {}
-        }
-        return id;
-      });
-  }
-  return semesterCreating;
+// Until a student's own courses are on the page, anything typed into it would
+// be thrown away with the sheet it was typed in. So the sheets and the
+// semester name take no input while that is so: from the first paint, when the
+// stylesheet holds them because this script has not arrived yet, and again
+// each time a sign-in or sign-out redraws the page. The stylesheet can only
+// stop the keyboard in some browsers, and inert stops it in all of them.
+const heldWhileLoading = [
+  document.querySelector(".table-container"),
+  semesterNameInput?.closest("label"),
+];
+function holdInput(held) {
+  heldWhileLoading.forEach((el) => { if (el) el.inert = held; });
+  document.body.classList.toggle("is-ready", !held);
 }
+holdInput(true);
 
 // Function to save semester name when user types
 let savingSemester = false;
@@ -324,38 +329,18 @@ async function saveSemesterName() {
   markSaving();
 
   try {
-    // If we don't yet have an id, reuse an existing semester with the same name.
-    if (!currentSemesterId) {
-      const existing = (await loadSemesters()).find(s => (s.name || "").trim() === name);
-      if (existing) currentSemesterId = existing.id;
-    }
-    // Otherwise create the one shared semester (deduped with the first-load
-    // bootstrap so two are never created).
-    if (!currentSemesterId) {
-      await ensureSemester(name);
-    }
-
-    // Persist the typed name onto the active semester.
-    const semesterId = await saveSemester({
+    // Persist the typed name onto the active semester. Finding or making that
+    // semester is left to the start-up below. One made here, while the
+    // student's own semesters were not on the page, would hide them behind it.
+    const semesterId = currentSemesterId && await saveSemester({
       name,
       startDate: null,
       endDate: null,
       semesterId: currentSemesterId
     });
-    
+
     if (semesterId) {
-      currentSemesterId = semesterId;
-      // Always ensure URL matches the active semester id
-      const url = new URL(window.location);
-      if (url.searchParams.get("semesterId") !== semesterId) {
-        url.searchParams.set("semesterId", semesterId);
-        window.history.replaceState({}, "", url);
-      }
       console.log("✅ Semester saved:", name, semesterId);
-      // Now that we have a semester id, ensure all existing tables are wired to save
-      attachAllEventListeners();
-      // Remember last used semester for cross-page navigation
-      try { localStorage.setItem('lastSemesterId', currentSemesterId); } catch(_) {}
       markSaved();
     } else {
       return markSaveFailed();
@@ -390,6 +375,36 @@ function resetTables() {
   document.querySelectorAll(".table-wrapper").forEach((wrapper) => wrapper.remove());
 }
 
+// The semester to show, out of the ones this student has: the one in the
+// address if it is theirs, else the one last open in this browser, else the
+// newest. An id that is not one of theirs is never used. It can arrive in a
+// link copied from someone else's address bar, or be left over from whoever
+// was signed in a moment ago, and every save made against it stores nothing.
+function pickSemester(semesters) {
+  let last = null;
+  try { last = localStorage.getItem('lastSemesterId'); } catch(_) {}
+  return semesters.find(s => s.id === currentSemesterId)
+    || semesters.find(s => s.id === last)
+    || semesters[semesters.length - 1]
+    || null;
+}
+
+// Makes a semester the one on the page. The other scripts take its id from the
+// address, a sheet when it is wired and the rest as they save, so the address
+// follows it, and this browser remembers it for the next visit. With no
+// semester, the address names none.
+function showSemester(semester) {
+  currentSemesterId = semester ? semester.id : null;
+  const url = new URL(window.location);
+  if (semester) url.searchParams.set("semesterId", semester.id);
+  else url.searchParams.delete("semesterId");
+  window.history.replaceState({}, "", url);
+  if (semester) {
+    try { localStorage.setItem('lastSemesterId', semester.id); } catch(_) {}
+  }
+  if (semesterNameInput) semesterNameInput.value = semester ? (semester.name || "") : "";
+}
+
 // Only the newest render may touch the DOM, so two auth emissions arriving
 // close together cannot interleave their results.
 let renderToken = 0;
@@ -397,73 +412,41 @@ let renderToken = 0;
 // Load courses and semester name when auth state is determined
 onAuthChange(async (user) => {
   const token = ++renderToken;
+  holdInput(true);
   try {
     // A guest and an account each keep their own settings, so the GPA scale is
     // read again for whoever this is before any course is worked out on it.
     await refreshSettings();
 
-    // Load semesters and ensure we have a valid semesterId (persisted across pages)
+    // Null means the semesters could not be read, which is not the same as
+    // there being none. Then the address is left as it is, and no first
+    // semester is made on top of ones that are only out of reach.
     const semesters = await loadSemesters();
-    if (!currentSemesterId) {
-      // Try to reuse last visited semester
-      let last = null;
-      try { last = localStorage.getItem('lastSemesterId'); } catch(_) {}
-      if (last && semesters.find(s => s.id === last)) {
-        currentSemesterId = last;
-      } else if (semesters.length > 0) {
-        // Fallback to the most recent semester
-        currentSemesterId = semesters[semesters.length - 1].id;
+    if (token !== renderToken) return;
+
+    if (semesters) {
+      let semester = pickSemester(semesters);
+      if (!semester) {
+        // First-time visitor with no semester yet: create a default one so the
+        // save wiring attaches and nothing the user types is lost.
+        const id = await saveSemester({ name: "My Semester", startDate: null, endDate: null });
+        if (token !== renderToken) return;
+        if (id) semester = { id, name: "My Semester" };
       }
-      if (currentSemesterId) {
-        const url = new URL(window.location);
-        url.searchParams.set('semesterId', currentSemesterId);
-        window.history.replaceState({}, '', url);
-        try { localStorage.setItem('lastSemesterId', currentSemesterId); } catch(_) {}
-      }
+      showSemester(semester);
+    } else if (semesterNameInput) {
+      // The name still in the field belongs to whoever was here before.
+      semesterNameInput.value = "";
     }
 
-    // Load semester name if we have a semesterId; if not found, recover gracefully
-    if (currentSemesterId) {
-      let semester = semesters.find(s => s.id === currentSemesterId);
-      if (!semester && semesterNameInput?.value) {
-        // Try to match by name if id mismatch
-        semester = semesters.find(s => (s.name || "").trim() === semesterNameInput.value.trim());
-        if (semester) currentSemesterId = semester.id;
-      }
-      if (!semester && semesters.length > 0) {
-        // Fallback to the most recent
-        semester = semesters[semesters.length - 1];
-        currentSemesterId = semester.id;
-      }
-      if (semester && semesterNameInput) {
-        semesterNameInput.value = semester.name || "";
-        // Ensure URL reflects recovered id
-        const url = new URL(window.location);
-        if (url.searchParams.get("semesterId") !== currentSemesterId) {
-          url.searchParams.set("semesterId", currentSemesterId);
-          window.history.replaceState({}, "", url);
-        }
-        try { localStorage.setItem('lastSemesterId', currentSemesterId); } catch(_) {}
-      }
-    }
-    
-    // Load courses
-    if (!currentSemesterId) {
-      // First-time visitor with no semester yet: create a default one (shared
-      // with the semester-name auto-save so two are never created) so the save
-      // wiring attaches and nothing the user types is lost.
-      await ensureSemester("My Semester");
-      if (token !== renderToken) return;
-      // That name is what was just saved, so show it rather than an empty field.
-      if (semesterNameInput && !semesterNameInput.value) semesterNameInput.value = "My Semester";
-      resetTables();
-      createNewTable([]);
-      return;
-    }
-
-    const courses = await loadCourses(currentSemesterId);
+    const courses = currentSemesterId ? await loadCourses(currentSemesterId) : [];
     console.log("📚 Loaded courses:", courses);
     if (token !== renderToken) return;
+
+    // A guest's grades are kept by this browser. If it would not hand over the
+    // saved ones, or take a first semester, then nothing typed from here on
+    // will be kept either, and the page says so for as long as that is true.
+    if (storageNotice) storageNotice.hidden = Boolean(user) || Boolean(semesters && currentSemesterId);
 
     // Every table on screen belongs to the identity we just replaced, so clear
     // them all and render this account's courses from scratch.
@@ -513,6 +496,10 @@ onAuthChange(async (user) => {
     // Show blank table on error
     resetTables();
     createNewTable([]);
+  } finally {
+    // A render that has been overtaken leaves the hold to the one that
+    // overtook it.
+    if (token === renderToken) holdInput(false);
   }
 });
 
