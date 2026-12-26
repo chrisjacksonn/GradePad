@@ -6,7 +6,7 @@
    that is only ever used for marks. Printed things (labels, rules, headings)
    are set in Archivo. Things filled in by hand are set in Mynerve.
 
-   Page-specific rules live in landing.css and features.css. Anything two
+   Page-specific rules live in landing.css and support.css. Anything two
    pages need belongs here. */
 
 /* ---------------------------------------------------------------- tokens */
@@ -214,10 +214,6 @@ html:not([data-auth="in"]) .signed-in-only {
 
 .section__head .title {
   margin-bottom: 18px;
-}
-
-.prose p + p {
-  margin-top: 0.9em;
 }
 
 /* The way out of each page: a rule, a heading and the button. */

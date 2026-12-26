@@ -80,7 +80,7 @@ Static pages, ES modules, no framework. Vite bundles the three HTML entry points
 
 Every page shares one look, an engineering computation pad, set out in
 `styles/pad.css`: the colours, type, spacing and the ruled-table and pen-mark pieces.
-`landing.css` (the home page), `features.css` (Support) and `styles.css`
+`landing.css` (the home page), `support.css` (the Support page) and `styles.css`
 (the gradebook) hold only what their own pages add.
 
 | Module | Responsibility |

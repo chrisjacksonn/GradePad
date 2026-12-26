@@ -1,6 +1,6 @@
-/* The other content pages: about and support.
+/* The Support page's stylesheet.
    Built on pad.css, which supplies the paper, the header and footer, the type
-   classes and the buttons. Only what these two pages need is here. */
+   classes and the buttons. Only what this page needs is here. */
 
 /* ------------------------------------------------------------ page intro */
 
@@ -65,12 +65,6 @@
     position: sticky;
     top: calc(var(--header-h) + 30px);
   }
-}
-
-.prose {
-  max-width: 62ch;
-  font-size: 1.125rem;
-  line-height: 1.62;
 }
 
 /* --------------------------------------------------------------- support */
