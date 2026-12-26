@@ -53,7 +53,8 @@ also shows what that assignment cost you against a perfect mark.
 percentage, 4.0, 4.3, 4.33, 12-point, 10-point and 9-point schools in Canada and the
 US, and for the Australian, Indian and Nigerian scales. Each course is converted on
 its own and then weighted by units, the way a registrar does it, and the letter and
-grade points are written beside each course mark.
+grade points are written beside each course mark. Where an instructor sets their own
+cut-offs, any scale can be edited and kept as "My scale".
 
 **What you need on the final.** Type the mark you want to finish a course with in its
 Goal blank. GradePad writes what that takes on the work still to come, pencils the

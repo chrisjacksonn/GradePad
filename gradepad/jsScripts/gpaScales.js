@@ -6,10 +6,19 @@
 // lowest whole percentage that earns it, the grade points it is worth and,
 // where the school uses letters, the letter. The percentage scale has no
 // bands: there a mark is its own grade.
+//
+// The published tables cannot fit everyone: in the US each instructor sets the
+// cut-offs, and some schools publish letters and points with no percentages at
+// all. So a student can keep one scale of their own, a copy of a published one
+// with its cut-offs changed. The end of this file checks such a copy and
+// builds it into a scale like any other.
 
 import { weightedAverage } from './grading.js';
 
 export const DEFAULT_SCALE_ID = 'percent';
+
+// The id the student's own scale goes by, in the list and in storage.
+export const CUSTOM_SCALE_ID = 'custom';
 
 // The same thirteen letters and the same percentage floors serve most Canadian
 // schools, and one ladder serves most American ones: the scales below differ
@@ -266,15 +275,17 @@ export function formatGpa(scale, value) {
   return value === null ? '' : value.toFixed(scale.decimals);
 }
 
+// How many decimals a figure is written with: 3.7 has one, 3.67 two, 12 none.
+function decimalPlaces(number) {
+  const text = String(number);
+  const dot = text.indexOf('.');
+  return dot === -1 ? 0 : text.length - dot - 1;
+}
+
 // How many decimals the scale's own grade points are quoted to: 3.7 needs one,
 // 3.67 two, and a 12-point scale none.
 function pointPlaces(scale) {
-  let places = 0;
-  for (const { points } of scale.bands) {
-    const text = String(points);
-    const dot = text.indexOf('.');
-    if (dot !== -1) places = Math.max(places, text.length - dot - 1);
-  }
+  const places = Math.max(...scale.bands.map((band) => decimalPlaces(band.points)));
   // A scale quoted "out of 4.0" writes its whole numbers that way too.
   return Math.max(places, scale.outOf.includes('.') ? 1 : 0);
 }
@@ -300,4 +311,126 @@ export function bandRanges(scale) {
     ...band,
     max: i === 0 ? 100 : scale.bands[i - 1].min - 1,
   }));
+}
+
+// ---------------------------------------------------------------------------
+// The student's own scale
+// ---------------------------------------------------------------------------
+
+// The most a band can be worth. No published scale goes past 12 at the top:
+// 100 leaves room for any real one, and keeps a slip of the finger from being
+// saved as a GPA of a million.
+export const MOST_POINTS = 100;
+
+// Grade points are published to hundredths at the finest (3.67), so an edited
+// one is kept to hundredths too.
+const hundredths = (number) => Math.round(number * 100) / 100;
+
+const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
+
+// What is wrong with one band's start, taken on its own, or null. A band
+// starts at a whole percentage from 1 to 100: bandRanges, and the table drawn
+// from it, count on whole numbers. The bottom band is the exception. It
+// starts at 0, so that no mark falls through.
+function startProblem(band, bottom) {
+  if (!isNumber(band.min)) return 'missing';
+  if (!Number.isInteger(band.min)) return 'fraction';
+  if (bottom ? band.min !== 0 : band.min < 1 || band.min > 100) return 'outside';
+  return null;
+}
+
+// The same for what the band is worth: a number from 0 to MOST_POINTS.
+function pointsProblem(band) {
+  if (!isNumber(band.points)) return 'missing';
+  if (band.points < 0 || band.points > MOST_POINTS) return 'outside';
+  return null;
+}
+
+// What is wrong with a list of { min, points } bands a student has edited, as
+// { row, field, problem } from the top down. Empty when the bands make a
+// scale. The screen decides the words; this decides what cannot stand.
+//
+// field is 'min' or 'points', and problem is one of:
+//   'missing'   there is no number there
+//   'fraction'  a start that is not a whole percentage
+//   'outside'   a start or points beyond what startProblem and pointsProblem
+//               allow
+//   'order'     a start that is not below the start of the band above it
+//   'rises'     points above those of the band above it
+//   'nothing'   a top band worth no points once they are kept to hundredths,
+//               which makes every GPA 0
+//
+// Two bands are compared only where both figures can stand on their own, so
+// one bad figure is reported once and not again against its neighbour.
+export function bandProblems(bands) {
+  const problems = [];
+  bands.forEach((band, row) => {
+    const add = (field, problem) => problems.push({ row, field, problem });
+    const above = bands[row - 1];
+
+    const start = startProblem(band, row === bands.length - 1);
+    if (start) add('min', start);
+    else if (above && !startProblem(above, false) && band.min >= above.min) add('min', 'order');
+
+    const worth = pointsProblem(band);
+    if (worth) add('points', worth);
+    else if (above && !pointsProblem(above) && band.points > above.points) add('points', 'rises');
+    else if (row === 0 && hundredths(band.points) === 0) add('points', 'nothing');
+  });
+  return problems;
+}
+
+// The part of a banded scale a student can change, in the shape it is saved
+// in: the published scale it started from, whether marks are rounded, and each
+// band's start and points. Null for the percentage scale, which has no bands.
+export function editableCopy(scale) {
+  if (!scale.bands) return null;
+  return {
+    base: scale.base ?? scale.id,
+    rounds: scale.rounds,
+    bands: scale.bands.map(({ min, points }) => ({ min, points })),
+  };
+}
+
+// The student's own scale, built from what editableCopy gives or what was read
+// back from storage. It has the shape of a published scale, so everything that
+// works on one works on it. Letters are never saved: each band keeps the
+// letter of the published band in its place, which is why the number of bands
+// has to match.
+//
+// Null when `saved` does not make a scale: it is missing or damaged, it names
+// a scale that no longer exists, or its numbers fail bandProblems. The caller
+// then falls back to a published scale.
+export function customScaleFrom(saved) {
+  if (!saved || typeof saved !== 'object') return null;
+  const base = SCALES.find((scale) => scale.id === saved.base);
+  if (!base || !base.bands) return null;
+  if (typeof saved.rounds !== 'boolean') return null;
+  if (!Array.isArray(saved.bands) || saved.bands.length !== base.bands.length) return null;
+  if (saved.bands.some((band) => !band || typeof band !== 'object')) return null;
+
+  const edited = saved.bands.map((band, row) => ({
+    min: band.min,
+    points: isNumber(band.points) ? hundredths(band.points) : band.points,
+    ...(base.bands[row].letter ? { letter: base.bands[row].letter } : {}),
+  }));
+  if (bandProblems(edited).length > 0) return null;
+
+  // What the GPA is out of follows the top band, written the way the
+  // published scale writes it: 4 on a scale quoted "out of 4.0" is 4.0.
+  const top = edited[0].points;
+  const places = Math.max(decimalPlaces(top), base.outOf.includes('.') ? 1 : 0);
+
+  return {
+    id: CUSTOM_SCALE_ID,
+    group: '',
+    name: 'My scale',
+    usedBy: `Your own cut-offs. Started from ${base.name}`,
+    outOf: top.toFixed(places),
+    decimals: base.decimals,
+    rounds: saved.rounds,
+    bands: edited,
+    source: `Your own cut-offs. Started from ${base.name}.`,
+    base: base.id,
+  };
 }

@@ -179,7 +179,8 @@
   </main>
 
   <!-- Settings. There is one so far, the GPA scale. settingsDialog.js fills in
-       the list of scales and the bands of the one that is chosen. -->
+       the list of scales and the bands of the one that is chosen, and turns
+       those bands into an editor when the student changes their cut-offs. -->
   <div id="settingsModal" class="modal settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-content sheet">
       <div class="modal-head">
@@ -188,7 +189,7 @@
       </div>
       <div class="settings-body">
         <h2 class="setting__name" id="scaleHeading">GPA scale</h2>
-        <p class="setting__help">Choose the scale your school uses. Each course is converted on its own, then the courses are averaged by their units.</p>
+        <p class="setting__help">Choose the scale your school uses. Each course is converted on its own, then the courses are averaged by their units. If your cut-offs are different, choose the closest scale and edit it.</p>
         <div class="setting__grid">
           <div class="scale-picker">
             <p class="scale-picker__head"><span class="label">Scale</span><span class="label">Your GPA</span></p>
