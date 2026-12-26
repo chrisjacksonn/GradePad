@@ -1,14 +1,93 @@
-import { parseNumber, lostPoints, courseMark } from './grading.js';
+import { parseNumber, readMark, readWeight, readGoal, lostPoints, courseMark } from './grading.js';
 import { gpa, formatGpa, gradeNote } from './gpaScales.js';
 import { activeScale } from './settings.js';
 import { updateGoal } from './goal.js';
+import { courseTarget } from './target.js';
+
+// Why a figure is not being counted, in plain words. It shows when the pointer
+// rests on the field, and is read out as the field's description.
+const REASONS = {
+  mark: {
+    unreadable: 'This is not a mark the sheet can read. Write a percentage such as 85 or 85.5, or a fraction such as 17/20. The row is left out of the current mark until it is corrected.',
+    outOfRange: 'A mark runs from 0 to 150. This row is left out of the current mark until it is corrected.',
+  },
+  weight: {
+    unreadable: 'This is not a weight the sheet can read. Write a percentage such as 25. The row is left out of the current mark until it is corrected.',
+    outOfRange: 'A weight runs from 0 to 100. This row is left out of the current mark until it is corrected.',
+  },
+  goal: {
+    unreadable: 'This is not a goal the sheet can read. Write a percentage such as 80.',
+  },
+};
+
+// One hidden line per reason, shared by every field it applies to, for the
+// field to name as its description.
+function reasonId(kind, problem) {
+  const id = `figureReason-${kind}-${problem}`;
+  if (!document.getElementById(id)) {
+    const line = document.createElement('p');
+    line.id = id;
+    line.hidden = true;
+    line.textContent = REASONS[kind][problem];
+    document.body.append(line);
+  }
+  return id;
+}
+
+// Marks a figure the sheet cannot use, or takes the mark off once it can. The
+// red pen itself is the stylesheet's, drawn off aria-invalid.
+function flagFigure(input, kind, problem) {
+  if (!problem) {
+    if (input.getAttribute('aria-invalid') !== 'true') return;
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+    input.removeAttribute('title');
+    return;
+  }
+  input.setAttribute('aria-invalid', 'true');
+  input.setAttribute('aria-describedby', reasonId(kind, problem));
+  input.title = REASONS[kind][problem];
+}
+
+// A line under the goal when the weights on a sheet add to more than 100,
+// saying what they do add to. The sheet's markup has no place for it, so it is
+// put in when it is first needed and taken out when it no longer is.
+function noteWeights(table, target) {
+  let note = table.querySelector('.weightsNote');
+  if (target.weights !== 'over') {
+    note?.remove();
+    return;
+  }
+  if (!note) {
+    const cell = table.querySelector('.finalLabel');
+    if (!cell) return;
+    note = document.createElement('p');
+    note.className = 'weightsNote hand';
+    cell.append(note);
+  }
+  const total = String(Number(target.enteredWeight.toFixed(2)));
+  const figure = document.createElement('b');
+  figure.textContent = total;
+  note.replaceChildren('weights add to ', figure);
+  note.title = `The weights on this sheet add to ${total}, which is more than 100. Each is read as a share of that total.`;
+}
 
 export function calculateFinalGrade(event) {
   const table = event?.target?.closest?.("table") || event;
   if (!table) return;
 
+  // A figure still being typed is not marked wrong: "17/" is on its way to
+  // 17/20. It is left out of the mark all the same, and it is marked once its
+  // field is left, when tableOps.js runs this again.
+  const beingTyped = event?.type === "input" ? event.target : null;
+  const flag = (input, kind, problem) => {
+    if (problem && input === beingTyped) return;
+    flagFigure(input, kind, problem);
+  };
+
   const rows = table.querySelectorAll("tr:not(:first-child, #finalGradeRow)");
   const entries = [];
+  const everyRow = [];
 
   rows.forEach((row) => {
     const gradeInput = row.querySelector(".gradeInput");
@@ -17,8 +96,18 @@ export function calculateFinalGrade(event) {
 
     if (!gradeInput || !weightInput || !lostOutput) return;
 
-    const grade = parseNumber(gradeInput.value);
-    const weight = parseNumber(weightInput.value);
+    // Read as the student wrote them: a fraction, a comma or a percent sign
+    // gives the percentage that was meant. A figure with a problem has no
+    // value, so its row drops out of everything below just as an empty one
+    // does.
+    const mark = readMark(gradeInput.value);
+    const weighting = readWeight(weightInput.value);
+    flag(gradeInput, 'mark', mark.problem);
+    flag(weightInput, 'weight', weighting.problem);
+
+    const grade = mark.value;
+    const weight = weighting.value;
+    everyRow.push({ grade, weight });
     const lost = lostPoints(grade, weight);
 
     // The stylesheet decides how each state looks, from data-sign here and
@@ -58,9 +147,15 @@ export function calculateFinalGrade(event) {
     if (note) note.textContent = gradeNote(activeScale(), Number(printed));
   }
 
+  // Weights over 100 are read as shares of their own total. That is worth
+  // saying on the sheet, since it usually means one of them is mistyped.
+  noteWeights(table, courseTarget(everyRow));
+
   // What the goal takes depends on every mark and weight above, and on the
   // scale, so it is worked out again here, where each of those changes ends up.
   updateGoal(table);
+  const goalInput = table.querySelector(".goalInput");
+  if (goalInput) flag(goalInput, 'goal', readGoal(goalInput.value).problem);
 
   calculateCurrentGPA();
 }

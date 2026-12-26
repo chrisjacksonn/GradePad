@@ -109,8 +109,8 @@
         <tr>
           <td><input type="text" placeholder="Evaluation 1"></td>
           <td><input type="text" class="dueInput" placeholder="date"></td>
-          <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
-          <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
+          <td><input type="text" class="gradeInput" inputmode="decimal" aria-label="Mark, in percent"></td>
+          <td><input type="text" class="weightInput" inputmode="decimal" aria-label="Weight, in percent"></td>
           <td><span class="lostOutput"></span></td>
           <td class="actionsColumn">
             <button class="removeRowBtn" type="button" title="Remove this row" aria-label="Remove this row"></button>
@@ -120,8 +120,8 @@
         <tr>
           <td><input type="text" placeholder="Evaluation 2"></td>
           <td><input type="text" class="dueInput" placeholder="date"></td>
-          <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
-          <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
+          <td><input type="text" class="gradeInput" inputmode="decimal" aria-label="Mark, in percent"></td>
+          <td><input type="text" class="weightInput" inputmode="decimal" aria-label="Weight, in percent"></td>
           <td><span class="lostOutput"></span></td>
           <td class="actionsColumn">
             <button class="removeRowBtn" type="button" title="Remove this row" aria-label="Remove this row"></button>
@@ -131,8 +131,8 @@
         <tr>
           <td><input type="text" placeholder="Evaluation 3"></td>
           <td><input type="text" class="dueInput" placeholder="date"></td>
-          <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
-          <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
+          <td><input type="text" class="gradeInput" inputmode="decimal" aria-label="Mark, in percent"></td>
+          <td><input type="text" class="weightInput" inputmode="decimal" aria-label="Weight, in percent"></td>
           <td><span class="lostOutput"></span></td>
           <td class="actionsColumn">
             <button class="removeRowBtn" type="button" title="Remove this row" aria-label="Remove this row"></button>
@@ -145,7 +145,7 @@
             <span class="goal" data-state="none">
               <label class="goal__field">
                 <span class="label">Goal</span>
-                <input class="goalInput hand" type="number" inputmode="decimal" min="0" max="100" step="0.1" aria-label="Goal: the mark you want to finish this course with, in percent">
+                <input class="goalInput hand" type="text" inputmode="decimal" aria-label="Goal: the mark you want to finish this course with, in percent">
               </label>
               <output class="goal__note hand"></output>
             </span>

@@ -4,7 +4,7 @@
 // recalculation, so the note and the pencilled marks follow each edit, each
 // row added or removed, a syllabus fill and a change of scale.
 
-import { parseNumber } from './grading.js';
+import { readMark, readWeight, readGoal } from './grading.js';
 import { courseTarget, roundUp } from './target.js';
 import { activeScale } from './settings.js';
 
@@ -24,9 +24,11 @@ function noteParts(target) {
   const left = target.weights === 'over'
     ? 'the rest'
     : `the ${weightFigure(target.remainingWeight)}% left`;
-  const aside = target.weights === 'complete'
-    ? ''
-    : ` (weights add to ${weightFigure(target.enteredWeight)})`;
+  // Weights over 100 have their own line under the goal, written by
+  // gradeCalc.js, so only weights that fall short are remarked on here.
+  const aside = target.weights === 'incomplete'
+    ? ` (weights add to ${weightFigure(target.enteredWeight)})`
+    : '';
 
   switch (target.state) {
     case 'noMarks':
@@ -88,18 +90,23 @@ export function updateGoal(sheet) {
   if (!goal || !input || !note) return;
 
   // Every row counts here, not only the ones with a mark: a row with a weight
-  // and no mark is the work still to come.
+  // and no mark is the work still to come. Each figure is read as gradeCalc.js
+  // reads it, so the note can never be worked out from a different mark or
+  // weight than the Lost column and the boxed mark are. A mark the sheet
+  // cannot use counts as not yet marked, and a weight it cannot use as none.
   const rows = [...sheet.querySelectorAll('tr')].filter(
     (row) => row.querySelector('.gradeInput') && row.querySelector('.weightInput'),
   );
-  const entries = rows.map((row) => ({
-    grade: parseNumber(row.querySelector('.gradeInput').value),
-    weight: parseNumber(row.querySelector('.weightInput').value),
+  const marks = rows.map((row) => readMark(row.querySelector('.gradeInput').value));
+  const entries = rows.map((row, index) => ({
+    grade: marks[index].value,
+    weight: readWeight(row.querySelector('.weightInput').value).value,
   }));
 
   // Where the school rounds a mark before judging it, half a mark under the
-  // goal is enough, the same rule the letter beside the box follows.
-  const target = courseTarget(entries, parseNumber(input.value), {
+  // goal is enough, the same rule the letter beside the box follows. A goal
+  // that is not a figure is no goal.
+  const target = courseTarget(entries, readGoal(input.value).value, {
     rounds: Boolean(activeScale().rounds),
   });
   goal.dataset.state = target.state;
@@ -122,17 +129,20 @@ export function updateGoal(sheet) {
   // Pencil the needed mark into the empty Mark cell of each piece of work
   // still to come. It is the cell's placeholder, so the real mark replaces it
   // the moment one is typed, and every other pencilled figure then moves.
+  // Only an empty cell is pencilled: one holding something the sheet cannot
+  // use keeps the title that says what is wrong with it.
   const pencil = target.needed === null ? null : neededFigure(target.needed);
   rows.forEach((row, index) => {
     const mark = row.querySelector('.gradeInput');
-    const { grade, weight } = entries[index];
-    if (pencil !== null && grade === null && weight !== null && weight > 0) {
+    const { weight } = entries[index];
+    const empty = marks[index].value === null && marks[index].problem === null;
+    if (pencil !== null && empty && weight !== null && weight > 0) {
       mark.placeholder = pencil;
       mark.title = PENCIL_TITLE;
       mark.dataset.pencilled = 'true';
     } else if (mark.dataset.pencilled) {
       mark.removeAttribute('placeholder');
-      mark.removeAttribute('title');
+      if (mark.title === PENCIL_TITLE) mark.removeAttribute('title');
       delete mark.dataset.pencilled;
     }
   });

@@ -4,7 +4,7 @@ import { toggleCollapse, showUndoToast, markSaving, markSaved, markSaveFailed, s
 import { attachSyllabusButtonListeners } from './modal.js';
 import { confirmAction } from './confirmDialog.js';
 import { saveCourse, saveEvaluation, deleteCourse, restoreCourse, deleteEvaluation } from './db.js';
-import { parseNumber } from './grading.js';
+import { readMark, readWeight, readGoal } from './grading.js';
 
 // Client-side stable id for a new evaluation row, stamped synchronously so
 // concurrent saves for the same row upsert one record instead of duplicating.
@@ -21,8 +21,8 @@ export function evaluationRowHTML(placeholder = "") {
   return `
     <td><input type="text"${placeholder ? ` placeholder="${placeholder}"` : ""}></td>
     <td><input type="text" class="dueInput" placeholder="date"></td>
-    <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
-    <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
+    <td><input type="text" class="gradeInput" inputmode="decimal" aria-label="Mark, in percent"></td>
+    <td><input type="text" class="weightInput" inputmode="decimal" aria-label="Weight, in percent"></td>
     <td><span class="lostOutput"></span></td>
     <td class="actionsColumn">
       <button class="removeRowBtn" type="button" title="Remove this row" aria-label="Remove this row"></button>
@@ -153,52 +153,43 @@ export function attachEventListeners(wrapper) {
   // after rows are added (or on re-render) and it wires only the new elements
   // instead of stacking duplicate listeners that fire calculations and saves
   // multiple times.
-  // Mark and weight are number inputs, so the browser already rejects anything
-  // that is not a number: a stray letter never reaches the value. The
-  // hand-rolled sanitiser that used to live here read input.selectionStart,
-  // which a number input does not support (Chrome throws on it), so it died on
-  // its first line on every keystroke and never sanitised anything.
-  table.querySelectorAll('.gradeInput').forEach((input) => {
-    if (input.dataset.calcWired === "true") return;
-    input.dataset.calcWired = "true";
-    input.setAttribute('step','0.01');
-    input.setAttribute('min','0');
-    input.addEventListener('input', calculateFinalGrade);
-  });
-  table.querySelectorAll('.weightInput').forEach((input) => {
-    if (input.dataset.calcWired === "true") return;
-    input.dataset.calcWired = "true";
-    input.setAttribute('step','0.01');
-    input.setAttribute('min','0');
-    input.setAttribute('max','100');
-    input.addEventListener('input', calculateFinalGrade);
-  });
-
-  // The goal is worked out as it is typed, like a mark.
-  table.querySelectorAll('.goalInput').forEach((input) => {
+  // Mark, weight and goal are plain text fields, read by grading.js. As number
+  // fields they threw away whatever they did not accept and kept the rest,
+  // which made 17/20 into 1720 and 85,5 into 855, and they stepped their value
+  // on an arrow key or a turn of the wheel. The sheet is worked out again as
+  // each is typed, the goal like a mark.
+  table.querySelectorAll('.gradeInput, .weightInput, .goalInput').forEach((input) => {
     if (input.dataset.calcWired === "true") return;
     input.dataset.calcWired = "true";
     input.addEventListener('input', calculateFinalGrade);
   });
 
-  // A number input steps its value on Arrow Up and Arrow Down, and on the
-  // wheel while the cursor is in it. A student reaching for the next row, or
-  // scrolling the page with the pointer resting on a field, must never change
-  // a mark that way. The wheel is not cancelled, which would stop the page
-  // scrolling under the pointer: the field is read-only while the event
-  // passes, and a read-only field does not step.
-  if (wrapper.dataset.stepGuardAttached !== "true") {
-    wrapper.dataset.stepGuardAttached = "true";
-    const isFigure = (el) => el.matches?.(".gradeInput, .weightInput, .goalInput");
-    wrapper.addEventListener("keydown", (e) => {
-      if ((e.key === "ArrowUp" || e.key === "ArrowDown") && isFigure(e.target)) e.preventDefault();
+  // How each kind of figure is read.
+  const readerFor = (field) => {
+    if (field.classList?.contains("gradeInput")) return readMark;
+    if (field.classList?.contains("weightInput")) return readWeight;
+    if (field.classList?.contains("goalInput")) return readGoal;
+    return null;
+  };
+
+  // When a figure's field is left it is written out as the percentage it was
+  // read as, so 17/20 becomes 85. That is also what is saved, so the sheet and
+  // storage show the same thing. A figure the sheet cannot use stays as it was
+  // typed, to be corrected, and one that was only passed through is not
+  // touched. The sheet is then worked out once more, which is when a figure
+  // that is still wrong gets its red mark.
+  if (wrapper.dataset.figuresTidied !== "true") {
+    wrapper.dataset.figuresTidied = "true";
+    const typedIn = new WeakSet();
+    wrapper.addEventListener("input", (e) => {
+      if (readerFor(e.target)) typedIn.add(e.target);
     });
-    wrapper.addEventListener("wheel", (e) => {
-      const field = e.target;
-      if (!isFigure(field) || field.readOnly || field !== document.activeElement) return;
-      field.readOnly = true;
-      setTimeout(() => { field.readOnly = false; }, 0);
-    }, { passive: true });
+    wrapper.addEventListener("focusout", (e) => {
+      const read = readerFor(e.target);
+      if (!read) return;
+      if (typedIn.delete(e.target)) e.target.value = read(e.target.value).text;
+      calculateFinalGrade(e);
+    });
   }
 
   // Add change listener to units dropdown to immediately recalculate GPA when units change
@@ -231,8 +222,9 @@ export function attachEventListeners(wrapper) {
     const topicInput = wrapper.querySelector(".courseTopic");
     const unitsDropdown = wrapper.querySelector(".courseUnitsDropdown");
     const goalInput = wrapper.querySelector(".goalInput");
-    // An empty blank is "no goal": null clears whatever was stored.
-    const goalValue = () => (goalInput ? parseNumber(goalInput.value) : undefined);
+    // An empty blank is "no goal", and so is one that is not a figure: null
+    // clears whatever was stored.
+    const goalValue = () => (goalInput ? readGoal(goalInput.value).value : undefined);
 
     // Create the course exactly once, even under rapid concurrent blurs, so two
     // quick edits cannot each create a duplicate course.
@@ -279,8 +271,18 @@ export function attachEventListeners(wrapper) {
       if (row.dataset.removed === "true") return;
       const name = row.querySelector("td:nth-child(1) input")?.value.trim();
       const due = row.querySelector(".dueInput")?.value.trim();
-      const grade = row.querySelector(".gradeInput")?.value.trim();
-      const weight = row.querySelector(".weightInput")?.value.trim();
+      // A figure is saved as its field shows it once it is left: the
+      // percentage it was read as, or what was typed if it cannot be used. A
+      // field that is not being typed in is brought into step here, so the
+      // sheet never shows a figure written differently from the one saved.
+      const figure = (input, read) => {
+        if (!input) return "";
+        const { text } = read(input.value);
+        if (input !== document.activeElement && input.value !== text) input.value = text;
+        return text;
+      };
+      const grade = figure(row.querySelector(".gradeInput"), readMark);
+      const weight = figure(row.querySelector(".weightInput"), readWeight);
       const isEmpty = !name && !due && !grade && !weight;
 
       // Skip only a brand-new empty row. A row that was already saved and then
@@ -456,7 +458,7 @@ export function createNewTable(evaluations = []) {
             <span class="goal" data-state="none">
               <label class="goal__field">
                 <span class="label">Goal</span>
-                <input class="goalInput hand" type="number" inputmode="decimal" min="0" max="100" step="0.1" aria-label="Goal: the mark you want to finish this course with, in percent">
+                <input class="goalInput hand" type="text" inputmode="decimal" aria-label="Goal: the mark you want to finish this course with, in percent">
               </label>
               <output class="goal__note hand"></output>
             </span>

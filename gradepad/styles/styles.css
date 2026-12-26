@@ -854,6 +854,71 @@ tr.dragging {
   mask: var(--glyph-plus) center / contain no-repeat;
 }
 
+/* ------------------------------------------------------ figures to correct */
+
+/* A figure the sheet cannot use, because it is not a number or is outside
+   what a mark or a weight can be, is ringed in red pen, the way a marker
+   rings a slip. gradeCalc.js sets aria-invalid on the field, leaves its row
+   out of the mark, and puts the reason in the field's title and description.
+   The ring is drawn over the cell and not in the field, so it shows whatever
+   the field is doing and has room to pass outside the figure, and it lets
+   every click through. It is a picture, which cannot take a colour from the
+   page, so its red is written out: keep it the same as --red. */
+.table-wrapper td:has(> input[aria-invalid="true"]) {
+  position: relative;
+}
+
+.table-wrapper td:has(> input[aria-invalid="true"])::after,
+.goal__field:has(> .goalInput[aria-invalid="true"])::after {
+  content: "";
+  position: absolute;
+  inset: 3px -1px 3px max(0px, 100% - 57px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none' fill='none' stroke='%23c8201a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M49 9.6C35 11.8 14 25 13 49C11.5 75 42 94.5 94 93.5C144 92.5 191 80 193 52C194.6 30 160 11 116 10.5C86 10.2 52 11 34 15.5C22 18.5 11 26 6.5 37'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* The goal's blank is narrower than a cell and has its label beside it: the
+   ring goes round the blank alone. */
+.goal__field:has(> .goalInput[aria-invalid="true"])::after {
+  inset: -7px -7px -7px auto;
+  width: calc(3.38rem + 14px);
+}
+
+/* What the weights on a sheet add to, when that is more than 100: one more
+   line in the hand under the goal, a square tall like the lines above it, and
+   quiet like them. Only the figure is in red, as the marker's own total. */
+.weightsNote {
+  margin: 0;
+  font-size: 1.1rem;
+  font-stretch: normal;
+  letter-spacing: 0;
+  line-height: 20px;
+  text-transform: none;
+  color: var(--ink-soft);
+}
+
+.weightsNote b {
+  font-weight: 400;
+  color: var(--red);
+}
+
+/* On a phone the answer row is a grid that the label cell steps out of, so
+   the line is placed on it: under the goal's note, or where that note would
+   be, starting in the foot of the row above as the note does. */
+@media (max-width: 560px) {
+  .weightsNote {
+    grid-area: 4 / 1 / auto / -1;
+    margin-top: -14px;
+    padding: 0 8px 14px;
+    font-size: 1.05rem;
+  }
+
+  .table-wrapper #finalGradeRow:has(.finalPoints:not(:empty)):has(.goal__note:empty) .weightsNote {
+    margin-top: 6px;
+  }
+}
+
 /* ----------------------------------------------------------------- folded */
 
 /* A folded course is its title block and its current mark, in the same place
