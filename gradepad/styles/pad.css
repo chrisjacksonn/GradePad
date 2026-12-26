@@ -1,0 +1,784 @@
+/* GradePad pad system.
+   The shared look of the content pages (home, about, features, support).
+
+   One idea runs through all of it: an engineering computation pad. Pale green
+   paper with a printed grid, ink for content, and a single accent, a red pen,
+   that is only ever used for marks. Printed things (labels, rules, headings)
+   are set in Archivo. Things filled in by hand are set in Mynerve.
+
+   Page-specific rules live in landing.css and features.css. Anything two
+   pages need belongs here. */
+
+/* ---------------------------------------------------------------- tokens */
+
+:root {
+  /* Paper and print */
+  --paper: #e9f1e1;
+  --paper-deep: #dde9d1; /* hover fills, header cells */
+  --grid-minor: #d7e5cb;
+  --grid-major: #c6d9b7;
+  --rule: #8fb07c; /* printed green rules */
+  --print: #3f6b34; /* printed green text, 5.4:1 on paper */
+
+  /* Ink and pen */
+  --ink: #17211b;
+  --ink-soft: #46544b; /* secondary text, 6.9:1 on paper */
+  --ink-faint: rgba(23, 33, 27, 0.22); /* hairlines inside tables */
+  --red: #c8201a; /* the one accent: red pen, 4.9:1 on paper */
+  --sheet: #fbfbf6; /* loose white paper, e.g. a photocopied syllabus */
+
+  /* Type */
+  --font: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --hand: "Mynerve", "Bradley Hand", "Segoe Print", cursive;
+  --serif: "Times New Roman", Times, serif;
+
+  /* Spacing scale */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --s10: 128px;
+
+  --radius: 3px; /* the only corner radius */
+  --measure: 1180px; /* content width */
+  --gutter: clamp(20px, 5vw, 56px);
+  --header-h: 60px;
+}
+
+/* ------------------------------------------------------------------ base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 24px);
+}
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* The pad: five squares to the heavy line, like the real thing. */
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size:
+    100px 100px,
+    100px 100px,
+    20px 20px,
+    20px 20px;
+  /* Hang the grid from the header's rule, so a grid line never lands a pixel
+     or two under it and reads as a second rule. */
+  background-position: 0 var(--header-h);
+}
+
+/* The pad's margin line. Only drawn when there is a real margin to rule off. */
+body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - var(--measure) / 2 - 36px);
+  width: 1px;
+  background: var(--rule);
+  pointer-events: none;
+}
+
+@media (max-width: 1340px) {
+  body::before {
+    display: none;
+  }
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote,
+dl,
+dd {
+  margin: 0;
+}
+
+ul[class],
+ol[class] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-color: var(--red);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: rgba(200, 32, 26, 0.2);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* siteHeader.js sets data-auth on <html> once the auth state is known. */
+[data-auth="in"] .signed-out-only {
+  display: none !important;
+}
+
+html:not([data-auth="in"]) .signed-in-only {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------- layout */
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: clamp(56px, 8vw, 112px);
+}
+
+/* Words on the left, the worked example on the right. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.section__head .label {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.section__head .title {
+  margin-bottom: 18px;
+}
+
+.prose p + p {
+  margin-top: 0.9em;
+}
+
+/* The way out of each page: a rule, a heading and the button. */
+.closing {
+  padding-top: 0;
+}
+
+.closing__inner {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+
+.closing__inner::before {
+  content: "";
+  justify-self: stretch;
+  height: 1px;
+  margin-bottom: clamp(30px, 5vw, 60px);
+  background: var(--rule);
+}
+
+.closing .btn {
+  margin-top: 10px;
+}
+
+/* ------------------------------------------------------------------ type */
+
+/* Small printed caps, as on the pad's own header boxes. */
+.label {
+  font-size: 0.75rem;
+  font-weight: 650;
+  font-stretch: 82%;
+  line-height: 1.2;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--print);
+}
+
+.display {
+  font-size: clamp(2.5rem, 6.6vw, 5.25rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.032em;
+}
+
+.title {
+  font-size: clamp(1.8rem, 3.3vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.024em;
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 34em;
+  font-size: clamp(1.0625rem, 1.35vw, 1.1875rem);
+  line-height: 1.5;
+}
+
+.small {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+/* Anything written by hand. Ink by default, red when it is a mark. */
+.hand {
+  font-family: var(--hand);
+  font-weight: 400;
+  font-synthesis: none; /* Mynerve has one weight: never fake a bold */
+  line-height: 1.2;
+}
+
+.red {
+  color: var(--red);
+}
+
+/* ---------------------------------------------------------------- header */
+
+/* The pad's header boxes: a row of ruled cells standing on one rule, so the
+   cell rules and the filled cell meet it with no gap. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: stretch;
+  min-height: var(--header-h);
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 28px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand__mark {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
+.brand__name {
+  font-size: 1.3rem;
+  font-weight: 800;
+  font-stretch: 104%;
+  letter-spacing: -0.03em;
+}
+
+.site-nav {
+  display: flex;
+  align-items: stretch;
+  border-left: 1px solid var(--rule);
+}
+
+.site-nav a {
+  display: flex;
+  align-items: center;
+  padding-inline: 22px;
+  border-right: 1px solid var(--rule);
+  font-size: 0.95rem;
+  font-weight: 550;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  background: var(--paper-deep);
+}
+
+.site-nav a[aria-current="page"] {
+  box-shadow: inset 0 -3px 0 var(--red);
+}
+
+.header-right {
+  display: flex;
+  align-items: stretch;
+  margin-left: auto;
+}
+
+.account {
+  position: relative;
+  display: flex;
+  border-left: 1px solid var(--rule);
+}
+
+.account__button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 20px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.account__button:hover {
+  background: var(--paper-deep);
+}
+
+.account__button.is-busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.account__g {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.account__label {
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account__caret {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.account-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  min-width: 170px;
+  padding: 8px;
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.account-menu[hidden] {
+  display: none;
+}
+
+.account-menu__signout {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  border-radius: var(--radius);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.account-menu__signout:hover {
+  background: #26352b;
+}
+
+/* The filled cell at the end of the header row. */
+.cta-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 22px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cta-button::after {
+  content: "\2192";
+  transition: transform 0.15s ease;
+}
+
+.cta-button:hover {
+  background: #26352b;
+}
+
+.cta-button:hover::after {
+  transform: translateX(3px);
+}
+
+.cta-button:focus-visible {
+  outline-offset: -5px;
+  outline-color: var(--paper);
+}
+
+/* Below this the single row no longer fits its cells. */
+@media (max-width: 880px) {
+  :root {
+    --header-h: 98px;
+  }
+
+  /* Two ruled rows: brand and the way in, then the pages and the account. */
+  .site-header__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand cta"
+      "nav account";
+    padding-inline: 0;
+  }
+
+  .header-right {
+    display: contents;
+  }
+
+  .brand {
+    grid-area: brand;
+    min-height: 52px;
+    padding-left: var(--gutter);
+  }
+
+  .cta-button {
+    grid-area: cta;
+    padding-inline: 18px;
+  }
+
+  .site-nav {
+    grid-area: nav;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .site-nav a {
+    flex: 1;
+    justify-content: center;
+    min-height: 45px;
+    padding-inline: 6px;
+    font-size: 0.9rem;
+  }
+
+  .site-nav a:last-child {
+    border-right: 0;
+  }
+
+  .account {
+    grid-area: account;
+    border-top: 1px solid var(--rule);
+  }
+
+  .account__button {
+    padding-inline: 16px;
+    font-size: 0.9rem;
+  }
+
+  .account__label {
+    max-width: 11ch;
+  }
+}
+
+/* The narrowest phones: tighten the cells rather than let them collide. */
+@media (max-width: 360px) {
+  .brand {
+    gap: 8px;
+    padding-right: 8px;
+  }
+
+  .brand__name {
+    font-size: 1.15rem;
+  }
+
+  .cta-button {
+    gap: 6px;
+    padding-inline: 12px;
+    font-size: 0.88rem;
+  }
+
+  .site-nav a {
+    padding-inline: 2px;
+    font-size: 0.84rem;
+  }
+
+  .account__button {
+    gap: 6px;
+    padding-inline: 10px;
+    font-size: 0.84rem;
+  }
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 26px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.btn--ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn--ink:hover {
+  background: #26352b;
+}
+
+.btn--paper {
+  background: var(--sheet);
+  color: var(--ink);
+}
+
+.btn--paper:hover {
+  background: #ffffff;
+}
+
+.btn__arrow {
+  transition: transform 0.15s ease;
+}
+
+.btn:hover .btn__arrow {
+  transform: translateX(3px);
+}
+
+/* ---------------------------------------------------------------- ledger */
+
+/* A table ruled in ink straight onto the pad. The frame holds an optional
+   title block (the pad's header cells) above the table itself. */
+.ledger-frame {
+  border: 1.5px solid var(--ink);
+}
+
+.titleblock {
+  display: flex;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.titleblock__cell {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  min-width: 0;
+  padding: 9px 14px 10px;
+  border-left: 1px solid var(--ink-faint);
+}
+
+.titleblock__cell:first-child {
+  border-left: 0;
+}
+
+.titleblock__cell--grow {
+  flex: 1;
+}
+
+.titleblock__value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger th,
+.ledger td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--ink-faint);
+}
+
+.ledger th + th,
+.ledger th + td,
+.ledger td + td {
+  border-left: 1px solid var(--ink-faint);
+}
+
+.ledger thead th {
+  padding-block: 9px;
+  border-bottom: 1.5px solid var(--ink);
+  font-size: 0.72rem;
+  font-weight: 650;
+  font-stretch: 82%;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ledger tbody th {
+  font-weight: 550;
+}
+
+.ledger tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.ledger tfoot th,
+.ledger tfoot td {
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 0;
+}
+
+/* The row label of a total reads as print, like the column heads. */
+.ledger tfoot th {
+  font-size: 0.72rem;
+  font-weight: 650;
+  font-stretch: 82%;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.ledger .num {
+  text-align: right;
+}
+
+@media (max-width: 560px) {
+  .ledger th,
+  .ledger td {
+    padding: 9px 8px;
+  }
+
+  .ledger thead th,
+  .ledger tfoot th {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+  }
+
+  .titleblock__cell {
+    padding-inline: 8px;
+  }
+}
+
+/* A value somebody wrote in. */
+.entry {
+  font-family: var(--hand);
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 1.3rem;
+  line-height: 1.1;
+}
+
+/* ----------------------------------------------------------------- paper */
+
+/* A loose sheet of white paper lying on the pad. */
+.sheet {
+  background: var(--sheet);
+  color: #1d1d1b;
+  box-shadow:
+    0 0 0 1px rgba(23, 33, 27, 0.08),
+    0 14px 28px -16px rgba(23, 33, 27, 0.45);
+}
+
+/* ------------------------------------------------------------------- pen */
+
+/* Hand-drawn strokes. Each is an <svg class="pen"> holding a <use> of a
+   symbol from the sprite at the top of the page. The parent positions it. */
+.pen {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--red);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.pen--ink {
+  color: var(--ink);
+  stroke-width: 2px;
+}
+
+/* ---------------------------------------------------------------- motion */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
