@@ -49,6 +49,12 @@ also shows what that assignment cost you against a perfect mark.
 **The average follows course units.** A 1.00-unit course moves it twice as far as a
 0.50-unit one.
 
+**Your GPA, on your school's scale.** Settings holds the published bands for
+percentage, 4.0, 4.3, 4.33, 12-point, 10-point and 9-point schools in Canada and the
+US, and for the Australian, Indian and Nigerian scales. Each course is converted on
+its own and then weighted by units, the way a registrar does it, and the letter and
+grade points are written beside each course mark.
+
 **Syllabi become tables.** An LLM pulls out the course code, assignments, dates and
 weights. Its output is written to inputs as values, never as markup, and a local
 parser takes over if the call fails.
@@ -69,10 +75,14 @@ own pages add.
 | --- | --- |
 | `jsScripts/db.js` | Storage. Firestore for signed-in users, `localStorage` for guests, behind one serialized read-modify-write queue |
 | `jsScripts/grading.js` | Weighted marks, lost points, unit-weighted average. Pure, no DOM |
+| `jsScripts/gpaScales.js` | The grading scales and the conversion from a mark to grade points. Pure, no DOM |
 | `jsScripts/ordering.js` | Evaluation ordering and renumbering. Pure, no DOM |
 | `jsScripts/gradeCalc.js` | Reads the table into `grading.js` and writes the result back |
 | `jsScripts/tableOps.js` | Builds course tables and wires them to storage |
 | `jsScripts/modal.js` | Syllabus dialog and parsing, AI and local |
+| `jsScripts/settings.js` | The student's settings: the chosen GPA scale, read from and written to storage |
+| `jsScripts/settingsDialog.js` | The Settings dialog: the list of scales and the bands of the chosen one |
+| `jsScripts/confirmDialog.js` | The question asked before a course is removed |
 | `jsScripts/dragDrop.js` | Row reordering, pointer events so it works on touch |
 | `jsScripts/siteHeader.js` | Sign-in header shared by the content pages |
 | `jsScripts/landing.js` | The live example table on the home page, run on `grading.js` |
@@ -115,8 +125,8 @@ One document per user, at `users/{uid}` in Firestore or under `gradepad_data` in
 | `npm run preview` | Serve the built output |
 | `npm test` | Unit tests, Node's built-in runner, no test dependencies |
 
-Tests cover `grading.js` and `ordering.js`. Anything touching the page still needs
-checking in a browser.
+Tests cover `grading.js`, `gpaScales.js` and `ordering.js`. Anything touching the page
+still needs checking in a browser.
 
 Firestore access is restricted to each user's own document. Those rules live in
 [`firestore.rules`](firestore.rules) so they are reviewable next to the code, and ship
