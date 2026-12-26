@@ -373,3 +373,433 @@
     font-size: 1.2rem;
   }
 }
+
+/* -------------------------------------------------------- lower sections */
+
+/* The sections below the hero: the syllabus example, the term average and
+   saving. They reuse the hero's boxed answer and working line. */
+
+/* Each section opens with a printed rule across the content, the same way
+   the closing section does. */
+.syllabus,
+.average,
+.saving {
+  padding-top: 0;
+}
+
+.syllabus > .wrap::before,
+.average > .wrap::before,
+.saving > .wrap::before {
+  content: "";
+  display: block;
+  height: 1px;
+  margin-bottom: clamp(30px, 5vw, 60px);
+  background: var(--rule);
+}
+
+.syllabus__caveat,
+.average__aside {
+  max-width: 36ch;
+  margin-top: 14px;
+}
+
+/* -------------------------------------------------------------- syllabus */
+
+/* The outline and its table sit side by side when the column is wide enough
+   and stack when it is not, whatever the screen. */
+.syllabus__stage {
+  container: syllabus / inline-size;
+  min-width: 0;
+}
+
+.syllabus__figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A photocopied page of the course outline, marked up in red pen. */
+.outline {
+  position: relative;
+  justify-self: start;
+  width: 100%;
+  max-width: 430px;
+  padding: 26px 28px 30px 36px;
+  font-family: var(--serif);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  rotate: -1.5deg;
+}
+
+.outline p + p {
+  margin-top: 0.75em;
+}
+
+.outline__course {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.outline p.outline__term {
+  margin-top: 2px;
+  margin-bottom: 1.1em;
+  font-style: italic;
+}
+
+.outline__key {
+  position: relative;
+}
+
+/* A phrase GradePad picked out. Kept on one line so its underline is one
+   stroke of the pen. */
+.outline .ref {
+  position: relative;
+  white-space: nowrap;
+}
+
+.outline .ref > .pen {
+  left: -2px;
+  bottom: -0.25em;
+  width: calc(100% + 4px);
+  height: 0.42em;
+  stroke-width: 1.7px;
+}
+
+/* The course code is ringed, colon and all, so it needs a little room. */
+.outline .ref--ring {
+  margin-right: 0.32em;
+}
+
+.outline .ref--ring > .pen {
+  left: -0.46em;
+  top: -0.36em;
+  bottom: auto;
+  width: calc(100% + 0.84em);
+  height: calc(100% + 0.66em);
+  stroke-width: 2px;
+}
+
+.outline .pen--bracket {
+  left: -19px;
+  top: -1px;
+  width: 11px;
+  height: calc(100% + 2px);
+  stroke-width: 2px;
+}
+
+.syllabus__result {
+  position: relative;
+  min-width: 0;
+  max-width: 520px;
+  margin-top: 84px;
+}
+
+/* From the outline to the table. Stacked, it points down the page. */
+.syllabus__arrow {
+  left: 34px;
+  top: -70px;
+  width: 78px;
+  height: 52px;
+  stroke-width: 2.2px;
+  transform: rotate(58deg) scaleX(-1);
+}
+
+.syllabus__table tbody th,
+.syllabus__table tbody td {
+  padding-block: 7px;
+}
+
+.syllabus__table thead th:nth-child(2) {
+  width: 29%;
+}
+
+.syllabus__table thead th:nth-child(3) {
+  width: 25%;
+}
+
+.syllabus__table tbody th {
+  font-size: 1.05rem;
+}
+
+.syllabus__table tbody td:nth-child(2) {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.syllabus__sum {
+  margin-top: 10px;
+  padding-right: 4px;
+  font-size: 1.35rem;
+  text-align: right;
+  transform-origin: 100% 50%;
+  rotate: -2deg;
+}
+
+.syllabus__sum .pen--check {
+  position: static;
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-left: 0.22em;
+  vertical-align: -0.02em;
+}
+
+/* Point at a row and its words in the outline light up, and the other way
+   round. landingSections.js sets is-lit. */
+.syllabus .ref,
+.syllabus .titleblock__cell,
+.syllabus__table tbody tr > * {
+  transition: background-color 0.12s ease;
+}
+
+.syllabus .ref.is-lit,
+.syllabus .titleblock__cell.is-lit,
+.syllabus__table tbody tr.is-lit > * {
+  background-color: var(--paper-deep);
+}
+
+@container syllabus (min-width: 640px) {
+  .syllabus__figure {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 54px;
+    align-items: start;
+  }
+
+  .syllabus__result {
+    max-width: none;
+    margin-top: 72px;
+  }
+
+  .syllabus__arrow {
+    left: -74px;
+    top: -64px;
+    width: 96px;
+    height: 64px;
+    transform: scaleX(-1);
+  }
+}
+
+/* The one reveal on the page: as the outline scrolls into view the pen marks
+   go on, then the table fills in. landingSections.js adds is-armed only when
+   it is going to play it, so without the script, or with reduced motion,
+   everything is simply there. --i is each piece's place in the order. */
+.syllabus__figure.is-armed .outline .pen {
+  clip-path: inset(-60% 104% -60% -4%);
+}
+
+.syllabus__figure.is-armed .outline .pen--bracket {
+  clip-path: inset(-2% -80% 102% -80%);
+}
+
+/* The arrow is drawn from its tail, which is on its right before the flip. */
+.syllabus__figure.is-armed .syllabus__arrow {
+  clip-path: inset(-20% -10% -20% 110%);
+}
+
+.syllabus__figure.is-armed .syllabus__result .titleblock__value,
+.syllabus__figure.is-armed .syllabus__table tbody tr,
+.syllabus__figure.is-armed .syllabus__sum {
+  opacity: 0;
+}
+
+.syllabus__figure.is-armed.is-revealed .outline .pen {
+  clip-path: inset(-60% -4% -60% -4%);
+  transition: clip-path 0.3s ease-out calc(var(--i, 0) * 45ms);
+}
+
+.syllabus__figure.is-armed.is-revealed .outline .pen--bracket {
+  clip-path: inset(-2% -80% -2% -80%);
+}
+
+.syllabus__figure.is-armed.is-revealed .syllabus__arrow {
+  clip-path: inset(-20% -10% -20% -10%);
+  transition: clip-path 0.35s ease-out calc(var(--i, 0) * 45ms);
+}
+
+.syllabus__figure.is-armed.is-revealed .syllabus__result .titleblock__value,
+.syllabus__figure.is-armed.is-revealed .syllabus__table tbody tr,
+.syllabus__figure.is-armed.is-revealed .syllabus__sum {
+  opacity: 1;
+  transition: opacity 0.3s ease-out calc(var(--i, 0) * 45ms);
+}
+
+@media print {
+  .syllabus__figure.is-armed .pen {
+    clip-path: none;
+  }
+
+  .syllabus__figure.is-armed .syllabus__result .titleblock__value,
+  .syllabus__figure.is-armed .syllabus__table tbody tr,
+  .syllabus__figure.is-armed .syllabus__sum {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .outline {
+    padding: 22px 20px 24px 30px;
+    font-size: 0.84rem;
+  }
+
+  .outline .pen--bracket {
+    left: -17px;
+  }
+
+  .syllabus__table tbody th {
+    font-size: 0.95rem;
+  }
+}
+
+/* --------------------------------------------------------------- average */
+
+.average__figure {
+  min-width: 0;
+}
+
+.term tbody th,
+.term tbody td {
+  padding-block: 7px;
+}
+
+.term tbody th {
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.term td.term__topic {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+/* The answer row is one line across, not four boxes. */
+.term tfoot th + td,
+.term tfoot td + td {
+  border-left: 0;
+}
+
+/* The one course that counts double, ringed in red. */
+.term__ring {
+  position: relative;
+  display: inline-block;
+}
+
+.term__ring .pen--circle {
+  left: -0.42em;
+  top: -0.36em;
+  width: calc(100% + 0.84em);
+  height: calc(100% + 0.6em);
+  stroke-width: 2px;
+}
+
+.average__caption {
+  max-width: 64ch;
+  margin-top: 14px;
+}
+
+@media (max-width: 560px) {
+  /* Four columns on a phone is one too many: the topic can go. */
+  .term .term__topic {
+    display: none;
+  }
+
+  .term tbody th {
+    font-size: 0.95rem;
+  }
+}
+
+/* ---------------------------------------------------------------- saving */
+
+/* Three facts as a ruled list, each with the stamp the gradebook would show. */
+.saving__list {
+  container: saving / inline-size;
+}
+
+.saving__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px 36px;
+  align-items: center;
+  padding-block: 22px;
+  border-bottom: 1px solid var(--ink-faint);
+}
+
+.saving__item:first-child {
+  padding-top: 0;
+}
+
+.saving__item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.saving__lead {
+  margin-bottom: 4px;
+  font-size: 1.2rem;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+}
+
+.saving__text p {
+  max-width: 54ch;
+}
+
+/* The gradebook's own save messages, as rubber stamps on the paper. */
+.stamp {
+  justify-self: end;
+  padding: 8px 13px 7px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius);
+  outline: 1px solid currentColor;
+  outline-offset: -6px;
+  color: var(--print);
+  font-size: 0.8rem;
+  font-weight: 750;
+  font-stretch: 84%;
+  line-height: 1.2;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.9;
+  mix-blend-mode: multiply;
+}
+
+.stamp--a {
+  rotate: -4deg;
+}
+
+.stamp--b {
+  rotate: 2.5deg;
+}
+
+.stamp--failed {
+  color: var(--red);
+  rotate: -2deg;
+}
+
+/* When the list is too narrow for words and a stamp side by side, the stamp
+   goes underneath. The media query is the same thing for browsers without
+   container queries. */
+@container saving (max-width: 620px) {
+  .saving__item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stamp {
+    justify-self: start;
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 640px) {
+  .saving__item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stamp {
+    justify-self: start;
+    max-width: 100%;
+    white-space: normal;
+  }
+}
