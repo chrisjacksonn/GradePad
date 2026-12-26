@@ -249,27 +249,6 @@
   translate: -1px 0;
 }
 
-/* The boxed answer. */
-.answer {
-  position: relative;
-  display: inline-block;
-  margin: 9px 12px 6px;
-  font-size: 2rem;
-  line-height: 1;
-}
-
-.answer .hand {
-  display: block;
-  line-height: 1;
-}
-
-.answer .pen--box {
-  left: -0.32em;
-  top: -0.34em;
-  width: calc(100% + 0.64em);
-  height: calc(100% + 0.46em);
-}
-
 /* A figure that has just been rewritten. */
 .is-fresh {
   animation: ink 0.24s ease-out;
