@@ -148,14 +148,15 @@ textarea {
   color: inherit;
 }
 
+/* Focus and selection are drawn in ink. Red is kept for marks. */
 :focus-visible {
-  outline: 2px solid var(--red);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
   border-radius: 2px;
 }
 
 ::selection {
-  background: rgba(200, 32, 26, 0.2);
+  background: rgba(23, 33, 27, 0.16);
 }
 
 .visually-hidden {
