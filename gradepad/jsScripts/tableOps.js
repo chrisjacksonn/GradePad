@@ -43,33 +43,105 @@ export function addRow(event) {
   calculateFinalGrade({ target: table });
 }
 
+// The timeStamp of the click that last removed a row.
+let lastRowRemoval = -Infinity;
+
 export function removeRow(event) {
   const rowToRemove = event.target.closest("tr");
   const table = rowToRemove.closest("table");
+
+  // A double-click must not take two rows: its second click lands on the row
+  // that has just moved up under the pointer. detail is the browser's count of
+  // the clicks. Not every double tap is counted, so a click within a fifth of
+  // a second of the last removal is dropped as well.
+  if (event.detail > 1 || event.timeStamp - lastRowRemoval < 200) return;
+
   // Count only real evaluation rows (those with a grade input), so the
   // column-titles header row does not inflate the count and let the user
-  // delete the final evaluation row.
+  // delete the final evaluation row. The stylesheet hides Remove on a sheet's
+  // only row, so this needs no message.
   const evalRowCount = table.querySelectorAll("tr .gradeInput").length;
+  if (evalRowCount <= 1) return;
+  lastRowRemoval = event.timeStamp;
 
-  if (evalRowCount > 1) {
-    // Mark the row removed so an in-flight save cannot recreate it, and persist
-    // the deletion (waiting for the course if it is still being created) so the
-    // row does not resurrect on reload.
-    rowToRemove.dataset.removed = "true";
-    const wrapper = table.closest(".table-wrapper");
-    const evalId = rowToRemove.dataset.evalId;
-    const semesterId = new URLSearchParams(window.location.search).get("semesterId");
-    if (evalId && semesterId && wrapper) {
-      Promise.resolve(wrapper._coursePromise || wrapper.dataset.courseId).then((cid) => {
+  // Mark the row removed so an in-flight save cannot recreate it, and persist
+  // the deletion (waiting for the course if it is still being created) so the
+  // row does not resurrect on reload. As with a course, storage is changed
+  // straight away and Undo puts the row back: a delete held until the notice
+  // ran out would leave the row in storage through a reload in those seconds.
+  rowToRemove.dataset.removed = "true";
+  const wrapper = table.closest(".table-wrapper");
+  const evalId = rowToRemove.dataset.evalId;
+  const semesterId = new URLSearchParams(window.location.search).get("semesterId");
+  // Settles once the delete has been sent to storage.
+  const deleteSent = (evalId && semesterId && wrapper)
+    ? Promise.resolve(wrapper._coursePromise || wrapper.dataset.courseId).then((cid) => {
         const courseId = wrapper.dataset.courseId || cid;
         if (courseId) deleteEvaluation(semesterId, courseId, evalId);
-      });
-    }
+      })
+    : Promise.resolve();
 
-    rowToRemove.remove();
+  // A comment keeps the row's place while the notice is up. Remembering its
+  // neighbours instead would go wrong once one of them was removed too, and
+  // this way several removals can be undone in any order.
+  const place = document.createComment("removed row");
+  rowToRemove.replaceWith(place);
+  calculateFinalGrade({ target: table });
+
+  showUndoToast("Row removed", () => {
+    // The sheet itself may have gone since (its course removed, or the page
+    // redrawn for another account), and then there is nowhere to put the row.
+    if (!place.isConnected) return;
+    place.replaceWith(rowToRemove);
+    delete rowToRemove.dataset.removed;
     calculateFinalGrade({ target: table });
-  } else {
-    alert("At least one row must remain.");
+    restoreEvalRow(rowToRemove, wrapper, semesterId, deleteSent);
+  }, {
+    onCommit: () => place.remove(),
+    // The Undo button goes with its notice, so focus moves into the row that
+    // came back rather than being dropped on the page.
+    focusAfterUndo: () => rowToRemove.querySelector("input"),
+  });
+}
+
+// Put a row that Undo brought back into storage again, under the id it had.
+// A row that was never saved has no id, and nothing was deleted for it.
+async function restoreEvalRow(row, wrapper, semesterId, deleteSent) {
+  const evalId = row.dataset.evalId;
+  if (!evalId || !semesterId || !wrapper) return;
+
+  // Storage takes its operations in the order they are sent, so this save only
+  // has to be sent after the delete to land after it. Waiting for the delete
+  // to land would leave a gap in which the course could be removed and brought
+  // back with the row on its sheet but missing from storage. The one real wait
+  // is for a course that is still being created. If it could not be, the row
+  // was never stored either. A row that has left its sheet again by then
+  // (removed once more, say) stays deleted.
+  await deleteSent;
+  const courseId = wrapper.dataset.courseId;
+  if (!courseId || !wrapper.contains(row)) return;
+
+  // Saved the way saveEvalRow saves any row: what its fields hold now, with
+  // the whole on-screen order, so it takes its old position in storage too.
+  const evalRows = [...wrapper.querySelectorAll("tr")].filter((r) => r.querySelector(".gradeInput"));
+  markSaving();
+  try {
+    const savedId = await saveEvaluation({
+      semesterId,
+      courseId,
+      evalId,
+      name: row.querySelector("td:nth-child(1) input")?.value.trim(),
+      due: row.querySelector(".dueInput")?.value.trim(),
+      grade: row.querySelector(".gradeInput")?.value.trim(),
+      weight: row.querySelector(".weightInput")?.value.trim(),
+      index: evalRows.indexOf(row),
+      orderedIds: evalRows.map((r) => r.dataset.evalId).filter(Boolean),
+    });
+    if (!savedId) return markSaveFailed();
+    markSaved();
+  } catch (error) {
+    console.error('❌ Failed to restore evaluation row:', error);
+    markSaveFailed();
   }
 }
 
