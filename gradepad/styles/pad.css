@@ -319,23 +319,33 @@ html:not([data-auth="in"]) .signed-in-only {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
   padding-right: 28px;
   color: var(--ink);
   text-decoration: none;
 }
 
-.brand__mark {
-  flex: none;
-  width: 26px;
-  height: 26px;
-}
-
+/* The logo is the name, underlined once in red pen: the way a final answer is
+   marked on an engineering pad. */
 .brand__name {
+  position: relative;
   font-size: 1.3rem;
   font-weight: 800;
   font-stretch: 104%;
   letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.brand__underline {
+  position: absolute;
+  left: -2%;
+  bottom: -0.26em;
+  width: 104%;
+  height: 0.2em;
+  overflow: visible;
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 0.1em;
+  stroke-linecap: round;
 }
 
 .site-nav {
@@ -547,7 +557,6 @@ html:not([data-auth="in"]) .signed-in-only {
 /* The narrowest phones: tighten the cells rather than let them collide. */
 @media (max-width: 360px) {
   .brand {
-    gap: 8px;
     padding-right: 8px;
   }
 

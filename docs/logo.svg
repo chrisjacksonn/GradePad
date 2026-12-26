@@ -1,18 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="GradePad">
-  <rect width="96" height="96" rx="22" fill="#0b0b0b"/>
-  <rect x="0.75" y="0.75" width="94.5" height="94.5" rx="21.25" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
-  <g transform="translate(22 22) scale(2.1667)" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="4" y="2" width="16" height="20" rx="2"/>
-    <path d="M8 6h8"/>
-    <circle cx="8" cy="10" r="1"/>
-    <circle cx="10" cy="10" r="1"/>
-    <circle cx="12" cy="10" r="1"/>
-    <circle cx="8" cy="13" r="1"/>
-    <circle cx="10" cy="13" r="1"/>
-    <circle cx="12" cy="13" r="1"/>
-    <circle cx="8" cy="16" r="1"/>
-    <circle cx="10" cy="16" r="1"/>
-    <circle cx="12" cy="16" r="1"/>
-    <rect x="14" y="10" width="4" height="7" rx="1"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 32 32" role="img" aria-label="GradePad">
+  <rect width="32" height="32" rx="7" fill="#e9f1e1"/>
+  <rect x="0.25" y="0.25" width="31.5" height="31.5" rx="6.75" fill="none" stroke="#8fb07c" stroke-width="0.5"/>
+  <path fill="#17211b" d="M15.74 21.2Q12.19 21.2 10.35 19.39Q8.52 17.59 8.52 13.9Q8.52 11.46 9.43 9.84Q10.35 8.22 12.09 7.41Q13.84 6.6 16.29 6.6Q17.78 6.6 19.08 6.93Q20.39 7.25 21.38 7.9Q22.37 8.55 22.93 9.53Q23.48 10.51 23.48 11.83H19.8Q19.8 11.27 19.53 10.84Q19.26 10.4 18.79 10.1Q18.32 9.8 17.72 9.66Q17.11 9.51 16.44 9.51Q15.44 9.51 14.68 9.76Q13.91 10.01 13.4 10.52Q12.89 11.03 12.63 11.77Q12.37 12.5 12.37 13.48V14.33Q12.37 15.65 12.81 16.54Q13.25 17.42 14.13 17.85Q15 18.29 16.29 18.29Q17.31 18.29 18.11 18.01Q18.91 17.73 19.37 17.19Q19.83 16.65 19.83 15.9V15.79H15.85V13.2H23.48V20.95H21.29L20.94 19.45Q20.28 20.03 19.51 20.42Q18.73 20.82 17.8 21.01Q16.87 21.2 15.74 21.2Z"/>
+  <path stroke="#c8201a" d="M7.6 25.61C10.31 24.87 14.1 24.49 17.55 24.7C20.31 24.87 22.72 25.38 24.4 24.25" fill="none" stroke-width="2.5" stroke-linecap="round"/>
 </svg>
