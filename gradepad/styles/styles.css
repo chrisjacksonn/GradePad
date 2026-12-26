@@ -1004,6 +1004,14 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
   }
 }
 
+/* The one link out of the gradebook, quiet, two squares under the sheets. */
+.pad-foot {
+  margin-top: 40px;
+  font-size: 0.9rem;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+
 /* --------------------------------------------------------- syllabus dialog */
 
 /* Shown and hidden by modal.js through its inline display. The pad stays
