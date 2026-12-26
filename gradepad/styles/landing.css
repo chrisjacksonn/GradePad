@@ -293,11 +293,6 @@
   text-decoration-color: var(--red);
 }
 
-.solution__caption {
-  max-width: 64ch;
-  margin-top: 14px;
-}
-
 @media (max-width: 900px) {
   .solution__bar {
     min-height: 46px;
