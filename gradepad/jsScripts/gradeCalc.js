@@ -28,7 +28,10 @@ export function calculateFinalGrade(event) {
     }
 
     entries.push({ grade, weight });
-    lostOutput.innerText = `${lost > 0 ? "+" : ""}${lost.toFixed(2)}%`;
+    // Written the way a marker would: a real minus sign, and no percent sign
+    // after every figure in a column that is all percentage points.
+    const sign = lost > 0 ? "+" : lost < 0 ? "\u2212" : "";
+    lostOutput.innerText = `${sign}${Math.abs(lost).toFixed(2)}`;
     lostOutput.dataset.sign = lost > 0 ? "gain" : lost < 0 ? "loss" : "even";
   });
 
