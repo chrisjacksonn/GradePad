@@ -3,7 +3,18 @@
   publish = "dist"
   functions = "netlify/functions"
 
-# Let actual HTML files be served directly (about.html, support.html, features.html, etc.)
+# The Features page is retired: its old addresses go to the home page.
+[[redirects]]
+  from = "/gradepad/features.html"
+  to = "/gradepad/index.html"
+  status = 301
+
+[[redirects]]
+  from = "/gradepad/features"
+  to = "/gradepad/index.html"
+  status = 301
+
+# Let actual HTML files be served directly (about.html, support.html, etc.)
 # Only redirect 404s to index.html for client-side routing
 [[redirects]]
   from = "/*"

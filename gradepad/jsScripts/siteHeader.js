@@ -1,7 +1,7 @@
-// Shared header behaviour for the content pages (index, about, features,
-// support). Each page used to carry its own copy of this script, so any change
-// to the sign-in flow had to be made four times and the copies had already
-// started to drift.
+// Shared header behaviour for the content pages (index, about, support). Each
+// page used to carry its own copy of this script, so any change to the sign-in
+// flow had to be made once per page and the copies had already started to
+// drift.
 //
 // This script only sets state: classes, attributes and text. How the header
 // looks in each state is decided in the stylesheet, so nothing here writes an
