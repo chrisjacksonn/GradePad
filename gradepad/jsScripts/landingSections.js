@@ -274,10 +274,6 @@ function setupTerm(root) {
 
 // ----------------------------------------------------------------- syllabus
 
-// Milliseconds between one piece of the reveal and the next. The same figure
-// is in the transition delays in the stylesheet.
-const REVEAL_STEP = 45;
-
 // Point at a row of the table and the words it came from light up in the
 // outline, and the other way round. A nicety for a mouse, nothing more.
 function linkOutlineToTable(root) {
@@ -301,14 +297,12 @@ function linkOutlineToTable(root) {
 }
 
 // As the outline scrolls into view the pen marks go on, then the table fills
-// in. Played once, and only when the figure starts below the screen: a page
-// opened part way down, or a reader who asked for less motion, just gets the
-// finished figure.
+// in, and as it scrolls away they go again in reverse, every time. A reader who
+// asked for less motion just gets the finished figure.
 function revealOnScroll(root) {
   const outline = root.querySelector('.outline');
-  if (!outline || !('IntersectionObserver' in window)) return;
+  if (!outline) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (root.getBoundingClientRect().top < window.innerHeight) return;
 
   const pieces = [
     ...outline.querySelectorAll('.pen'),
@@ -317,23 +311,43 @@ function revealOnScroll(root) {
     ...root.querySelectorAll('.syllabus__table tbody tr'),
     ...root.querySelectorAll('.syllabus__sum'),
   ];
-  pieces.forEach((piece, i) => piece.style.setProperty('--i', i));
-  root.classList.add('is-armed');
+  pieces.forEach((piece, i) => {
+    piece.style.setProperty('--i', i);
+    piece.style.setProperty('--back', pieces.length - 1 - i);
+  });
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      root.classList.add('is-revealed');
-      // Once it has played, go back to the plain page so nothing stays clipped.
-      window.setTimeout(() => {
-        root.classList.remove('is-armed', 'is-revealed');
-        pieces.forEach((piece) => piece.style.removeProperty('--i'));
-      }, pieces.length * REVEAL_STEP + 700);
-    },
-    { threshold: 0.3 },
-  );
-  observer.observe(outline);
+  // It goes on once a good part of the outline is up from the foot of the
+  // screen, and off again a little lower down, so resting at the line does not
+  // set it flickering. Read past, it stays until the whole figure has left the
+  // top, since the table is still being read by then.
+  const shouldShow = (shown) => {
+    const paper = outline.getBoundingClientRect();
+    const figure = root.getBoundingClientRect();
+    const line = window.innerHeight - paper.height * (shown ? 0.15 : 0.35);
+    return paper.top < line && figure.bottom > (shown ? 0 : window.innerHeight * 0.15);
+  };
+
+  let shown = shouldShow(false);
+  root.classList.add('is-armed');
+  root.classList.toggle('is-revealed', shown);
+
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const next = shouldShow(shown);
+    if (next === shown) return;
+    shown = next;
+    // Only from here on do the pieces move: the first state is just there.
+    root.classList.add('is-moving');
+    root.classList.toggle('is-revealed', shown);
+  };
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    window.requestAnimationFrame(update);
+  };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
 }
 
 function setupSyllabus(root) {

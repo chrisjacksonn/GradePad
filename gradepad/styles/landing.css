@@ -683,9 +683,10 @@
 }
 
 /* The one reveal on the page: as the outline scrolls into view the pen marks
-   go on, then the table fills in. landingSections.js adds is-armed only when
-   it is going to play it, so without the script, or with reduced motion,
-   everything is simply there. --i is each piece's place in the order. */
+   go on, then the table fills in, and as it scrolls away they go in reverse.
+   landingSections.js adds is-armed, so without the script, or with reduced
+   motion, everything is simply there. --i is each piece's place in the order,
+   and --back its place in the order they go. */
 .syllabus__figure.is-armed .outline .pen {
   clip-path: inset(-60% 104% -60% -4%);
 }
@@ -707,7 +708,6 @@
 
 .syllabus__figure.is-armed.is-revealed .outline .pen {
   clip-path: inset(-60% -4% -60% -4%);
-  transition: clip-path 0.3s ease-out calc(var(--i, 0) * 45ms);
 }
 
 .syllabus__figure.is-armed.is-revealed .outline .pen--bracket {
@@ -716,14 +716,22 @@
 
 .syllabus__figure.is-armed.is-revealed .syllabus__arrow {
   clip-path: inset(-20% -10% -20% -10%);
-  transition: clip-path 0.35s ease-out calc(var(--i, 0) * 45ms);
 }
 
 .syllabus__figure.is-armed.is-revealed .syllabus__result .titleblock__value,
 .syllabus__figure.is-armed.is-revealed .syllabus__table tbody tr,
 .syllabus__figure.is-armed.is-revealed .syllabus__sum {
   opacity: 1;
-  transition: opacity 0.3s ease-out calc(var(--i, 0) * 45ms);
+}
+
+.syllabus__figure.is-moving :is(.outline .pen, .syllabus__arrow, .titleblock__value, tbody tr, .syllabus__sum) {
+  transition:
+    clip-path 0.3s ease-out calc(var(--back, 0) * 30ms),
+    opacity 0.3s ease-out calc(var(--back, 0) * 30ms);
+}
+
+.syllabus__figure.is-moving.is-revealed :is(.outline .pen, .syllabus__arrow, .titleblock__value, tbody tr, .syllabus__sum) {
+  transition-delay: calc(var(--i, 0) * 45ms);
 }
 
 @media print {
