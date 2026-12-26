@@ -81,11 +81,25 @@
     (() => {
       const notice = document.getElementById("loadNotice");
       const ready = () => document.body.classList.contains("is-ready");
+      let timer = null;
       // Ten seconds is twice what the page needs on a slow phone connection.
-      setTimeout(() => { if (!ready()) notice.hidden = false; }, 10000);
-      // A page that gets there in the end takes the slip away again.
-      new MutationObserver(() => { if (ready()) notice.hidden = true; })
-        .observe(document.body, { attributes: true, attributeFilter: ["class"] });
+      // The clock starts again each time the page is held, so a sign-in that
+      // never finishes drawing says so too. A page that gets there in the end
+      // takes the slip away again.
+      const watch = () => {
+        if (ready()) {
+          clearTimeout(timer);
+          timer = null;
+          notice.hidden = true;
+        } else if (timer === null) {
+          timer = setTimeout(() => {
+            timer = null;
+            if (!ready()) notice.hidden = false;
+          }, 10000);
+        }
+      };
+      watch();
+      new MutationObserver(watch).observe(document.body, { attributes: true, attributeFilter: ["class"] });
       document.getElementById("loadNoticeReload").addEventListener("click", () => location.reload());
     })();
   </script>
