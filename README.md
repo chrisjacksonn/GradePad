@@ -76,11 +76,11 @@ that cannot be right is ringed in red and left out until it is corrected.
 
 ## Architecture
 
-Static pages, ES modules, no framework. Vite bundles the four HTML entry points.
+Static pages, ES modules, no framework. Vite bundles the three HTML entry points.
 
 Every page shares one look, an engineering computation pad, set out in
 `styles/pad.css`: the colours, type, spacing and the ruled-table and pen-mark pieces.
-`landing.css` (the home page), `features.css` (About and Support) and `styles.css`
+`landing.css` (the home page), `features.css` (Support) and `styles.css`
 (the gradebook) hold only what their own pages add.
 
 | Module | Responsibility |

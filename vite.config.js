@@ -11,7 +11,6 @@ export default defineConfig({
       input: {
         main: './gradepad/index.html',
         grades: './gradepad/grades.html',
-        about: './gradepad/about.html',
         support: './gradepad/support.html'
       }
     }

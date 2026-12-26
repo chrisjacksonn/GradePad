@@ -1,4 +1,4 @@
-// Shared header behaviour for the content pages (index, about, support). Each
+// Shared header behaviour for the content pages (index and support). Each
 // page used to carry its own copy of this script, so any change to the sign-in
 // flow had to be made once per page and the copies had already started to
 // drift.
