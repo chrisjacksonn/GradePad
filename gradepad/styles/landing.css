@@ -376,20 +376,18 @@
 
 /* -------------------------------------------------------- lower sections */
 
-/* The sections below the hero: the syllabus example, the term average and
-   saving. They reuse the hero's boxed answer and working line. */
+/* The sections below the hero: the syllabus example and the term average.
+   They reuse the hero's boxed answer and working line. */
 
 /* Each section opens with a printed rule across the content, the same way
    the closing section does. */
 .syllabus,
-.average,
-.saving {
+.average {
   padding-top: 0;
 }
 
 .syllabus > .wrap::before,
-.average > .wrap::before,
-.saving > .wrap::before {
+.average > .wrap::before {
   content: "";
   display: block;
   height: 1px;
@@ -704,102 +702,5 @@
 
   .term tbody th {
     font-size: 0.95rem;
-  }
-}
-
-/* ---------------------------------------------------------------- saving */
-
-/* Three facts as a ruled list, each with the stamp the gradebook would show. */
-.saving__list {
-  container: saving / inline-size;
-}
-
-.saving__item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 14px 36px;
-  align-items: center;
-  padding-block: 22px;
-  border-bottom: 1px solid var(--ink-faint);
-}
-
-.saving__item:first-child {
-  padding-top: 0;
-}
-
-.saving__item:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-.saving__lead {
-  margin-bottom: 4px;
-  font-size: 1.2rem;
-  font-weight: 750;
-  line-height: 1.25;
-  letter-spacing: -0.012em;
-}
-
-.saving__text p {
-  max-width: 54ch;
-}
-
-/* The gradebook's own save messages, as rubber stamps on the paper. */
-.stamp {
-  justify-self: end;
-  padding: 8px 13px 7px;
-  border: 2px solid currentColor;
-  border-radius: var(--radius);
-  outline: 1px solid currentColor;
-  outline-offset: -6px;
-  color: var(--print);
-  font-size: 0.8rem;
-  font-weight: 750;
-  font-stretch: 84%;
-  line-height: 1.2;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  opacity: 0.9;
-  mix-blend-mode: multiply;
-}
-
-.stamp--a {
-  rotate: -4deg;
-}
-
-.stamp--b {
-  rotate: 2.5deg;
-}
-
-.stamp--failed {
-  color: var(--red);
-  rotate: -2deg;
-}
-
-/* When the list is too narrow for words and a stamp side by side, the stamp
-   goes underneath. The media query is the same thing for browsers without
-   container queries. */
-@container saving (max-width: 620px) {
-  .saving__item {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .stamp {
-    justify-self: start;
-    max-width: 100%;
-    white-space: normal;
-  }
-}
-
-@media (max-width: 640px) {
-  .saving__item {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .stamp {
-    justify-self: start;
-    max-width: 100%;
-    white-space: normal;
   }
 }
