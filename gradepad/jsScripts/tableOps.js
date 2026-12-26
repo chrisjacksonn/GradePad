@@ -483,6 +483,9 @@ export function createNewTable(evaluations = []) {
         calculateCurrentGPA();
         const removed = await removal;
         if (removed && semesterId) await restoreCourse(semesterId, removed);
+      }, {
+        // The sheet is back, so focus goes back to the button it was on.
+        focusAfterUndo: () => deleteBtn,
       });
     });
   }

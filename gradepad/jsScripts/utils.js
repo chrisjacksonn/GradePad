@@ -8,9 +8,67 @@ export function toggleCollapse(event) {
 }
 
 // --- Undo toast -------------------------------------------------------------
-// Shows a transient toast with an Undo button. onUndo runs if the user clicks
-// Undo within `ms`; otherwise onCommit runs (the real, irreversible action).
-export function showUndoToast(message, onUndo, onCommit, ms = 5000) {
+
+// What a notice says is put here as well, for screen readers. They only report
+// changes to a live region that was already on the page, so this one is added
+// as the script loads. Made along with the first notice, it would let that
+// notice go unheard.
+const announcer = document.createElement("div");
+announcer.className = "toast-announcer visually-hidden";
+announcer.setAttribute("role", "status");
+announcer.setAttribute("aria-live", "polite");
+document.body.appendChild(announcer);
+
+// How the shortcut is read out. Both keys work on any machine, so this only
+// picks the name its keyboard is known by.
+const undoKeys = /Mac|iPhone|iPad/.test(navigator.platform) ? "Command Z" : "Control Z";
+
+// The undo of each notice still showing, oldest first.
+const undos = new Set();
+
+// Ctrl+Z, or Cmd+Z, takes back the newest notice. Its Undo button is the last
+// stop on the page and is gone in five seconds, which is rarely long enough to
+// Tab to it.
+document.addEventListener("keydown", (event) => {
+  const undo = [...undos].pop();
+  if (!undo || event.defaultPrevented || event.repeat) return;
+  if (event.key?.toLowerCase() !== "z" || !(event.ctrlKey || event.metaKey)) return;
+  if (event.shiftKey || event.altKey) return;
+  // Typing has an undo of its own, and a dialog keeps its keys to itself.
+  if (event.target.closest?.("input, textarea, [contenteditable], [aria-modal=true]")) return;
+  event.preventDefault();
+  undo();
+});
+
+// Puts the keyboard on another control, and says whether the control took it.
+// A key held down a moment too long keeps firing, and until it is let go it
+// must not press that control as well: Enter held on Undo would go on to press
+// the Remove button of the course it had just brought back.
+function moveFocus(control, preventScroll = false) {
+  control.focus({ preventScroll });
+  if (document.activeElement !== control) return false;
+  const onKey = (event) => {
+    if (event.type === "keydown" && event.repeat) {
+      event.preventDefault();
+      return;
+    }
+    document.removeEventListener("keydown", onKey, true);
+    document.removeEventListener("keyup", onKey, true);
+  };
+  document.addEventListener("keydown", onKey, true);
+  document.addEventListener("keyup", onKey, true);
+  return true;
+}
+
+// Shows a transient toast with an Undo button. onUndo runs if the user takes
+// it back within `ms`, with the button or with Ctrl+Z; otherwise onCommit runs
+// (the real, irreversible action).
+//
+// The Undo button goes when the notice does, so focus is never left on it.
+// After an undo it moves to the control focusAfterUndo returns. That is asked
+// for the moment onUndo returns, without waiting on anything onUndo awaits, so
+// onUndo should put its thing back on the page before it saves.
+export function showUndoToast(message, onUndo, { onCommit, ms = 5000, focusAfterUndo } = {}) {
   let container = document.getElementById("toastContainer");
   if (!container) {
     container = document.createElement("div");
@@ -29,10 +87,25 @@ export function showUndoToast(message, onUndo, onCommit, ms = 5000) {
   container.appendChild(toast);
   requestAnimationFrame(() => toast.classList.add("show"));
 
+  // Read out without taking focus. A newer notice takes this one's place, so
+  // each is heard once.
+  const spoken = document.createTextNode(`${message}. Press ${undoKeys} to undo.`);
+  announcer.replaceChildren(spoken);
+
   let done = false;
   const dismiss = () => {
+    undos.delete(undo);
+    spoken.remove();
     toast.classList.remove("show");
-    setTimeout(() => toast.remove(), 250);
+    setTimeout(() => {
+      // Left on Undo, focus would drop to the top of the page when the button
+      // goes. It steps back instead, to the nearest control that will take it.
+      if (toast.contains(document.activeElement)) {
+        const stops = [...document.querySelectorAll("a[href], button, input, select, textarea")];
+        stops.slice(0, stops.indexOf(btn)).reverse().some((stop) => moveFocus(stop));
+      }
+      toast.remove();
+    }, 250);
   };
   const timer = setTimeout(() => {
     if (done) return;
@@ -40,13 +113,19 @@ export function showUndoToast(message, onUndo, onCommit, ms = 5000) {
     if (onCommit) onCommit();
     dismiss();
   }, ms);
-  btn.addEventListener("click", () => {
+  const undo = (click) => {
     if (done) return;
     done = true;
     clearTimeout(timer);
     if (onUndo) onUndo();
+    // The page scrolls to show the keyboard where it has landed. After a
+    // click of the mouse it stays put, as it always has.
+    const target = focusAfterUndo?.();
+    if (target) moveFocus(target, click?.detail > 0);
     dismiss();
-  });
+  };
+  btn.addEventListener("click", undo);
+  undos.add(undo);
 }
 
 // --- Save status indicator --------------------------------------------------
