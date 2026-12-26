@@ -23,15 +23,9 @@
   }
 }
 
-/* Three set lines when there is room, ordinary wrapping when there is not. */
+/* Three set lines, short enough to hold on the narrowest phone. */
 .hero__line {
-  display: inline;
-}
-
-@media (min-width: 1024px) {
-  .hero__line {
-    display: block;
-  }
+  display: block;
 }
 
 .hero__line.marked {
