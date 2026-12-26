@@ -3,265 +3,299 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap">
-    <link rel="stylesheet" href="styles/features.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><rect x=%224%22 y=%222%22 width=%2216%22 height=%2220%22 rx=%222%22/><path d=%22m8 6h8%22/><circle cx=%228%22 cy=%2210%22 r=%221%22/><circle cx=%2210%22 cy=%2210%22 r=%221%22/><circle cx=%2212%22 cy=%2210%22 r=%221%22/><circle cx=%228%22 cy=%2213%22 r=%221%22/><circle cx=%2210%22 cy=%2213%22 r=%221%22/><circle cx=%2212%22 cy=%2213%22 r=%221%22/><circle cx=%228%22 cy=%2216%22 r=%221%22/><circle cx=%2210%22 cy=%2216%22 r=%221%22/><circle cx=%2212%22 cy=%2216%22 r=%221%22/><rect x=%2214%22 y=%2210%22 width=%224%22 height=%227%22 rx=%221%22/></svg>">
     <title>Support - GradePad</title>
-    <style>
-        select {
-            background-color: #000000 !important;
-            color: #ffffff !important;
-            border: 1px solid #ffffff !important;
-        }
-        
-        select option {
-            background-color: #000000 !important;
-            color: #ffffff !important;
-        }
-    </style>
+    <meta name="theme-color" content="#e9f1e1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Mynerve&display=swap">
+    <link rel="stylesheet" href="styles/pad.css">
+    <link rel="stylesheet" href="styles/features.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect x=%224%22 y=%222%22 width=%2224%22 height=%2228%22 rx=%223%22 fill=%22%23e9f1e1%22 stroke=%22%2317211b%22 stroke-width=%222.2%22/><path d=%22M4 10h24%22 stroke=%22%2317211b%22 stroke-width=%221.8%22/><path d=%22M10 19.5l4.2 4.5 8.3-10%22 fill=%22none%22 stroke=%22%23c8201a%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
 </head>
 <body>
-    <!-- Top Navigation Bar -->
-    <header class="top-header">
-        <a href="/gradepad/index.html" class="header-left">
-            <i data-lucide="calculator" style="width: 32px; height: 32px; color: white; margin-right: 10px;"></i>
-            <span class="brand-name">GradePad</span>
-        </a>
-        <nav class="header-nav">
-            <a href="/gradepad/about.html">About</a>
-            <a href="/gradepad/features.html">Features</a>
-            <a href="/gradepad/support.html">Support</a>
-        </nav>
-        <div class="header-right">
-            <a id="googleSignInButton" href="#" aria-label="Sign in with Google" style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;background:#ffffff;color:#1f2937;border-radius:6px;font-weight:600;text-decoration:none;border:1px solid rgba(0,0,0,0.08);box-shadow:0 1px 2px rgba(0,0,0,0.06);margin-right:10px;position:relative;">
-                <i data-lucide="log-in" style="width:18px;height:18px;color:#1f2937"></i>
-                <span>Sign in</span>
+    <!-- Pen strokes, drawn once here and reused with <use>. -->
+    <svg class="pen-sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+      <symbol id="pen-underline" viewBox="0 0 200 12" preserveAspectRatio="none" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M2.5 7.6C34 5.4 78 4.3 118 4.9C150 5.4 178 6.9 197.5 3.6"/>
+      </symbol>
+      <symbol id="pen-underline-2" viewBox="0 0 200 12" preserveAspectRatio="none" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M3 5.8C22 7.6 52 8.2 84 7.6C124 6.8 164 5.4 197.5 4.4"/>
+      </symbol>
+      <symbol id="pen-circle" viewBox="0 0 200 100" preserveAspectRatio="none" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M49 9.6C35 11.8 14 25 13 49C11.5 75 42 94.5 94 93.5C144 92.5 191 80 193 52C194.6 30 160 11 116 10.5C86 10.2 52 11 34 15.5C22 18.5 11 26 6.5 37"/>
+      </symbol>
+      <symbol id="pen-box" viewBox="0 0 200 100" preserveAspectRatio="none" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M3 10.8C62 9.2 138 9.2 197 7.4"/>
+        <path vector-effect="non-scaling-stroke" d="M191.6 3.2C192.6 34 191.2 66 192.6 97"/>
+        <path vector-effect="non-scaling-stroke" d="M4.5 91.2C68 92.4 134 91.6 196 89.8"/>
+        <path vector-effect="non-scaling-stroke" d="M9.2 4C8.4 34 9.8 66 8.4 95.5"/>
+      </symbol>
+      <symbol id="pen-arrow" viewBox="0 0 120 80" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M110 12C78 5 44 26 13.5 67.5"/>
+        <path vector-effect="non-scaling-stroke" d="M12.6 68.8C18 66.4 23.6 63.6 29.4 60.4"/>
+        <path vector-effect="non-scaling-stroke" d="M13.2 69.4C13.8 63.4 15 57.2 17.2 51"/>
+      </symbol>
+      <symbol id="pen-check" viewBox="0 0 40 40" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M6.5 20.5C9.5 24 12.5 28.5 14.8 33.5C18.5 22.5 25.5 12 35 4.5"/>
+      </symbol>
+      <symbol id="pen-bracket" viewBox="0 0 16 100" preserveAspectRatio="none" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M14 2.8C10 2.4 6.6 2.9 4.4 3.8C3.2 30 4.9 66 3.4 96C6.4 97.1 9.6 97.3 12.8 96.4"/>
+      </symbol>
+    </svg>
+
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="brand" href="/gradepad/index.html">
+                <svg class="brand__mark" viewBox="0 0 26 26" aria-hidden="true">
+                    <rect x="3" y="2" width="20" height="22" rx="2" fill="#fbfbf6" stroke="#17211b" stroke-width="1.8"/>
+                    <path d="M3 8.5h20" stroke="#17211b" stroke-width="1.4"/>
+                    <path d="M8 15.5l3.4 3.6 6.8-8.2" fill="none" stroke="#c8201a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="brand__name">GradePad</span>
             </a>
-            <a href="/gradepad/grades.html" class="cta-button">→ Continue as guest</a>
+            <nav class="site-nav" aria-label="Main">
+                <a href="/gradepad/about.html">About</a>
+                <a href="/gradepad/features.html">Features</a>
+                <a href="/gradepad/support.html" aria-current="page">Support</a>
+            </nav>
+            <div class="header-right">
+                <div class="account">
+                    <a id="googleSignInButton" class="account__button" href="#" role="button" aria-label="Sign in with Google"><span class="account__label">Sign in</span></a>
+                </div>
+                <a class="cta-button" href="/gradepad/grades.html">Open gradebook</a>
+            </div>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero-section">
-        <h1 class="hero-title">How can we <span class="gradient-text">help you?</span></h1>
-        <p class="hero-subtitle">Find answers to your questions and get the support you need to succeed with GradePad</p>
-    </section>
-
-    <!-- Support Content -->
-    <main class="about-content">
-        <!-- FAQ Section -->
-        <div class="content-section">
-            <h2>Frequently Asked Questions</h2>
-            
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFAQ(this)">
-                    <h3>Is my data secure?</h3>
-                    <i data-lucide="chevron-down" class="faq-icon"></i>
-                </div>
-                <div class="faq-answer">
-                    <p>Yes! Your academic data is encrypted and stored securely. We never share your information with third parties and follow industry-leading security practices.</p>
-                </div>
+    <main class="support">
+        <section class="page-intro">
+            <div class="wrap">
+                <p class="label page-intro__eyebrow">Support</p>
+                <h1 class="display page-intro__title">How can we <span class="marked">help you?<svg class="pen pen--underline" aria-hidden="true"><use href="#pen-underline"/></svg></span></h1>
+                <p class="lede">Find answers to your questions and get the support you need to succeed with GradePad</p>
             </div>
+        </section>
 
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFAQ(this)">
-                    <h3>Can I use GradePad on my phone?</h3>
-                    <i data-lucide="chevron-down" class="faq-icon"></i>
-                </div>
-                <div class="faq-answer">
-                    <p>Absolutely! GradePad is fully responsive and works perfectly on desktop, tablet, and mobile devices. Access your grades anywhere, anytime.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFAQ(this)">
-                    <h3>How do I calculate my GPA?</h3>
-                    <i data-lucide="chevron-down" class="faq-icon"></i>
-                </div>
-                <div class="faq-answer">
-                    <p>GradePad automatically calculates your GPA as you add grades. Simply specify how many units each course is worth using the units dropdown, and your GPA will update accordingly based on your course grades.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFAQ(this)">
-                    <h3>How does the AI syllabus parsing work?</h3>
-                    <i data-lucide="chevron-down" class="faq-icon"></i>
-                </div>
-                <div class="faq-answer">
-                    <p>Simply click the file icon on any course table, paste your syllabus text, and click "Parse Syllabus." Our AI will automatically extract course information, assignments, due dates, and weights from your syllabus and fill out the table for you. No manual entry required!</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFAQ(this)">
-                    <h3>How do I add a new course?</h3>
-                    <i data-lucide="chevron-down" class="faq-icon"></i>
-                </div>
-                <div class="faq-answer">
-                    <p>Click the "+ Course" button on the grades page. A new course table will appear where you can enter the course code, course topic, and add assignments. You can also use the AI parse syllabus feature to automatically fill in all the information from your syllabus.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFAQ(this)">
-                    <h3>Can I edit assignments after adding them?</h3>
-                    <i data-lucide="chevron-down" class="faq-icon"></i>
-                </div>
-                <div class="faq-answer">
-                    <p>Yes! You can edit any assignment name, due date, grade, or weight at any time. Just click on the input field and make your changes. The final grade will automatically update when you modify grades or weights.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question" onclick="toggleFAQ(this)">
-                    <h3>How do I delete a course?</h3>
-                    <i data-lucide="chevron-down" class="faq-icon"></i>
-                </div>
-                <div class="faq-answer">
-                    <p>Click the trash can icon on the top left of any course table to delete it. Make sure you really want to delete it, as this action cannot be undone. If you're logged in, the deletion will be saved automatically.</p>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- Getting Started Section -->
-        <div class="content-section">
-            <h2>Getting Started Guide</h2>
-            <p>You can use GradePad immediately without signing up for a one-time use, but your data won't be saved. To save your data and access it from any device, sign up with Google.</p>
-            
-            <div class="guide-step">
-                <h3>1. Create Your Account</h3>
-                <p>Sign up with Google to save your data. No personal information required beyond what you're comfortable sharing. You can also use without signing up for one-time use, but your information won't be saved.</p>
-            </div>
-
-            <div class="guide-step">
-                <h3>2. Add Your Courses</h3>
-                <p>Click "Add Course" and enter your course name, instructor, and any other details you'd like to track.</p>
-            </div>
-
-            <div class="guide-step">
-                <h3>3. Set Up Assignments</h3>
-                <p>Add your assignments, tests, and projects with their due dates and point values. GradePad will help you stay organized. You can also use the parse syllabus feature to automatically fill in all your assignments from your course syllabus.</p>
-            </div>
-
-            <div class="guide-step">
-                <h3>4. Track Your Progress</h3>
-                <p>As you receive grades, enter them into GradePad. Watch your progress in real-time with our smart analytics.</p>
-            </div>
-        </div>
-
-        <!-- Contact Form Section -->
-        <div class="content-section">
-            <h2>Contact Us</h2>
-            <p>Still need help? Send us a message and we'll get back to you within 24 hours.</p>
-            
-            <form class="contact-form" onsubmit="submitContactForm(event)">
-                <div class="form-group">
-                    <label for="name">Name</label>
-                    <input type="text" id="name" name="name" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="subject">Subject</label>
-                    <select id="subject" name="subject" required>
-                        <option value="">Select a topic</option>
-                        <option value="general">General Question</option>
-                        <option value="technical">Technical Issue</option>
-                        <option value="billing">Billing Question</option>
-                        <option value="feature">Feature Request</option>
-                        <option value="bug">Bug Report</option>
-                        <option value="other">Other</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="message">Message</label>
-                    <textarea id="message" name="message" rows="6" placeholder="Please describe your question or issue in detail..." required></textarea>
-                </div>
-
-                <button type="submit" class="submit-button">Send Message</button>
-            </form>
-
-            <div class="contact-info">
-                <h3>Other Ways to Reach Us</h3>
-                <div class="contact-methods">
-                    <div class="contact-method">
-                        <h4>Email Support</h4>
-                        <a href="mailto:gradepadca@gmail.com">gradepadca@gmail.com</a>
+        <!-- Questions. Each is a <details>, and the shared name keeps one open at a time. -->
+        <section class="page-section">
+            <div class="wrap">
+                <div class="split page-section__inner">
+                    <div class="section__head">
+                        <p class="label">01</p>
+                        <h2 class="title">Frequently Asked Questions</h2>
                     </div>
-                    <div class="contact-method">
-                        <h4>Feature Requests</h4>
-                        <a href="mailto:gradepadca@gmail.com">gradepadca@gmail.com</a>
+                    <div class="faq-list">
+                        <details class="faq" name="faq">
+                            <summary class="faq__summary">
+                                <h3 class="faq__q">Is my data secure?</h3>
+                                <span class="faq__icon" aria-hidden="true"></span>
+                            </summary>
+                            <div class="faq__answer">
+                                <p>Yes! Your academic data is encrypted and stored securely. We never share your information with third parties and follow industry-leading security practices.</p>
+                            </div>
+                        </details>
+
+                        <details class="faq" name="faq">
+                            <summary class="faq__summary">
+                                <h3 class="faq__q">Can I use GradePad on my phone?</h3>
+                                <span class="faq__icon" aria-hidden="true"></span>
+                            </summary>
+                            <div class="faq__answer">
+                                <p>Absolutely! GradePad is fully responsive and works perfectly on desktop, tablet, and mobile devices. Access your grades anywhere, anytime.</p>
+                            </div>
+                        </details>
+
+                        <details class="faq" name="faq">
+                            <summary class="faq__summary">
+                                <h3 class="faq__q">How do I calculate my GPA?</h3>
+                                <span class="faq__icon" aria-hidden="true"></span>
+                            </summary>
+                            <div class="faq__answer">
+                                <p>GradePad automatically calculates your GPA as you add grades. Simply specify how many units each course is worth using the units dropdown, and your GPA will update accordingly based on your course grades.</p>
+                            </div>
+                        </details>
+
+                        <details class="faq" name="faq">
+                            <summary class="faq__summary">
+                                <h3 class="faq__q">How does the AI syllabus parsing work?</h3>
+                                <span class="faq__icon" aria-hidden="true"></span>
+                            </summary>
+                            <div class="faq__answer">
+                                <p>Simply click the file icon on any course table, paste your syllabus text, and click "Parse Syllabus." Our AI will automatically extract course information, assignments, due dates, and weights from your syllabus and fill out the table for you. No manual entry required!</p>
+                            </div>
+                        </details>
+
+                        <details class="faq" name="faq">
+                            <summary class="faq__summary">
+                                <h3 class="faq__q">How do I add a new course?</h3>
+                                <span class="faq__icon" aria-hidden="true"></span>
+                            </summary>
+                            <div class="faq__answer">
+                                <p>Click the "+ Course" button on the grades page. A new course table will appear where you can enter the course code, course topic, and add assignments. You can also use the AI parse syllabus feature to automatically fill in all the information from your syllabus.</p>
+                            </div>
+                        </details>
+
+                        <details class="faq" name="faq">
+                            <summary class="faq__summary">
+                                <h3 class="faq__q">Can I edit assignments after adding them?</h3>
+                                <span class="faq__icon" aria-hidden="true"></span>
+                            </summary>
+                            <div class="faq__answer">
+                                <p>Yes! You can edit any assignment name, due date, grade, or weight at any time. Just click on the input field and make your changes. The final grade will automatically update when you modify grades or weights.</p>
+                            </div>
+                        </details>
+
+                        <details class="faq" name="faq">
+                            <summary class="faq__summary">
+                                <h3 class="faq__q">How do I delete a course?</h3>
+                                <span class="faq__icon" aria-hidden="true"></span>
+                            </summary>
+                            <div class="faq__answer">
+                                <p>Click the trash can icon on the top left of any course table to delete it. Make sure you really want to delete it, as this action cannot be undone. If you're logged in, the deletion will be saved automatically.</p>
+                            </div>
+                        </details>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
+
+        <!-- Getting started -->
+        <section class="page-section">
+            <div class="wrap">
+                <div class="split page-section__inner">
+                    <div class="section__head">
+                        <p class="label">02</p>
+                        <h2 class="title">Getting Started Guide</h2>
+                    </div>
+                    <div class="guide">
+                        <p class="guide__intro">You can use GradePad immediately without signing up for a one-time use, but your data won't be saved. To save your data and access it from any device, sign up with Google.</p>
+
+                        <ol class="steps">
+                            <li class="steps__item">
+                                <span class="label steps__no">01</span>
+                                <div>
+                                    <h3 class="steps__name">Create Your Account</h3>
+                                    <p class="steps__text">Sign up with Google to save your data. No personal information required beyond what you're comfortable sharing. You can also use without signing up for one-time use, but your information won't be saved.</p>
+                                </div>
+                            </li>
+                            <li class="steps__item">
+                                <span class="label steps__no">02</span>
+                                <div>
+                                    <h3 class="steps__name">Add Your Courses</h3>
+                                    <p class="steps__text">Click "Add Course" and enter your course name, instructor, and any other details you'd like to track.</p>
+                                </div>
+                            </li>
+                            <li class="steps__item">
+                                <span class="label steps__no">03</span>
+                                <div>
+                                    <h3 class="steps__name">Set Up Assignments</h3>
+                                    <p class="steps__text">Add your assignments, tests, and projects with their due dates and point values. GradePad will help you stay organized. You can also use the parse syllabus feature to automatically fill in all your assignments from your course syllabus.</p>
+                                </div>
+                            </li>
+                            <li class="steps__item">
+                                <span class="label steps__no">04</span>
+                                <div>
+                                    <h3 class="steps__name">Track Your Progress</h3>
+                                    <p class="steps__text">As you receive grades, enter them into GradePad. Watch your progress in real-time with our smart analytics.</p>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section class="page-section">
+            <div class="wrap">
+                <div class="split page-section__inner">
+                    <div class="section__head">
+                        <p class="label">03</p>
+                        <h2 class="title">Contact Us</h2>
+                    </div>
+                    <div class="contact">
+                        <p class="contact__intro">Still need help? Send us a message and we'll get back to you within 24 hours.</p>
+
+                        <form class="contact-form" onsubmit="submitContactForm(event)">
+                            <div class="field">
+                                <label class="label" for="name">Name</label>
+                                <input type="text" id="name" name="name" autocomplete="name" required>
+                            </div>
+
+                            <div class="field">
+                                <label class="label" for="email">Email</label>
+                                <input type="email" id="email" name="email" autocomplete="email" required>
+                            </div>
+
+                            <div class="field field--wide">
+                                <label class="label" for="subject">Subject</label>
+                                <select id="subject" name="subject" required>
+                                    <option value="">Select a topic</option>
+                                    <option value="general">General Question</option>
+                                    <option value="technical">Technical Issue</option>
+                                    <option value="billing">Billing Question</option>
+                                    <option value="feature">Feature Request</option>
+                                    <option value="bug">Bug Report</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="field field--wide">
+                                <label class="label" for="message">Message</label>
+                                <textarea id="message" name="message" rows="6" placeholder="Please describe your question or issue in detail..." required></textarea>
+                            </div>
+
+                            <div class="contact-form__actions">
+                                <button type="submit" class="btn btn--ink">Send Message</button>
+                            </div>
+                        </form>
+
+                        <div class="contact-info">
+                            <h3 class="contact-info__title">Other Ways to Reach Us</h3>
+                            <div class="contact-methods">
+                                <div class="contact-method">
+                                    <h4 class="label">Email Support</h4>
+                                    <a href="mailto:gradepadca@gmail.com">gradepadca@gmail.com</a>
+                                </div>
+                                <div class="contact-method">
+                                    <h4 class="label">Feature Requests</h4>
+                                    <a href="mailto:gradepadca@gmail.com">gradepadca@gmail.com</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section closing">
+            <div class="wrap closing__inner">
+                <h2 class="title closing__title">Ready to start tracking your grades?</h2>
+                <a class="btn btn--ink" href="/gradepad/grades.html">Get started with GradePad <span class="btn__arrow" aria-hidden="true">&rarr;</span></a>
+            </div>
+        </section>
     </main>
 
-    <!-- CTA Section -->
-    <section class="cta-section">
-        <h2>Ready to start tracking your grades?</h2>
-        <a href="/gradepad/grades.html" class="cta-button-large">Get started with GradePad →</a>
-    </section>
-
-    <script src="https://unpkg.com/lucide@latest"></script>
     <script>
-        // Initialize Lucide icons
-        lucide.createIcons();
-
-        // FAQ Toggle Function
-        function toggleFAQ(element) {
-            const answer = element.nextElementSibling;
-            const icon = element.querySelector('.faq-icon');
-            
-            if (answer.style.display === 'block') {
-                answer.style.display = 'none';
-                icon.style.transform = 'rotate(0deg)';
-                element.classList.remove('active');
-            } else {
-                // Close all other FAQs
-                document.querySelectorAll('.faq-answer').forEach(faq => {
-                    faq.style.display = 'none';
-                });
-                document.querySelectorAll('.faq-icon').forEach(icon => {
-                    icon.style.transform = 'rotate(0deg)';
-                });
-                document.querySelectorAll('.faq-question').forEach(question => {
-                    question.classList.remove('active');
-                });
-                
-                // Open clicked FAQ
-                answer.style.display = 'block';
-                icon.style.transform = 'rotate(180deg)';
-                element.classList.add('active');
-            }
-        }
-
         // Contact Form Submission
         function submitContactForm(event) {
             event.preventDefault();
-            
+
             const form = event.target;
             const formData = new FormData(form);
-            
+
             // Get form values
             const name = formData.get('name');
             const email = formData.get('email');
             const subject = formData.get('subject');
             const message = formData.get('message');
-            
+
             // Create mailto link
             const mailtoLink = `mailto:gradepadca@gmail.com?subject=${encodeURIComponent(subject + ' - ' + name)}&body=${encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\nMessage:\n' + message)}`;
-            
+
             // Open email client
             window.location.href = mailtoLink;
-            
+
             // Show success message
             alert('Your email client should open with your message. If it doesn\'t, please email us directly at gradepadca@gmail.com');
         }
@@ -272,4 +306,3 @@
     </script>
 </body>
 </html>
-

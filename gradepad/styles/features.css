@@ -1,453 +1,430 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+/* The other content pages: about, features and support.
+   Built on pad.css, which supplies the paper, the header and footer, the type
+   classes and the buttons. Only what these three pages need is here. */
+
+/* ------------------------------------------------------------ page intro */
+
+/* A printed label, a big heading and one line under it, straight on the pad.
+   The top padding matches the homepage hero so the label sits at the same
+   height on every page. */
+.page-intro {
+  padding-block: clamp(36px, 5.5vw, 72px) clamp(36px, 5vw, 64px);
 }
 
-body {
-  background-color: #000000;
-  background-image: url("../assets/images/new gradepad bg.png");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  color: #ffffff;
-  font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    sans-serif;
-  overflow-x: hidden;
+.page-intro__eyebrow {
+  margin-bottom: 18px;
 }
 
-/* Top Header */
-.top-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 40px;
-  border-bottom: 1px solid #ffffff;
-  background-color: #000000;
+.page-intro__title {
+  max-width: 14em;
+  font-size: clamp(2.1rem, 6.2vw, 4.5rem);
+  text-wrap: balance;
 }
 
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  transition: opacity 0.3s ease;
+.page-intro .lede {
+  margin-top: clamp(18px, 2.2vw, 26px);
 }
 
-.header-left:hover {
-  opacity: 0.7;
+/* The words a heading leans on get a red pen underline. The homepage does the
+   same thing in landing.css. */
+.marked {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
 }
 
-.brand-name {
-  font-family: "Playfair Display", serif;
-  font-style: italic;
-  font-size: 2rem;
-  font-weight: 400;
-  color: #ffffff;
+.marked .pen--underline {
+  left: -1.5%;
+  bottom: -0.17em;
+  width: 103%;
+  height: 0.22em;
+  stroke-width: clamp(2.6px, 0.05em, 4.4px);
 }
 
-.header-nav {
-  display: flex;
-  gap: 40px;
+/* A phrase too long to hold on one line of the smallest phones: let it wrap
+   there and rule it with a plain red line instead of the drawn one. */
+@media (max-width: 345px) {
+  .marked--long {
+    display: inline;
+    white-space: normal;
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.14em;
+  }
+
+  .marked--long .pen {
+    display: none;
+  }
 }
 
-.header-nav a {
-  color: #ffffff;
-  text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: 400;
-  transition: opacity 0.3s ease;
+/* -------------------------------------------------------------- sections */
+
+/* Each section is ruled off in the pad's green, with its heading in the left
+   column of the 4/8 split and its content in the right. */
+.page-section__inner {
+  padding-block: clamp(36px, 5vw, 60px);
+  border-top: 1px solid var(--rule);
 }
 
-.header-nav a:hover {
-  opacity: 0.7;
+.page-section .section__head .title {
+  margin-bottom: 0;
+  font-size: clamp(1.6rem, 2.7vw, 2.25rem);
 }
 
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 20px;
+.page-section .section__head .label {
+  margin-bottom: 12px;
 }
 
-.login-link {
-  color: #ffffff;
-  text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: 400;
-  transition: opacity 0.3s ease;
+@media (min-width: 901px) {
+  /* The heading keeps its place while a long right-hand column scrolls. */
+  .page-section .section__head {
+    position: sticky;
+    top: calc(var(--header-h) + 30px);
+  }
 }
 
-.login-link:hover {
-  opacity: 0.7;
+.prose {
+  max-width: 62ch;
+  font-size: 1.125rem;
+  line-height: 1.62;
 }
 
-.cta-button {
-  background-color: #ffffff;
-  color: #000000;
-  padding: 10px 20px;
-  border-radius: 6px;
-  text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: 500;
-  transition: all 0.3s ease;
-  border: 1px solid #ffffff;
+/* ------------------------------------------------------------- features */
+
+/* The feature list as a ruled ledger: number and name on the left, what it
+   does on the right, one hairline between rows and one down the middle. */
+.spec {
+  --gap: clamp(28px, 4vw, 64px);
+  position: relative;
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
 }
 
-.cta-button:hover {
-  background-color: transparent;
-  color: #ffffff;
+/* The list ends on its own ink rule, so on this page the closing section
+   drops its green one and the list supplies the space between them. */
+.features .page-section {
+  padding-bottom: clamp(44px, 6.5vw, 84px);
 }
 
-/* Hero Section */
-.hero-section {
-  text-align: center;
-  padding: 80px 40px 60px;
-}
-
-.hero-title {
-  font-family: "Playfair Display", serif;
-  font-size: 4rem;
-  font-weight: 400;
-  line-height: 1.2;
-  margin-bottom: 20px;
-  color: #ffffff;
-}
-
-.gradient-text {
-  background: linear-gradient(135deg, #ffffff 0%, #a0a0a0 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.hero-subtitle {
-  font-size: 1.2rem;
-  color: rgba(255, 255, 255, 0.7);
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-/* Features Container */
-.features-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 30px;
-  padding: 40px;
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-/* Feature Card */
-.feature-card {
-  background: rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 12px;
-  padding: 30px;
-  transition: all 0.3s ease;
-}
-
-.feature-card:hover {
-  background: rgba(0, 0, 0, 0.8);
-  border-color: rgba(255, 255, 255, 0.3);
-  transform: translateY(-5px);
-}
-
-.feature-icon {
-  width: 50px;
-  height: 50px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 20px;
-}
-
-.feature-icon i {
-  width: 28px;
-  height: 28px;
-  color: #ffffff;
-}
-
-.feature-card h3 {
-  font-family: "Playfair Display", serif;
-  font-style: italic;
-  font-size: 1.5rem;
-  font-weight: 400;
-  margin-bottom: 15px;
-  color: #ffffff;
-}
-
-.feature-card p {
-  font-size: 1rem;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-/* About Content */
-.about-content {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 40px;
-}
-
-.content-section {
-  margin-bottom: 50px;
-}
-
-.content-section h2 {
-  font-family: "Playfair Display", serif;
-  font-style: italic;
-  font-size: 2rem;
-  font-weight: 400;
-  margin-bottom: 20px;
-  color: #ffffff;
-}
-
-.content-section p {
-  font-size: 1.1rem;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.8);
-  margin-bottom: 15px;
-}
-
-/* FAQ Styles */
-.faq-item {
-  margin-bottom: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.faq-question {
-  padding: 20px;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  transition: all 0.3s ease;
-}
-
-.faq-question:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.faq-question.active {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.faq-question h3 {
-  font-family: "Poppins", sans-serif;
-  font-size: 1.1rem;
-  font-weight: 500;
-  color: #ffffff;
-  margin: 0;
-}
-
-.faq-icon {
-  width: 20px;
-  height: 20px;
-  color: rgba(255, 255, 255, 0.7);
-  transition: transform 0.3s ease;
-}
-
-.faq-answer {
+.features .closing__inner::before {
   display: none;
-  padding: 20px 20px 20px 20px;
-  margin-top: 10px;
 }
 
-.faq-answer p {
-  color: rgba(255, 255, 255, 0.8);
-  margin: 0;
-  line-height: 1.6;
+.spec::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc((100% - var(--gap)) / 3 + var(--gap) / 2);
+  width: 1px;
+  background: var(--ink-faint);
 }
 
-/* Contact Form Styles */
-.contact-form {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 30px;
-  margin-bottom: 30px;
+.spec__row {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--gap);
+  align-items: start;
+  padding-block: clamp(22px, 2.8vw, 34px);
+  border-bottom: 1px solid var(--ink-faint);
 }
 
-.form-group {
-  margin-bottom: 25px;
+.spec__row:last-child {
+  border-bottom: 0;
 }
 
-.form-group label {
-  display: block;
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: #ffffff;
-  margin-bottom: 8px;
+.spec__head {
+  display: grid;
+  grid-template-columns: 3.1rem minmax(0, 1fr);
+  align-items: baseline;
 }
 
-.form-group input,
-.form-group select,
-.form-group textarea {
-  width: 100%;
-  padding: 12px 15px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 6px;
-  color: #ffffff;
-  font-size: 1rem;
-  font-family: "Poppins", sans-serif;
-  transition: all 0.3s ease;
+.spec__no {
+  position: relative;
+  justify-self: start;
+  font-variant-numeric: tabular-nums;
 }
 
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
-  outline: none;
-  border-color: rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.08);
+.spec__name {
+  font-size: clamp(1.2rem, 1.85vw, 1.5rem);
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
 }
 
-.form-group input::placeholder,
-.form-group textarea::placeholder {
-  color: rgba(255, 255, 255, 0.5);
+.spec__text {
+  max-width: 58ch;
 }
 
-.submit-button {
-  background-color: #ffffff;
-  color: #000000;
-  padding: 15px 30px;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 500;
+/* The one that matters most, ringed the way a marker rings a question number. */
+.spec__no .pen--circle {
+  left: -0.85em;
+  top: -0.8em;
+  width: calc(100% + 1.6em);
+  height: calc(100% + 1.5em);
+  stroke-width: 2px;
+}
+
+@media (max-width: 900px) {
+  .spec::before {
+    display: none;
+  }
+
+  .spec__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .spec__head {
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+  }
+
+  .spec__text {
+    padding-left: 2.6rem;
+  }
+}
+
+/* --------------------------------------------------------------- support */
+
+/* Questions as ruled rows. Each one is a <details>, so it works without
+   script, and the shared name attribute keeps one open at a time. Hairlines
+   sit between the questions only: the section's green rules already frame
+   the list, and a second rule just inside them reads as a doubled line. */
+.faq + .faq {
+  border-top: 1px solid var(--ink-faint);
+}
+
+/* The first question starts level with the section heading beside it. */
+.faq:first-child .faq__summary {
+  min-height: 48px;
+  padding-top: 0;
+}
+
+.faq:last-child:not([open]) .faq__summary {
+  min-height: 48px;
+  padding-bottom: 0;
+}
+
+.faq:last-child .faq__answer {
+  padding-bottom: 0;
+}
+
+.faq__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 62px;
+  padding: 14px 6px 14px 0;
   cursor: pointer;
-  transition: all 0.3s ease;
-  font-family: "Poppins", sans-serif;
+  list-style: none;
 }
 
-.submit-button:hover {
-  background-color: transparent;
-  color: #ffffff;
-  border: 1px solid #ffffff;
+.faq__summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq__summary:focus-visible {
+  outline-offset: 2px;
+}
+
+.faq__q {
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.faq__summary:hover .faq__q {
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+/* A drawn plus that closes to a minus. */
+.faq__icon {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.faq__icon::before,
+.faq__icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--ink);
+  transition: transform 0.2s ease;
+}
+
+.faq__icon::after {
+  transform: rotate(90deg);
+}
+
+.faq[open] .faq__icon::after {
+  transform: rotate(0deg);
+}
+
+.faq__answer {
+  max-width: 62ch;
+  padding: 2px 44px 24px 0;
+}
+
+/* Getting started: a numbered ruled list. */
+.guide__intro {
+  max-width: 62ch;
+}
+
+/* ol.steps, not .steps: pad.css zeroes the margin of every classed list. */
+ol.steps {
+  margin-top: 26px;
+}
+
+.steps__item {
+  display: grid;
+  grid-template-columns: 3.1rem minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 20px 22px;
+  border-top: 1px solid var(--ink-faint);
+}
+
+.steps__item:last-child {
+  padding-bottom: 0;
+}
+
+.steps__no {
+  font-variant-numeric: tabular-nums;
+}
+
+.steps__name {
+  margin-bottom: 6px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.steps__text {
+  max-width: 58ch;
+}
+
+/* The contact form: fields on white paper, ruled in ink. */
+.contact__intro {
+  max-width: 62ch;
+}
+
+.contact-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 24px;
+  margin-top: 28px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.field--wide,
+.contact-form__actions {
+  grid-column: 1 / -1;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px;
+  background-color: var(--sheet);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.field textarea {
+  display: block;
+  min-height: 170px;
+  resize: vertical;
+}
+
+.field select {
+  padding-right: 44px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%2317211b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 14px 9px;
+  cursor: pointer;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+  background-color: #ffffff;
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline-offset: 2px;
+  background-color: #ffffff;
+}
+
+@media (max-width: 620px) {
+  .contact-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .contact-info {
-  margin-top: 40px;
+  margin-top: 44px;
+  padding-top: 24px;
+  border-top: 1px solid var(--ink-faint);
 }
 
-.contact-info h3 {
-  font-family: "Playfair Display", serif;
-  font-style: italic;
-  font-size: 1.5rem;
-  font-weight: 400;
-  margin-bottom: 20px;
-  color: #ffffff;
+.contact-info__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .contact-methods {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin-top: 16px;
 }
 
 .contact-method {
-  text-align: center;
-  padding: 20px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-}
-
-.contact-method h4 {
-  font-family: "Poppins", sans-serif;
-  font-size: 1.1rem;
-  font-weight: 500;
-  color: #ffffff;
-  margin-bottom: 10px;
+  display: grid;
+  gap: 6px;
 }
 
 .contact-method a {
-  color: rgba(255, 255, 255, 0.8);
-  text-decoration: none;
-  transition: color 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.contact-method a:hover {
-  color: #ffffff;
-}
-
-/* CTA Section */
-.cta-section {
-  text-align: center;
-  padding: 80px 40px;
-  margin-top: 40px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.cta-section h2 {
-  font-family: "Playfair Display", serif;
-  font-style: italic;
-  font-size: 2.5rem;
-  font-weight: 400;
-  margin-bottom: 30px;
-  color: #ffffff;
-}
-
-.cta-button-large {
-  background-color: #ffffff;
-  color: #000000;
-  padding: 18px 40px;
-  border-radius: 8px;
-  text-decoration: none;
-  font-size: 1.1rem;
-  font-weight: 500;
-  transition: all 0.3s ease;
-  border: 1px solid #ffffff;
-  display: inline-block;
-}
-
-.cta-button-large:hover {
-  background-color: transparent;
-  color: #ffffff;
-}
-
-/* Responsive Design */
-@media (max-width: 1024px) {
-  .hero-title {
-    font-size: 3rem;
-  }
-
-  .features-container {
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    padding: 30px;
-  }
-}
-
-@media (max-width: 768px) {
-  .top-header {
-    flex-direction: column;
-    gap: 20px;
-    padding: 20px;
-  }
-
-  .header-nav {
-    gap: 20px;
-  }
-
-  .hero-title {
-    font-size: 2.5rem;
-  }
-
-  .hero-subtitle {
-    font-size: 1rem;
-  }
-
-  .features-container {
-    grid-template-columns: 1fr;
-    padding: 20px;
-  }
-
-  .cta-section h2 {
-    font-size: 2rem;
+@media (max-width: 620px) {
+  .contact-methods {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

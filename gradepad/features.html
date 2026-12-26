@@ -3,112 +3,145 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap">
-
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><rect x=%224%22 y=%222%22 width=%2216%22 height=%2220%22 rx=%222%22/><path d=%22m8 6h8%22/><circle cx=%228%22 cy=%2210%22 r=%221%22/><circle cx=%2210%22 cy=%2210%22 r=%221%22/><circle cx=%2212%22 cy=%2210%22 r=%221%22/><circle cx=%228%22 cy=%2213%22 r=%221%22/><circle cx=%2210%22 cy=%2213%22 r=%221%22/><circle cx=%2212%22 cy=%2213%22 r=%221%22/><circle cx=%228%22 cy=%2216%22 r=%221%22/><circle cx=%2210%22 cy=%2216%22 r=%221%22/><circle cx=%2212%22 cy=%2216%22 r=%221%22/><rect x=%2214%22 y=%2210%22 width=%224%22 height=%227%22 rx=%221%22/></svg>">
     <title>Features - GradePad</title>
-  <link rel="stylesheet" href="styles/features.css">
+    <meta name="theme-color" content="#e9f1e1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Mynerve&display=swap">
+    <link rel="stylesheet" href="styles/pad.css">
+    <link rel="stylesheet" href="styles/features.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect x=%224%22 y=%222%22 width=%2224%22 height=%2228%22 rx=%223%22 fill=%22%23e9f1e1%22 stroke=%22%2317211b%22 stroke-width=%222.2%22/><path d=%22M4 10h24%22 stroke=%22%2317211b%22 stroke-width=%221.8%22/><path d=%22M10 19.5l4.2 4.5 8.3-10%22 fill=%22none%22 stroke=%22%23c8201a%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
 </head>
 <body>
-    <!-- Top Navigation Bar -->
-    <header class="top-header">
-        <a href="/gradepad/index.html" class="header-left">
-            <i data-lucide="calculator" style="width: 32px; height: 32px; color: white; margin-right: 10px;"></i>
-            <span class="brand-name">GradePad</span>
-        </a>
-        <nav class="header-nav">
-            <a href="/gradepad/about.html">About</a>
-            <a href="/gradepad/features.html">Features</a>
-            <a href="/gradepad/support.html">Support</a>
-        </nav>
-        <div class="header-right">
-            <a id="googleSignInButton" href="#" aria-label="Sign in with Google" style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;background:#ffffff;color:#1f2937;border-radius:6px;font-weight:600;text-decoration:none;border:1px solid rgba(0,0,0,0.08);box-shadow:0 1px 2px rgba(0,0,0,0.06);margin-right:10px;position:relative;">
-                <i data-lucide="log-in" style="width:18px;height:18px;color:#1f2937"></i>
-                <span>Sign in</span>
+    <!-- Pen strokes, drawn once here and reused with <use>. -->
+    <svg class="pen-sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+      <symbol id="pen-underline" viewBox="0 0 200 12" preserveAspectRatio="none" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M2.5 7.6C34 5.4 78 4.3 118 4.9C150 5.4 178 6.9 197.5 3.6"/>
+      </symbol>
+      <symbol id="pen-underline-2" viewBox="0 0 200 12" preserveAspectRatio="none" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M3 5.8C22 7.6 52 8.2 84 7.6C124 6.8 164 5.4 197.5 4.4"/>
+      </symbol>
+      <symbol id="pen-circle" viewBox="0 0 200 100" preserveAspectRatio="none" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M49 9.6C35 11.8 14 25 13 49C11.5 75 42 94.5 94 93.5C144 92.5 191 80 193 52C194.6 30 160 11 116 10.5C86 10.2 52 11 34 15.5C22 18.5 11 26 6.5 37"/>
+      </symbol>
+      <symbol id="pen-box" viewBox="0 0 200 100" preserveAspectRatio="none" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M3 10.8C62 9.2 138 9.2 197 7.4"/>
+        <path vector-effect="non-scaling-stroke" d="M191.6 3.2C192.6 34 191.2 66 192.6 97"/>
+        <path vector-effect="non-scaling-stroke" d="M4.5 91.2C68 92.4 134 91.6 196 89.8"/>
+        <path vector-effect="non-scaling-stroke" d="M9.2 4C8.4 34 9.8 66 8.4 95.5"/>
+      </symbol>
+      <symbol id="pen-arrow" viewBox="0 0 120 80" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M110 12C78 5 44 26 13.5 67.5"/>
+        <path vector-effect="non-scaling-stroke" d="M12.6 68.8C18 66.4 23.6 63.6 29.4 60.4"/>
+        <path vector-effect="non-scaling-stroke" d="M13.2 69.4C13.8 63.4 15 57.2 17.2 51"/>
+      </symbol>
+      <symbol id="pen-check" viewBox="0 0 40 40" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M6.5 20.5C9.5 24 12.5 28.5 14.8 33.5C18.5 22.5 25.5 12 35 4.5"/>
+      </symbol>
+      <symbol id="pen-bracket" viewBox="0 0 16 100" preserveAspectRatio="none" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M14 2.8C10 2.4 6.6 2.9 4.4 3.8C3.2 30 4.9 66 3.4 96C6.4 97.1 9.6 97.3 12.8 96.4"/>
+      </symbol>
+    </svg>
+
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="brand" href="/gradepad/index.html">
+                <svg class="brand__mark" viewBox="0 0 26 26" aria-hidden="true">
+                    <rect x="3" y="2" width="20" height="22" rx="2" fill="#fbfbf6" stroke="#17211b" stroke-width="1.8"/>
+                    <path d="M3 8.5h20" stroke="#17211b" stroke-width="1.4"/>
+                    <path d="M8 15.5l3.4 3.6 6.8-8.2" fill="none" stroke="#c8201a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="brand__name">GradePad</span>
             </a>
-            <a href="/gradepad/grades.html" class="cta-button">→ Continue as guest</a>
+            <nav class="site-nav" aria-label="Main">
+                <a href="/gradepad/about.html">About</a>
+                <a href="/gradepad/features.html" aria-current="page">Features</a>
+                <a href="/gradepad/support.html">Support</a>
+            </nav>
+            <div class="header-right">
+                <div class="account">
+                    <a id="googleSignInButton" class="account__button" href="#" role="button" aria-label="Sign in with Google"><span class="account__label">Sign in</span></a>
+                </div>
+                <a class="cta-button" href="/gradepad/grades.html">Open gradebook</a>
+            </div>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero-section">
-        <h1 class="hero-title">Everything you need to <span class="gradient-text">track your success</span></h1>
-        <p class="hero-subtitle">A comprehensive grade management system designed for students who demand excellence</p>
-    </section>
-
-    <!-- Features Grid -->
-    <main class="features-container">
-        <!-- Feature 1 -->
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i data-lucide="save"></i>
+    <main class="features">
+        <section class="page-intro">
+            <div class="wrap">
+                <p class="label page-intro__eyebrow">Features</p>
+                <h1 class="display page-intro__title">Everything you need to <span class="marked marked--long">track your success<svg class="pen pen--underline" aria-hidden="true"><use href="#pen-underline"/></svg></span></h1>
+                <p class="lede">A comprehensive grade management system designed for students who demand excellence</p>
             </div>
-            <h3>Persistent Data Storage</h3>
-            <p>When logged in, your grades are automatically saved and synced. Never lose your data again. Access your courses anytime, anywhere. Your academic progress is always at your fingertips.</p>
-        </div>
+        </section>
 
-        <!-- Feature 2 - AI Parse Syllabus -->
-        <div class="feature-card" style="border: 2px solid #4A90E2; background: rgba(74, 144, 226, 0.1);">
-            <div class="feature-icon" style="color: #4A90E2;">
-                <i data-lucide="sparkles"></i>
+        <!-- The feature list, ruled like a ledger: number, name, what it does. -->
+        <section class="page-section">
+            <div class="wrap">
+                <ol class="spec">
+                    <li class="spec__row">
+                        <div class="spec__head">
+                            <span class="label spec__no">01</span>
+                            <h2 class="spec__name">Persistent Data Storage</h2>
+                        </div>
+                        <p class="spec__text">When logged in, your grades are automatically saved and synced. Never lose your data again. Access your courses anytime, anywhere. Your academic progress is always at your fingertips.</p>
+                    </li>
+
+                    <li class="spec__row">
+                        <div class="spec__head">
+                            <span class="label spec__no">02<svg class="pen pen--circle" aria-hidden="true"><use href="#pen-circle"/></svg></span>
+                            <h2 class="spec__name">AI-Powered <span class="marked">Syllabus Parsing<svg class="pen pen--underline" aria-hidden="true"><use href="#pen-underline-2"/></svg></span></h2>
+                        </div>
+                        <p class="spec__text">Simply paste your course syllabus and let our AI automatically extract all assignments, due dates, and weights. No more manual entry. Your entire course structure is set up in seconds with AI-powered intelligence.</p>
+                    </li>
+
+                    <li class="spec__row">
+                        <div class="spec__head">
+                            <span class="label spec__no">03</span>
+                            <h2 class="spec__name">Semester Overview Dashboard</h2>
+                        </div>
+                        <p class="spec__text">Get a bird's-eye view of your entire semester. Track your overall GPA, monitor progress across all courses, and identify areas that need attention.</p>
+                    </li>
+
+                    <li class="spec__row">
+                        <div class="spec__head">
+                            <span class="label spec__no">04</span>
+                            <h2 class="spec__name">Secure &amp; Private</h2>
+                        </div>
+                        <p class="spec__text">Your academic data is encrypted and stored securely. Regular backups ensure you never lose your information. Privacy and security are our top priorities.</p>
+                    </li>
+
+                    <li class="spec__row">
+                        <div class="spec__head">
+                            <span class="label spec__no">05</span>
+                            <h2 class="spec__name">Responsive Design</h2>
+                        </div>
+                        <p class="spec__text">Access GradePad from any device including desktop, tablet, or mobile. The interface adapts seamlessly to your screen size for optimal usability.</p>
+                    </li>
+
+                    <li class="spec__row">
+                        <div class="spec__head">
+                            <span class="label spec__no">06</span>
+                            <h2 class="spec__name">Lightning Fast</h2>
+                        </div>
+                        <p class="spec__text">Experience blazing-fast performance. Page loads in under 2 seconds, calculations complete in milliseconds, and syllabus parsing happens instantly. No more waiting for your grades to update.</p>
+                    </li>
+                </ol>
             </div>
-            <h3>AI-Powered Syllabus Parsing</h3>
-            <p>Simply paste your course syllabus and let our AI automatically extract all assignments, due dates, and weights. No more manual entry. Your entire course structure is set up in seconds with AI-powered intelligence.</p>
-        </div>
+        </section>
 
-        <!-- Feature 3 -->
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i data-lucide="trending-up"></i>
+        <section class="section closing">
+            <div class="wrap closing__inner">
+                <h2 class="title closing__title">Ready to transform your academic tracking?</h2>
+                <a class="btn btn--ink" href="/gradepad/grades.html">Start tracking your grades <span class="btn__arrow" aria-hidden="true">&rarr;</span></a>
             </div>
-            <h3>Semester Overview Dashboard</h3>
-            <p>Get a bird's-eye view of your entire semester. Track your overall GPA, monitor progress across all courses, and identify areas that need attention.</p>
-        </div>
-
-        <!-- Feature 7 -->
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i data-lucide="shield"></i>
-            </div>
-            <h3>Secure & Private</h3>
-            <p>Your academic data is encrypted and stored securely. Regular backups ensure you never lose your information. Privacy and security are our top priorities.</p>
-        </div>
-
-        <!-- Feature 10 -->
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i data-lucide="smartphone"></i>
-            </div>
-            <h3>Responsive Design</h3>
-            <p>Access GradePad from any device including desktop, tablet, or mobile. The interface adapts seamlessly to your screen size for optimal usability.</p>
-        </div>
-
-        <!-- Feature 11 -->
-        <div class="feature-card">
-            <div class="feature-icon">
-                <i data-lucide="zap"></i>
-            </div>
-            <h3>Lightning Fast</h3>
-            <p>Experience blazing-fast performance. Page loads in under 2 seconds, calculations complete in milliseconds, and syllabus parsing happens instantly. No more waiting for your grades to update.</p>
-        </div>
-
+        </section>
     </main>
 
-    <!-- CTA Section -->
-    <section class="cta-section">
-        <h2>Ready to transform your academic tracking?</h2>
-        <a href="/gradepad/grades.html" class="cta-button-large">Start tracking your grades →</a>
-    </section>
-
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        // Initialize Lucide icons
-        lucide.createIcons();
-    </script>
     <script type="module">
         import { setupSiteHeader } from './jsScripts/siteHeader.js';
         setupSiteHeader();
     </script>
 </body>
 </html>
-
