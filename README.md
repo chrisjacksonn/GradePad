@@ -60,6 +60,10 @@ sign in, and a failed write says so instead of showing a green tick anyway.
 
 Static pages, ES modules, no framework. Vite bundles the five HTML entry points.
 
+The four content pages share one look, an engineering computation pad, set out in
+`styles/pad.css`: the colours, type, spacing and the ruled-table and pen-mark pieces.
+`landing.css` and `features.css` hold only what their own pages add.
+
 | Module | Responsibility |
 | --- | --- |
 | `jsScripts/db.js` | Storage. Firestore for signed-in users, `localStorage` for guests, behind one serialized read-modify-write queue |
@@ -70,6 +74,8 @@ Static pages, ES modules, no framework. Vite bundles the five HTML entry points.
 | `jsScripts/modal.js` | Syllabus dialog and parsing, AI and local |
 | `jsScripts/dragDrop.js` | Row reordering, pointer events so it works on touch |
 | `jsScripts/siteHeader.js` | Sign-in header shared by the content pages |
+| `jsScripts/landing.js` | The live example table on the home page, run on `grading.js` |
+| `jsScripts/landingSections.js` | The home page sections under it: the syllabus reveal and the term average |
 | `jsScripts/utils.js` | Collapse, undo toasts, save status |
 | `netlify/functions/groq.js` | Syllabus parsing proxy. Same-origin only, model and size capped |
 
