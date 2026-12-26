@@ -474,8 +474,8 @@ export async function loadCourses(semesterId) {
 }
 
 // --- Delete Course ---
-// Returns the removed course and the position it held, so an undo can put it
-// back exactly where it was.
+// Returns the removed course and the index it held. restoreCourse goes by the
+// on-screen order when it is given one, and falls back on this index.
 export async function deleteCourse(semesterId, courseId) {
   try {
     const removed = await mutate((data) => {
@@ -495,9 +495,16 @@ export async function deleteCourse(semesterId, courseId) {
 }
 
 // --- Restore Course ---
-// Puts back a course removed by deleteCourse, keeping its id, evaluations and
-// original position.
-export async function restoreCourse(semesterId, removed) {
+// Puts back a course removed by deleteCourse, keeping its id and evaluations.
+//
+// `orderedIds` (optional) is the on-screen order of the saved courses, with
+// this one back in its place. The course goes straight after the last stored
+// course that stands before it on screen, or first when none does. The index
+// from deleteCourse cannot place it: that was counted with every course
+// removed earlier already gone, so two removals undone in the order they were
+// made came back swapped. The index is only used when the course is not in
+// orderedIds.
+export async function restoreCourse(semesterId, removed, orderedIds = null) {
   if (!removed || !removed.course) return;
   try {
     await mutate((data) => {
@@ -505,7 +512,13 @@ export async function restoreCourse(semesterId, removed) {
       if (!semester) return;
       if (!Array.isArray(semester.courses)) semester.courses = [];
       if (semester.courses.some(c => c.id === removed.course.id)) return;
-      const at = Math.min(Math.max(removed.index ?? semester.courses.length, 0), semester.courses.length);
+      let at = Math.min(Math.max(removed.index ?? semester.courses.length, 0), semester.courses.length);
+      const shownAt = Array.isArray(orderedIds) ? orderedIds.indexOf(removed.course.id) : -1;
+      if (shownAt !== -1) {
+        const before = orderedIds.slice(0, shownAt);
+        at = 0;
+        semester.courses.forEach((c, i) => { if (before.includes(c.id)) at = i + 1; });
+      }
       semester.courses.splice(at, 0, removed.course);
     });
     console.log('↩️ Course restored:', removed.course.id);

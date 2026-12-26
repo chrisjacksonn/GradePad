@@ -284,6 +284,11 @@ export function attachAllEventListeners() {
   });
 }
 
+// Course sheets are numbered as they are made. A new sheet only ever joins the
+// end of the row and none is moved afterwards, so the numbers run in page
+// order, and they still say where a sheet belongs once it has been removed.
+let sheetsMade = 0;
+
 export function createNewTable(evaluations = []) {
   // Create a new table wrapper
   const lastTable = document.querySelector(".table-wrapper:last-of-type");
@@ -428,6 +433,7 @@ export function createNewTable(evaluations = []) {
   // ✅ Delete button
   const deleteBtn = newTable.querySelector(".deleteButton");
   if (deleteBtn) {
+    newTable._sheetNumber = ++sheetsMade;
     deleteBtn.addEventListener("click", async () => {
       // Ask first, and say what would go: the course by name if it has one,
       // and how many of its evaluations have something written in them.
@@ -456,7 +462,6 @@ export function createNewTable(evaluations = []) {
       const semesterId = new URLSearchParams(window.location.search).get("semesterId");
       const courseId = newTable.dataset.courseId;
       const parent = newTable.parentNode;
-      const anchor = newTable.nextSibling;
       // The Remove button that had focus goes with its sheet, so focus moves
       // to the same button on the next course, or on the one before, or to
       // "Add a course" when this was the only one.
@@ -476,13 +481,24 @@ export function createNewTable(evaluations = []) {
       calculateCurrentGPA();
       focusNext?.focus();
       showUndoToast("Course deleted", async () => {
-        if (parent) {
-          if (anchor && anchor.parentNode === parent) parent.insertBefore(newTable, anchor);
-          else parent.appendChild(newTable);
-        }
+        // Back in front of the first sheet made after this one, or in front of
+        // "Add a course" when there is none. The sheet that stood next to it
+        // is no guide: it may have been removed as well, and this one then
+        // came back after the button, at the very end of the row.
+        const next = [...parent.children].find((el) =>
+          el.id === "addTable" || el._sheetNumber > newTable._sheetNumber);
+        parent.insertBefore(newTable, next || null);
         calculateCurrentGPA();
         const removed = await removal;
-        if (removed && semesterId) await restoreCourse(semesterId, removed);
+        if (removed && semesterId) {
+          // Storage is given the order now on screen, so the course takes the
+          // same place there. The index it was removed from stops being right
+          // as soon as another course goes or comes back in the meantime.
+          const orderedIds = [...document.querySelectorAll(".table-wrapper")]
+            .map((sheet) => sheet.dataset.courseId)
+            .filter(Boolean);
+          await restoreCourse(semesterId, removed, orderedIds);
+        }
       }, {
         // The sheet is back, so focus goes back to the button it was on.
         focusAfterUndo: () => deleteBtn,
