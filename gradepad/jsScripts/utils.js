@@ -200,7 +200,11 @@ export function markSaved() {
 // back false, so a save that ends in `return markSaveFailed()` tells saveNow()
 // to keep the edit and try it again.
 export function markSaveFailed(message) {
-  finishSave(message || "Not saved - check your connection");
+  // The connection is only to blame when there is none. A guest's grades are
+  // kept in the browser, where a failed save has nothing to do with it, and
+  // the page keeps the edit and tries again on the next save either way.
+  const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+  finishSave(message || (offline ? "Not saved - you are offline" : "Not saved - it will be tried again"));
   return false;
 }
 
