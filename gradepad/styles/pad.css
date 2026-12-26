@@ -29,7 +29,9 @@
 
   /* Type */
   --font: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --hand: "Mynerve", "Bradley Hand", "Segoe Print", cursive;
+  /* If the hand face is slow or missing, fall back to the printed face: plain
+     figures read better than a stand-in handwriting with different numerals. */
+  --hand: "Mynerve", "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --serif: "Times New Roman", Times, serif;
 
   /* Spacing scale */
