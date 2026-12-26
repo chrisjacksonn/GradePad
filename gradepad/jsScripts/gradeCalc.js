@@ -71,7 +71,9 @@ export function calculateCurrentGPA() {
 
   const gpaElement = document.getElementById("navGpa");
   if (gpaElement) {
-    // The header prints its own "GPA" label beside this figure.
-    gpaElement.textContent = (average ?? 0).toFixed(2);
+    // The header prints its own "GPA" label beside this figure. With nothing
+    // graded there is no figure: it is left empty rather than shown as 0.00,
+    // which read as a failing average.
+    gpaElement.textContent = average === null ? "" : average.toFixed(2);
   }
 }
