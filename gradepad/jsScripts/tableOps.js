@@ -2,6 +2,7 @@ import { calculateFinalGrade, calculateCurrentGPA } from './gradeCalc.js';
 import { setupMoveRowButton } from './dragDrop.js';
 import { toggleCollapse, showUndoToast, markSaving, markSaved, markSaveFailed } from './utils.js';
 import { attachSyllabusButtonListeners } from './modal.js';
+import { confirmAction } from './confirmDialog.js';
 import { saveCourse, saveEvaluation, deleteCourse, restoreCourse, deleteEvaluation } from './db.js';
 
 // Client-side stable id for a new evaluation row, stamped synchronously so
@@ -404,11 +405,41 @@ export function createNewTable(evaluations = []) {
   // ✅ Delete button
   const deleteBtn = newTable.querySelector(".deleteButton");
   if (deleteBtn) {
-    deleteBtn.addEventListener("click", () => {
+    deleteBtn.addEventListener("click", async () => {
+      // Ask first, and say what would go: the course by name if it has one,
+      // and how many of its evaluations have something written in them.
+      const name = newTable.querySelector(".courseCode")?.value.trim()
+        || newTable.querySelector(".courseTopic")?.value.trim();
+      const filled = [...newTable.querySelectorAll("tr")].filter((row) =>
+        row.querySelector(".gradeInput") &&
+        [...row.querySelectorAll("input")].some((input) => input.value.trim())
+      ).length;
+
+      const confirmed = await confirmAction({
+        title: name ? `Remove ${name}?` : "Remove this course?",
+        message: filled
+          ? `Its ${filled} evaluation${filled === 1 ? "" : "s"} will be removed too.`
+          : "It has no evaluations filled in yet.",
+        confirmLabel: "Remove course",
+        cancelLabel: "Keep it",
+        returnFocus: deleteBtn,
+      });
+      // Nothing has been touched yet, so backing out leaves the page and
+      // storage exactly as they were. The same goes if a sign-in or sign-out
+      // redrew the page while the question was up, and this sheet is no longer
+      // on it.
+      if (!confirmed || !newTable.isConnected) return;
+
       const semesterId = new URLSearchParams(window.location.search).get("semesterId");
       const courseId = newTable.dataset.courseId;
       const parent = newTable.parentNode;
       const anchor = newTable.nextSibling;
+      // The Remove button that had focus goes with its sheet, so focus moves
+      // to the same button on the next course, or on the one before, or to
+      // "Add a course" when this was the only one.
+      const beside = [newTable.nextElementSibling, newTable.previousElementSibling]
+        .find((sheet) => sheet?.classList.contains("table-wrapper"));
+      const focusNext = beside?.querySelector(".deleteButton") || document.getElementById("addTable");
 
       // Delete from storage straight away and let Undo put it back. Deferring
       // the delete until the toast timed out meant a reload during those few
@@ -420,6 +451,7 @@ export function createNewTable(evaluations = []) {
 
       newTable.remove();
       calculateCurrentGPA();
+      focusNext?.focus();
       showUndoToast("Course deleted", async () => {
         if (parent) {
           if (anchor && anchor.parentNode === parent) parent.insertBefore(newTable, anchor);

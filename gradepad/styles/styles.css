@@ -833,6 +833,60 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
   }
 }
 
+/* ---------------------------------------------------------- confirm dialog */
+
+/* Built by confirmDialog.js to ask before something is thrown away. It is the
+   syllabus dialog's sheet cut down to a slip: the question, what goes with
+   it, and the two answers. Nothing in it stretches or shrinks to fit, so if
+   a course name is too long for a small screen the slip scrolls. */
+.confirmModal .modal-content {
+  display: block;
+  width: min(400px, 100%);
+  overflow-y: auto;
+}
+
+/* A long course name wraps, and the head grows with it. */
+.confirmModal .modal-head {
+  padding-block: 18px 17px;
+}
+
+.confirm-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.confirm-message {
+  padding-block: 16px 20px;
+  font-size: 0.98rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.confirmModal .modal-footer {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.confirmModal .btn {
+  min-height: 46px;
+  padding-inline: 20px;
+  font-size: 1rem;
+}
+
+/* The quiet answer: an outline with no fill. */
+.confirm-cancel {
+  background: transparent;
+}
+
+.confirm-cancel:hover {
+  background: var(--paper);
+}
+
 /* ------------------------------------------------------------- undo notice */
 
 /* A slip of paper at the foot of the page, on the left, clear of the stamp. */
