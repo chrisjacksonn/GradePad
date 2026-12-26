@@ -325,6 +325,7 @@ export function createNewTable(evaluations = []) {
         <tr id="finalGradeRow">
           <td colspan="2" class="finalLabel">Current mark</td>
           <td colspan="4" class="finalCell">
+            <span class="finalPoints hand"></span>
             <span class="answer"><span class="finalGrade hand">Pending</span><svg class="pen pen--ink pen--box" aria-hidden="true"><use href="#pen-box"/></svg></span>
           </td>
         </tr>

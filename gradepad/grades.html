@@ -16,13 +16,16 @@
 </head>
 <body class="gradebook">
   <!-- Pen strokes, drawn once here and reused with <use>: the box round each
-       current mark and the ring round the GPA. -->
+       current mark, the ring round the GPA and the tick in Settings. -->
   <svg class="pen-sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
     <symbol id="pen-box" viewBox="0 0 200 100" preserveAspectRatio="none" overflow="visible">
       <path vector-effect="non-scaling-stroke" d="M3 10.8C62 9.2 138 9.2 197 7.4"/>
       <path vector-effect="non-scaling-stroke" d="M191.6 3.2C192.6 34 191.2 66 192.6 97"/>
       <path vector-effect="non-scaling-stroke" d="M4.5 91.2C68 92.4 134 91.6 196 89.8"/>
       <path vector-effect="non-scaling-stroke" d="M9.2 4C8.4 34 9.8 66 8.4 95.5"/>
+    </symbol>
+    <symbol id="pen-check" viewBox="0 0 40 40" overflow="visible">
+      <path vector-effect="non-scaling-stroke" d="M6.5 20.5C9.5 24 12.5 28.5 14.8 33.5C18.5 22.5 25.5 12 35 4.5"/>
     </symbol>
     <symbol id="pen-circle" viewBox="0 0 200 100" preserveAspectRatio="none" overflow="visible">
       <path vector-effect="non-scaling-stroke" d="M49 9.6C35 11.8 14 25 13 49C11.5 75 42 94.5 94 93.5C144 92.5 191 80 193 52C194.6 30 160 11 116 10.5C86 10.2 52 11 34 15.5C22 18.5 11 26 6.5 37"/>
@@ -39,9 +42,13 @@
         <input type="text" id="semesterName" placeholder="Semester name">
       </label>
       <div class="header-cell header-cell--gpa">
-        <span class="label">GPA</span>
+        <span class="gpa-label">
+          <span class="label">GPA</span>
+          <span id="gpaScaleName" class="gpa-scale">out of 100</span>
+        </span>
         <span class="gpa"><span id="navGpa" class="gpa-display hand"></span><svg class="pen pen--circle" aria-hidden="true"><use href="#pen-circle"/></svg></span>
       </div>
+      <button id="settingsButton" class="header-cell header-cell--settings" type="button" aria-haspopup="dialog">Settings</button>
       <div class="header-right">
         <div class="account">
           <button id="accountButton" class="account__button" type="button" aria-haspopup="true" aria-expanded="false">Sign in</button>
@@ -135,6 +142,7 @@
         <tr id="finalGradeRow">
           <td colspan="2" class="finalLabel">Current mark</td>
           <td colspan="4" class="finalCell">
+            <span class="finalPoints hand"></span>
             <span class="answer"><span class="finalGrade hand">Pending</span><svg class="pen pen--ink pen--box" aria-hidden="true"><use href="#pen-box"/></svg></span>
           </td>
         </tr>
@@ -160,6 +168,28 @@
       <button id="addTable" type="button">Add a course</button>
     </div>
   </main>
+
+  <!-- Settings. There is one so far, the GPA scale. settingsDialog.js fills in
+       the list of scales and the bands of the one that is chosen. -->
+  <div id="settingsModal" class="modal settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-content sheet">
+      <div class="modal-head">
+        <p class="label" id="settingsTitle">Settings</p>
+        <button class="close" type="button">Close</button>
+      </div>
+      <div class="settings-body">
+        <h2 class="setting__name" id="scaleHeading">GPA scale</h2>
+        <p class="setting__help">Choose the scale your school uses. Each course is converted on its own, then the courses are averaged by their units.</p>
+        <div class="setting__grid">
+          <div class="scale-picker">
+            <p class="scale-picker__head"><span class="label">Scale</span><span class="label">Your GPA</span></p>
+            <div class="scale-list" role="radiogroup" aria-labelledby="scaleHeading"></div>
+          </div>
+          <div class="scale-bands"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="jsScripts/main.js"></script>
   <script type="module" src="jsScripts/db.js"></script>
@@ -242,6 +272,7 @@ import { loadCourses, saveSemester, loadSemesters, saveCourse, saveEvaluation } 
 import { createNewTable, attachEventListeners, attachAllEventListeners } from "./jsScripts/tableOps.js";
 import { calculateCurrentGPA } from "./jsScripts/gradeCalc.js";
 import { markSaving, markSaved, markSaveFailed } from "./jsScripts/utils.js";
+import { refreshSettings } from "./jsScripts/settings.js";
 
 let currentSemesterId = new URLSearchParams(window.location.search).get("semesterId");
 const semesterNameInput = document.getElementById("semesterName");
@@ -360,6 +391,10 @@ let renderToken = 0;
 onAuthChange(async (user) => {
   const token = ++renderToken;
   try {
+    // A guest and an account each keep their own settings, so the GPA scale is
+    // read again for whoever this is before any course is worked out on it.
+    await refreshSettings();
+
     // Load semesters and ensure we have a valid semesterId (persisted across pages)
     const semesters = await loadSemesters();
     if (!currentSemesterId) {

@@ -121,6 +121,44 @@
   display: none;
 }
 
+/* What the GPA is out of, under its label, so the figure can be read without
+   opening Settings. */
+.gpa-label {
+  display: grid;
+  gap: 3px;
+}
+
+.gpa-scale {
+  font-size: 0.72rem;
+  line-height: 1.1;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* The way into Settings: a ruled cell with a word in it, like the account
+   beside it. */
+button.header-cell--settings {
+  display: flex;
+  align-items: center;
+  padding-inline: 20px;
+  background: none;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  border-radius: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button.header-cell--settings:hover {
+  background: var(--paper-deep);
+}
+
+button.header-cell--settings:focus-visible {
+  outline-offset: -5px;
+}
+
 .gradebook .header-right {
   margin-left: 0;
 }
@@ -162,17 +200,26 @@ button.account__button:disabled {
 }
 
 @media (max-width: 880px) {
-  /* Two ruled rows, as on the other pages: brand and GPA, then the semester
-     and the account. */
+  /* Two ruled rows, as on the other pages: brand and GPA, then the semester,
+     Settings and the account. The GPA spans the two cells below it. */
   .gradebook .site-header__inner {
+    grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
-      "brand gpa"
-      "term account";
+      "brand gpa gpa"
+      "term settings account";
   }
 
   .header-cell--gpa {
     grid-area: gpa;
+    justify-self: end;
     padding-right: var(--gutter);
+  }
+
+  button.header-cell--settings {
+    grid-area: settings;
+    padding-inline: 16px;
+    border-top: 1px solid var(--rule);
+    font-size: 0.9rem;
   }
 
   .header-cell--term {
@@ -648,6 +695,20 @@ tr.dragging {
   opacity: 0.3;
 }
 
+/* What the chosen scale makes of the mark, its letter and grade points,
+   written beside the box. Empty on the percentage scale, where there is
+   nothing to add. */
+.finalPoints {
+  margin-right: 14px;
+  font-size: 1.3rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.finalPoints:empty {
+  display: none;
+}
+
 /* The foot of the sheet: the two things you do to its rows, as quiet printed
    words. Two squares. */
 .sheetFoot {
@@ -830,6 +891,199 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
   .modal-footer {
     flex-direction: column;
     align-items: stretch;
+  }
+}
+
+/* --------------------------------------------------------------- settings */
+
+/* The same loose sheet as the syllabus dialog, wider: the list of scales on
+   the left, and the bands of the chosen one beside it. */
+.settingsModal .modal-content {
+  width: min(880px, 100%);
+  /* A phone's toolbars come and go; this keeps the sheet inside what is
+     actually visible. */
+  max-height: calc(100dvh - 40px);
+}
+
+.settings-body {
+  min-height: 0;
+  padding-block: 22px 28px;
+  overflow-y: auto;
+}
+
+.setting__name {
+  font-size: 1.35rem;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.setting__help {
+  max-width: 62ch;
+  margin-top: 6px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.setting__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  align-items: start;
+  gap: 34px;
+  margin-top: 20px;
+}
+
+.scale-picker__head {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 6px 7px 34px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.scale-group__name {
+  padding: 16px 6px 6px;
+  border-bottom: 1px solid var(--ink-faint);
+  color: var(--ink-soft);
+}
+
+/* One scale: a printed square, its name and who uses it, and what your own
+   GPA comes to on it. */
+.scale-option {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 46px;
+  padding: 6px;
+  border-bottom: 1px solid var(--ink-faint);
+  cursor: pointer;
+}
+
+.scale-option:hover {
+  background: rgba(23, 33, 27, 0.045);
+}
+
+/* The radio button stays in the page for the keyboard and screen readers;
+   the square and the pen tick stand in for it on screen. */
+.scale-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.scale-option:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.scale-option__box {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+}
+
+.scale-option .pen--check {
+  display: none;
+  left: 0;
+  top: -10px;
+  width: 23px;
+  height: 23px;
+}
+
+.scale-option:has(input:checked) .pen--check {
+  display: block;
+}
+
+.scale-option__text {
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.scale-option__name {
+  display: block;
+  font-weight: 650;
+}
+
+.scale-option__who {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.scale-option__yours {
+  min-width: 3.4em;
+  font-size: 1.3rem;
+  text-align: right;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The one that is yours is the figure ringed in the header, so it is written
+   in the same red pen. */
+.scale-option:has(input:checked) .scale-option__yours {
+  color: var(--red);
+}
+
+/* The bands of the chosen scale stay in view while the list scrolls. */
+.scale-bands {
+  position: sticky;
+  top: 0;
+}
+
+.scale-bands > .label {
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.scale-bands table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scale-bands th {
+  padding: 8px 4px 5px;
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.scale-bands td {
+  padding: 3px 4px;
+  border-top: 1px solid var(--ink-faint);
+}
+
+.scale-bands th:last-child,
+.scale-bands td:last-child {
+  text-align: right;
+}
+
+.scale-bands__plain,
+.scale-bands__note {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 720px) {
+  .setting__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .scale-bands {
+    position: static;
   }
 }
 

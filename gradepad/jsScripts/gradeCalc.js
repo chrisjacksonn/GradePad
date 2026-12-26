@@ -1,4 +1,6 @@
-import { parseNumber, lostPoints, courseMark, weightedAverage } from './grading.js';
+import { parseNumber, lostPoints, courseMark } from './grading.js';
+import { gpa, formatGpa, gradeNote } from './gpaScales.js';
+import { activeScale } from './settings.js';
 
 export function calculateFinalGrade(event) {
   const table = event?.target?.closest?.("table") || event;
@@ -39,29 +41,35 @@ export function calculateFinalGrade(event) {
   if (!finalGradeCell) return;
 
   const mark = courseMark(entries);
+  // What the student's own scale makes of the mark, written beside the box.
+  // It is worked out from the figure as printed, so the note and the GPA in
+  // the header can never disagree about which side of a band a mark fell.
+  const note = table.querySelector(".finalPoints");
 
   if (mark === null) {
     finalGradeCell.innerText = "Pending";
     finalGradeCell.dataset.standing = "pending";
+    if (note) note.textContent = "";
   } else {
-    finalGradeCell.innerText = `${mark.toFixed(2)}%`;
+    const printed = mark.toFixed(2);
+    finalGradeCell.innerText = `${printed}%`;
     finalGradeCell.dataset.standing = mark >= 80 ? "good" : mark >= 50 ? "fair" : "low";
+    if (note) note.textContent = gradeNote(activeScale(), Number(printed));
   }
 
   calculateCurrentGPA();
 }
 
-export function calculateCurrentGPA() {
-  const tables = document.querySelectorAll(".table-wrapper table");
+// Every course on the page that has a mark, as { mark, units }. A course with
+// nothing graded yet is left out entirely rather than counted as a zero.
+export function currentCourses() {
   const courses = [];
 
-  tables.forEach((table) => {
+  document.querySelectorAll(".table-wrapper table").forEach((table) => {
     const finalGradeCell = table.querySelector(".finalGrade");
     const unitsDropdown = table.querySelector(".courseUnitsDropdown");
 
     if (!finalGradeCell || !unitsDropdown) return;
-    // A course with nothing graded yet is left out entirely rather than
-    // counted as a zero.
     if (finalGradeCell.textContent === "Pending") return;
 
     courses.push({
@@ -70,13 +78,23 @@ export function calculateCurrentGPA() {
     });
   });
 
-  const average = weightedAverage(courses);
+  return courses;
+}
 
+export function calculateCurrentGPA() {
   const gpaElement = document.getElementById("navGpa");
-  if (gpaElement) {
-    // The header prints its own "GPA" label beside this figure. With nothing
-    // graded there is no figure: it is left empty rather than shown as 0.00,
-    // which read as a failing average.
-    gpaElement.textContent = average === null ? "" : average.toFixed(2);
-  }
+  if (!gpaElement) return;
+
+  // The header prints its own "GPA" label beside this figure. With nothing
+  // graded there is no figure: it is left empty rather than shown as 0.00,
+  // which read as a failing average.
+  const scale = activeScale();
+  gpaElement.textContent = formatGpa(scale, gpa(scale, currentCourses()));
+}
+
+// Works every course out again from what is on the page. Run when the scale
+// changes, since each course's note and the GPA both depend on it.
+export function recalculateAll() {
+  document.querySelectorAll(".table-wrapper table").forEach((table) => calculateFinalGrade(table));
+  calculateCurrentGPA();
 }

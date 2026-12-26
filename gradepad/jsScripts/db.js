@@ -534,3 +534,33 @@ export async function clearEvaluations(semesterId, courseId) {
     console.error('❌ Failed to clear evaluations:', error);
   }
 }
+
+// --- Settings ---
+// Choices that belong to the student rather than to one semester, such as the
+// GPA scale. They are kept beside the semesters in the same document, so they
+// follow the account from device to device and move with a guest's grades when
+// that guest signs in.
+export async function loadSettings() {
+  try {
+    const { data } = await readData();
+    return data.settings && typeof data.settings === 'object' ? data.settings : {};
+  } catch (error) {
+    console.error('❌ Failed to load settings:', error);
+    return {};
+  }
+}
+
+// Merges `changes` into the saved settings and returns the result, or null if
+// the write did not reach storage.
+export async function saveSettings(changes) {
+  try {
+    return await mutate((data) => {
+      const current = data.settings && typeof data.settings === 'object' ? data.settings : {};
+      data.settings = { ...current, ...changes };
+      return data.settings;
+    });
+  } catch (error) {
+    console.error('❌ Failed to save settings:', error);
+    return null;
+  }
+}
