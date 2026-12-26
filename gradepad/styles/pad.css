@@ -93,7 +93,9 @@ body {
   background-position: 0 var(--header-h);
 }
 
-/* The pad's margin line. Only drawn when there is a real margin to rule off. */
+/* The pad's margin line. Only drawn when there is a real margin to rule off.
+   It lies one layer over the header, so it runs unbroken from the top of the
+   page to the bottom. */
 body::before {
   content: "";
   position: absolute;
@@ -103,6 +105,7 @@ body::before {
   width: 1px;
   background: var(--rule);
   pointer-events: none;
+  z-index: 51;
 }
 
 @media (max-width: 1340px) {
