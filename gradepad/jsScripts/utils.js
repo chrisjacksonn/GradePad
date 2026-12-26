@@ -136,6 +136,7 @@ let saveStatusEl = null;
 let saveHideTimer = null;
 let savingCount = 0;
 let pendingFailure = null;
+let pendingSaved = false;
 
 function ensureSaveStatusEl() {
   if (!saveStatusEl) {
@@ -162,18 +163,26 @@ export function markSaved() {
 }
 
 // Report a save that did not reach storage. The message stays on screen far
-// longer than a success, since it is asking the user to do something.
+// longer than a success, since it is asking the user to do something. Hands
+// back false, so a save that ends in `return markSaveFailed()` tells saveNow()
+// to keep the edit and try it again.
 export function markSaveFailed(message) {
   finishSave(message || "Not saved - check your connection");
+  return false;
 }
 
-function finishSave(failure) {
+// `saved` is false for a turn on the stamp that stored nothing and did not
+// fail either: an edit that was only waiting for its save to be made.
+function finishSave(failure, saved = !failure) {
   savingCount = Math.max(0, savingCount - 1);
   if (failure) pendingFailure = failure;
+  if (saved) pendingSaved = true;
   if (savingCount > 0) return; // still other saves in flight
 
   const el = ensureSaveStatusEl();
   clearTimeout(saveHideTimer);
+  const anythingSaved = pendingSaved;
+  pendingSaved = false;
 
   if (pendingFailure) {
     el.textContent = pendingFailure;
@@ -184,8 +193,79 @@ function finishSave(failure) {
     return;
   }
 
+  // Nothing reached storage and nothing failed (a new row typed in and emptied
+  // again, say), so the stamp comes down without claiming anything. Its words
+  // go once it has faded, so that nothing is left reading "Saving…".
+  if (!anythingSaved) {
+    el.classList.remove("show");
+    saveHideTimer = setTimeout(() => { el.textContent = ""; }, 250);
+    return;
+  }
+
   el.textContent = "Saved ✓";
   el.classList.remove("failed");
   el.classList.add("show", "saved");
   saveHideTimer = setTimeout(() => el.classList.remove("show"), 1500);
+}
+
+// --- Saving as you type -------------------------------------------------------
+// An edit used to be saved only when its field was left, so a reload or a
+// closed tab took the last thing typed with it. Now it is saved a moment after
+// the typing stops, and at once when the field is left, when Enter is pressed
+// and when the page is hidden.
+//
+// From its first keystroke until its save has finished, an edit holds the
+// stamp at "Saving…". That is what stops the stamp reading "Saved" while a
+// value on screen is not in storage yet.
+const SAVE_DELAY = 400; // ms without a keystroke before an edit is saved
+const waiting = new Map(); // what was edited -> { save, timer, holding }
+
+// Saves `key` a moment after the last call for it. `key` is the element the
+// edit belongs to (an evaluation row, a course sheet, the semester name) and
+// `save(key)` stores it, reporting on the stamp as any save does.
+export function saveSoon(key, save) {
+  const entry = waiting.get(key);
+  clearTimeout(entry?.timer);
+  if (!entry?.holding) markSaving();
+  waiting.set(key, { save, holding: true, timer: setTimeout(() => saveNow(key), SAVE_DELAY) });
+}
+
+// Saves `key` now if it has an edit waiting. It does nothing otherwise, so
+// leaving a field that the pause has already saved does not write it twice.
+export async function saveNow(key) {
+  const entry = waiting.get(key);
+  if (!entry) return;
+  waiting.delete(key);
+  clearTimeout(entry.timer);
+  if (!entry.holding) markSaving();
+
+  let landed;
+  try {
+    // A row or sheet that has left the page has nothing to save, and saving
+    // it would put back something the student can no longer see.
+    if (key.isConnected) landed = await entry.save(key);
+  } catch (error) {
+    // A save reports its own failures. This is for one that broke before it
+    // could, so that it still ends in the failure notice.
+    console.error("❌ Failed to save:", error);
+    markSaving();
+    landed = markSaveFailed();
+  }
+  // A save that did not land is kept, without its hold on the stamp, so that
+  // leaving the field again, Enter or hiding the page gives it another go.
+  if (landed === false && !waiting.has(key)) waiting.set(key, { save: entry.save, holding: false });
+  finishSave(null, false);
+}
+
+// Hiding the page is the last thing a browser is sure to tell it about,
+// whether the tab is being closed, reloaded or put behind another, so every
+// edit still waiting is started then. A guest's save is finished before the
+// page goes. An account's has to reach the network, and is lost if the page is
+// closed before it gets there.
+if (typeof document !== "undefined") {
+  const saveAllNow = () => [...waiting.keys()].forEach((key) => saveNow(key));
+  window.addEventListener("pagehide", saveAllNow);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") saveAllNow();
+  });
 }

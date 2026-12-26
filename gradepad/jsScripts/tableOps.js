@@ -1,6 +1,6 @@
 import { calculateFinalGrade, calculateCurrentGPA } from './gradeCalc.js';
 import { setupMoveRowButton } from './dragDrop.js';
-import { toggleCollapse, showUndoToast, markSaving, markSaved, markSaveFailed } from './utils.js';
+import { toggleCollapse, showUndoToast, markSaving, markSaved, markSaveFailed, saveSoon, saveNow } from './utils.js';
 import { attachSyllabusButtonListeners } from './modal.js';
 import { confirmAction } from './confirmDialog.js';
 import { saveCourse, saveEvaluation, deleteCourse, restoreCourse, deleteEvaluation } from './db.js';
@@ -181,6 +181,26 @@ export function attachEventListeners(wrapper) {
     input.addEventListener('input', calculateFinalGrade);
   });
 
+  // A number input steps its value on Arrow Up and Arrow Down, and on the
+  // wheel while the cursor is in it. A student reaching for the next row, or
+  // scrolling the page with the pointer resting on a field, must never change
+  // a mark that way. The wheel is not cancelled, which would stop the page
+  // scrolling under the pointer: the field is read-only while the event
+  // passes, and a read-only field does not step.
+  if (wrapper.dataset.stepGuardAttached !== "true") {
+    wrapper.dataset.stepGuardAttached = "true";
+    const isFigure = (el) => el.matches?.(".gradeInput, .weightInput, .goalInput");
+    wrapper.addEventListener("keydown", (e) => {
+      if ((e.key === "ArrowUp" || e.key === "ArrowDown") && isFigure(e.target)) e.preventDefault();
+    });
+    wrapper.addEventListener("wheel", (e) => {
+      const field = e.target;
+      if (!isFigure(field) || field.readOnly || field !== document.activeElement) return;
+      field.readOnly = true;
+      setTimeout(() => { field.readOnly = false; }, 0);
+    }, { passive: true });
+  }
+
   // Add change listener to units dropdown to immediately recalculate GPA when units change
   table.querySelectorAll('.courseUnitsDropdown').forEach((dropdown) => {
     dropdown.removeEventListener("change", calculateCurrentGPA); // avoid duplicates
@@ -200,8 +220,8 @@ export function attachEventListeners(wrapper) {
 
   const semesterId = new URLSearchParams(window.location.search).get("semesterId");
 
-  // Wire up persistence once per wrapper. A single delegated focusout listener
-  // covers every current and future evaluation row (so added rows are saved
+  // Wire up persistence once per wrapper. The listeners are delegated, so they
+  // cover every current and future evaluation row (added rows are saved
   // without re-attaching), and the course record is created lazily on the first
   // edit so a table filled with only grades is never silently lost.
   if (semesterId && wrapper.dataset.saveWiringAttached !== "true") {
@@ -253,14 +273,6 @@ export function attachEventListeners(wrapper) {
         markSaveFailed();
       }
     };
-    // Text fields save when focus leaves them. The units dropdown saves on
-    // change instead: picking an option leaves focus on the select, so a blur
-    // may never come and the new unit value (and the GPA it feeds) was lost on
-    // reload.
-    [codeInput, topicInput].forEach((el) => el && el.addEventListener("blur", saveCourseHeader));
-    if (unitsDropdown) unitsDropdown.addEventListener("change", saveCourseHeader);
-    // The goal saves on change too: it is part of the course, like its units.
-    if (goalInput) goalInput.addEventListener("change", saveCourseHeader);
 
     // Persist one evaluation row, creating the course on first edit.
     const saveEvalRow = async (row) => {
@@ -312,18 +324,43 @@ export function attachEventListeners(wrapper) {
       }
     };
 
-    wrapper.addEventListener("focusout", (e) => {
-      const input = e.target;
-      if (!input.matches?.("input")) return;
-      const row = input.closest("tr");
-      if (!row) return;
+    // What an edit to `field` saves, and with which function: the course for
+    // its code, topic, units and goal, or the evaluation row the field is in.
+    // Empty for anything else on the sheet, such as the syllabus box.
+    const saveFor = (field) => {
+      if ([codeInput, topicInput, unitsDropdown, goalInput].includes(field)) return [wrapper, saveCourseHeader];
+      if (!field.matches?.("input")) return [];
+      const row = field.closest("tr");
+      if (!row) return [];
       const rowHasEvalInput = row.querySelector('.dueInput') || row.querySelector('.gradeInput') || row.querySelector('.weightInput');
-      const isEvalInput = input.classList.contains("dueInput") ||
-        input.classList.contains("gradeInput") ||
-        input.classList.contains("weightInput") ||
-        (rowHasEvalInput && input.closest("td")?.cellIndex === 0);
-      if (isEvalInput) saveEvalRow(row);
+      const isEvalInput = field.classList.contains("dueInput") ||
+        field.classList.contains("gradeInput") ||
+        field.classList.contains("weightInput") ||
+        (rowHasEvalInput && field.closest("td")?.cellIndex === 0);
+      return isEvalInput ? [row, saveEvalRow] : [];
+    };
+
+    // An edit is saved a moment after the typing stops, so the last mark typed
+    // survives a reload or a closed tab, and at once when its field is left or
+    // Enter is pressed in it. saveNow does nothing unless an edit is waiting,
+    // so leaving a field that has already been saved does not write it again.
+    wrapper.addEventListener("input", (e) => {
+      const [key, save] = saveFor(e.target);
+      if (key) saveSoon(key, save);
     });
+    const saveAtOnce = (e) => saveNow(saveFor(e.target)[0]);
+    wrapper.addEventListener("focusout", saveAtOnce);
+    wrapper.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") saveAtOnce(e);
+    });
+    // Picking a unit is a finished edit, and focus stays on the select, so
+    // there may never be a leaving to wait for: it saves at once as well.
+    if (unitsDropdown) {
+      unitsDropdown.addEventListener("change", () => {
+        saveSoon(wrapper, saveCourseHeader);
+        saveNow(wrapper);
+      });
+    }
   }
 
   // One "Add a row" for the sheet: it goes after the last evaluation, and the

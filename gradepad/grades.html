@@ -281,7 +281,7 @@ import { onAuthChange } from "./jsScripts/firebase.js";
 import { loadCourses, saveSemester, loadSemesters, saveCourse, saveEvaluation } from "./jsScripts/db.js";
 import { createNewTable, attachEventListeners, attachAllEventListeners } from "./jsScripts/tableOps.js";
 import { calculateCurrentGPA } from "./jsScripts/gradeCalc.js";
-import { markSaving, markSaved, markSaveFailed } from "./jsScripts/utils.js";
+import { markSaving, markSaved, markSaveFailed, saveSoon, saveNow } from "./jsScripts/utils.js";
 import { refreshSettings } from "./jsScripts/settings.js";
 import { updateGoal } from "./jsScripts/goal.js";
 
@@ -311,7 +311,6 @@ function ensureSemester(name) {
 }
 
 // Function to save semester name when user types
-let saveSemesterTimeout;
 let savingSemester = false;
 let pendingSemesterSave = false;
 async function saveSemesterName() {
@@ -359,7 +358,7 @@ async function saveSemesterName() {
       try { localStorage.setItem('lastSemesterId', currentSemesterId); } catch(_) {}
       markSaved();
     } else {
-      markSaveFailed();
+      return markSaveFailed();
     }
   } catch (err) {
     console.error("❌ Failed to save semester:", err);
@@ -373,16 +372,13 @@ async function saveSemesterName() {
   }
 }
 
-// Auto-save semester name when user types (with debounce)
+// The semester name is saved like every field on a sheet: a moment after the
+// typing stops, and at once when the field is left or Enter is pressed in it.
 if (semesterNameInput) {
-  semesterNameInput.addEventListener("input", () => {
-    clearTimeout(saveSemesterTimeout);
-    saveSemesterTimeout = setTimeout(saveSemesterName, 1000); // Wait 1 second after typing stops
-  });
-  
-  semesterNameInput.addEventListener("blur", () => {
-    clearTimeout(saveSemesterTimeout);
-    saveSemesterName(); // Save immediately when they leave the field
+  semesterNameInput.addEventListener("input", () => saveSoon(semesterNameInput, saveSemesterName));
+  semesterNameInput.addEventListener("blur", () => saveNow(semesterNameInput));
+  semesterNameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") saveNow(semesterNameInput);
   });
 }
 
