@@ -341,6 +341,18 @@
   }
 }
 
+/* The narrowest phones: a smaller note, so its arrow clears the label. */
+@media (max-width: 350px) {
+  .solution__hint {
+    font-size: 1.05rem;
+  }
+
+  .solution__hint .pen--arrow {
+    width: 36px;
+    left: -40px;
+  }
+}
+
 /* -------------------------------------------------------- lower sections */
 
 /* The sections below the hero: the goal example, the syllabus example and
