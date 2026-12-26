@@ -243,9 +243,24 @@ button.account__button:disabled {
 
 /* 39px down from the header's rule puts the first frame on a grid line. */
 .table-container {
+  /* The width is spelled out because the body is a column (see below): there
+     a block with auto margins shrinks to its contents unless it is told. */
+  width: 100%;
   max-width: calc(var(--measure) + 2 * var(--gutter));
   margin-inline: auto;
-  padding: 39px var(--gutter) 120px;
+  padding: 39px var(--gutter) 80px;
+}
+
+/* With few courses the page is shorter than the window. The sheets' column
+   takes the spare height, so the footer sits at the foot of the window and
+   not halfway up it. */
+body.gradebook {
+  display: flex;
+  flex-direction: column;
+}
+
+.gradebook > .table-container {
+  flex: 1 0 auto;
 }
 
 /* Courses flow along the row and wrap down the page. The row gap is two
@@ -1002,14 +1017,6 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
   #addTable {
     max-width: calc((100% - 28px) / 2);
   }
-}
-
-/* The one link out of the gradebook, quiet, two squares under the sheets. */
-.pad-foot {
-  margin-top: 40px;
-  font-size: 0.9rem;
-  line-height: 20px;
-  color: var(--ink-soft);
 }
 
 /* --------------------------------------------------------- syllabus dialog */
