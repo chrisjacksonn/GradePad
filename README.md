@@ -60,9 +60,10 @@ sign in, and a failed write says so instead of showing a green tick anyway.
 
 Static pages, ES modules, no framework. Vite bundles the five HTML entry points.
 
-The four content pages share one look, an engineering computation pad, set out in
+Every page shares one look, an engineering computation pad, set out in
 `styles/pad.css`: the colours, type, spacing and the ruled-table and pen-mark pieces.
-`landing.css` and `features.css` hold only what their own pages add.
+`landing.css`, `features.css` and `styles.css` (the gradebook) hold only what their
+own pages add.
 
 | Module | Responsibility |
 | --- | --- |
