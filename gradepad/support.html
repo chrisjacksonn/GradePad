@@ -175,14 +175,14 @@
                         <h2 class="title">Getting Started Guide</h2>
                     </div>
                     <div class="guide">
-                        <p class="guide__intro">You can use GradePad immediately without signing up for a one-time use, but your data won't be saved. To save your data and access it from any device, sign up with Google.</p>
+                        <p class="guide__intro">You can use GradePad immediately without signing up, and your data is kept in the browser you're using. To save it to an account and access it from any device, sign up with Google.</p>
 
                         <ol class="steps">
                             <li class="steps__item">
                                 <span class="label steps__no">01</span>
                                 <div>
                                     <h3 class="steps__name">Create Your Account</h3>
-                                    <p class="steps__text">Sign up with Google to save your data. No personal information required beyond what you're comfortable sharing. You can also use without signing up for one-time use, but your information won't be saved.</p>
+                                    <p class="steps__text">Sign up with Google to save your data. No personal information required beyond what you're comfortable sharing. You can also use GradePad without signing up: your information is kept in the browser you're using, on that device only.</p>
                                 </div>
                             </li>
                             <li class="steps__item">
@@ -223,7 +223,9 @@
                     <div class="contact">
                         <p class="contact__intro">Still need help? Send us a message and we'll get back to you within 24 hours.</p>
 
-                        <form class="contact-form" onsubmit="submitContactForm(event)">
+                        <p class="contact__how" id="contactHow">This form opens a new email in your own mail app, already filled in. Nothing is sent until you press send there. If you don't use a mail app, you'll be able to copy your message instead.</p>
+
+                        <form class="contact-form" id="contactForm">
                             <div class="field">
                                 <label class="label" for="name">Name</label>
                                 <input type="text" id="name" name="name" autocomplete="name" required>
@@ -253,7 +255,26 @@
                             </div>
 
                             <div class="contact-form__actions">
-                                <button type="submit" class="btn btn--ink">Send Message</button>
+                                <button type="submit" class="btn btn--ink" aria-describedby="contactHow">Open in my mail app</button>
+                            </div>
+
+                            <!-- Shown once the button has been pressed. Nothing in it says the
+                                 message was sent, because only the student can send it. -->
+                            <div class="contact-form__next" id="contactNext" hidden>
+                                <h3 class="label">Next step</h3>
+                                <p id="contactNextLead" tabindex="-1">Your mail app should have opened with your message ready to send. It isn't sent until you press send there.</p>
+                                <p>If that didn't work for you, copy your message, paste it into a new email, and send it to <a href="mailto:gradepadca@gmail.com">gradepadca@gmail.com</a>.</p>
+                                <div class="contact-form__copy">
+                                    <button type="button" class="btn btn--paper" id="contactCopy">Copy message</button>
+                                    <p role="status">
+                                        <span class="label contact-form__copied" id="contactCopied" hidden>Copied<svg class="pen pen--check" aria-hidden="true"><use href="#pen-check"/></svg></span>
+                                        <span class="small" id="contactCopyFailed" hidden>Couldn't copy it for you. Select the message below and copy it yourself.</span>
+                                    </p>
+                                </div>
+                                <div class="field" id="contactManual" hidden>
+                                    <label class="label" for="contactManualText">Message to copy</label>
+                                    <textarea id="contactManualText" rows="10" readonly></textarea>
+                                </div>
                             </div>
                         </form>
 
@@ -284,28 +305,86 @@
     </main>
 
     <script>
-        // Contact Form Submission
-        function submitContactForm(event) {
-            event.preventDefault();
+        // The contact form. The site has no server to send mail from, so the form
+        // opens the message as an email in the student's own mail app, and offers
+        // the same message to copy for anyone with no mail app. Nothing here may
+        // say a message was sent: only the student can send it.
 
-            const form = event.target;
-            const formData = new FormData(form);
-
-            // Get form values
-            const name = formData.get('name');
-            const email = formData.get('email');
-            const subject = formData.get('subject');
-            const message = formData.get('message');
-
-            // Create mailto link
-            const mailtoLink = `mailto:gradepadca@gmail.com?subject=${encodeURIComponent(subject + ' - ' + name)}&body=${encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\nMessage:\n' + message)}`;
-
-            // Open email client
-            window.location.href = mailtoLink;
-
-            // Show success message
-            alert('Your email client should open with your message. If it doesn\'t, please email us directly at gradepadca@gmail.com');
+        // The one step that leaves the page. Any browser, a headless one included,
+        // hands a mailto: link to the system, so a test that reaches this line
+        // opens a real mail app. It stands alone so that a test can swap it for a
+        // stand-in that only records the link.
+        function openInMailApp(link) {
+            window.location.href = link;
         }
+
+        (() => {
+            const ADDRESS = 'gradepadca@gmail.com';
+            const form = document.getElementById('contactForm');
+            const next = document.getElementById('contactNext');
+            const nextLead = document.getElementById('contactNextLead');
+            const copyButton = document.getElementById('contactCopy');
+            const copied = document.getElementById('contactCopied');
+            const copyFailed = document.getElementById('contactCopyFailed');
+            const manual = document.getElementById('contactManual');
+            const manualText = document.getElementById('contactManualText');
+            let copiedTimer = 0;
+
+            // One message in two forms: a mailto: link for a mail app, and plain
+            // text to paste into webmail.
+            function prepare() {
+                const data = new FormData(form);
+                const name = data.get('name');
+                const subject = `${data.get('subject')} - ${name}`;
+                const lines = `Name: ${name}\nEmail: ${data.get('email')}\n\nMessage:\n${data.get('message')}`.split(/\r\n|\r|\n/);
+                return {
+                    // RFC 6068: a line break in a mailto: body is written %0D%0A.
+                    link: `mailto:${ADDRESS}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\r\n'))}`,
+                    text: `To: ${ADDRESS}\nSubject: ${subject}\n\n${lines.join('\n')}`,
+                };
+            }
+
+            // The browser has already refused an incomplete form by the time this
+            // runs. Say what happens next before handing over to the mail app, and
+            // put it where it will be met: in view and under the keyboard's focus.
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const message = prepare();
+                next.hidden = false;
+                nextLead.focus({ preventScroll: true });
+                next.scrollIntoView({ block: 'nearest' });
+                openInMailApp(message.link);
+            });
+
+            copyButton.addEventListener('click', async () => {
+                // An earlier "Copied" says nothing about this press.
+                clearTimeout(copiedTimer);
+                copied.hidden = true;
+                // The form can be edited after the first press, so read it again.
+                if (!form.reportValidity()) return;
+                const message = prepare();
+                try {
+                    await navigator.clipboard.writeText(message.text);
+                    copyFailed.hidden = true;
+                    manual.hidden = true;
+                    copied.hidden = false;
+                    copiedTimer = setTimeout(() => { copied.hidden = true; }, 4000);
+                } catch (_) {
+                    // No clipboard to write to, or the browser said no. Lay the
+                    // message out, selected, to be copied by hand.
+                    copyFailed.hidden = false;
+                    manualText.value = message.text;
+                    manual.hidden = false;
+                    manualText.focus();
+                    manualText.select();
+                }
+            });
+
+            // Keep the laid-out copy in step with the form while it is showing.
+            form.addEventListener('input', () => {
+                if (!manual.hidden) manualText.value = prepare().text;
+            });
+        })();
     </script>
     <script type="module">
         import { setupSiteHeader } from './jsScripts/siteHeader.js';
