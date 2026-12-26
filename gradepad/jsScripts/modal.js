@@ -17,16 +17,27 @@ export function attachSyllabusButtonListeners(tableElement) {
   // modal is rendered does not permanently block wiring.
   tableElement.dataset.syllabusWired = "true";
 
-  syllabusButton.addEventListener("click", () => {
+  // Opening puts the cursor in the box you are about to paste into, and
+  // closing hands focus back to the button, so the keyboard is never left
+  // behind the dialog.
+  const openDialog = () => {
     syllabusModal.style.display = "flex";
-  });
-
-  closeModal.addEventListener("click", () => {
+    syllabusTextbox.focus();
+  };
+  const closeDialog = () => {
     syllabusModal.style.display = "none";
-  });
+    syllabusButton.focus();
+  };
+
+  syllabusButton.addEventListener("click", openDialog);
+  closeModal.addEventListener("click", closeDialog);
 
   window.addEventListener("click", (event) => {
-    if (event.target === syllabusModal) syllabusModal.style.display = "none";
+    if (event.target === syllabusModal) closeDialog();
+  });
+
+  syllabusModal.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeDialog();
   });
 
   parseSyllabusButton.addEventListener("click", async () => {
