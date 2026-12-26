@@ -1,25 +1,28 @@
 /* The gradebook page. The shared pieces (paper, header cells, type, pen, the
    boxed answer) are in pad.css. A course is drawn the way the home page draws
-   its example: a sheet ruled in ink, with a title block, blanks to write in,
-   lost marks in red pen and the current mark boxed.
+   its example: a sheet ruled in ink, with a title block, figures written in
+   by hand, lost marks in red pen and the current mark boxed.
 
    The markup is built in tableOps.js and mirrored once in grades.html for the
    first paint. Several scripts find their way around it by class name and by
    row and cell position, so the selectors here follow that markup rather than
-   the other way round. */
+   the other way round.
+
+   The sheets are ruled on the pad's own squares. Every rule is 1px and every
+   height below is a whole number of 20px squares including its rule, so the
+   rules of a sheet land exactly on the lines printed behind it, on any
+   screen, instead of a pixel or two beside them. */
 
 /* A working page gets more of a wide screen than the reading pages do, and
    the margin line only where it clears the sheets. */
 .gradebook {
   --measure: 1340px;
 
-  /* The page's controls, drawn as quick pen strokes rather than stock icons,
-     so a button looks like something written on the sheet. They are used as
+  /* The page's few controls, drawn as quick pen strokes. They are used as
      masks, which lets each one take the colour of its button. */
   --glyph-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.4C9.9 7.7 10.4 12.4 9.9 16.7'/%3E%3Cpath d='M3.3 10.4C7.6 9.8 12.5 10.3 16.8 9.6'/%3E%3C/svg%3E");
   --glyph-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.6 4.4C8.2 8 12 11.9 15.7 15.4'/%3E%3Cpath d='M15.5 4.3C11.9 8.1 8.2 12 4.4 15.8'/%3E%3C/svg%3E");
   --glyph-grip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.6 5.9C7.8 5.5 12.2 5.9 16.5 5.4'/%3E%3Cpath d='M3.5 10.2C7.8 9.8 12.3 10.3 16.5 9.8'/%3E%3Cpath d='M3.6 14.5C7.9 14.2 12.2 14.6 16.4 14.1'/%3E%3C/svg%3E");
-  --glyph-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.4 4.3C10.4 6.2 8.2 8.3 6.5 10.2'/%3E%3Cpath d='M6.5 10.2C8.4 12 10.6 13.9 12.7 15.7'/%3E%3C/svg%3E");
   /* The same hand, in ink, as the arrow on a drop-down. */
   --glyph-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2317211b' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.6 7.4C6.5 9.4 8.3 11.3 10 13.1'/%3E%3Cpath d='M10 13.1C11.8 11.2 13.6 9.4 15.5 7.3'/%3E%3C/svg%3E");
 }
@@ -76,7 +79,7 @@
   align-items: center;
   gap: 16px;
   margin-left: auto;
-  padding-inline: 20px 28px;
+  padding-inline: 20px 30px;
 }
 
 /* The figure the whole page adds up to, ringed in red pen like the mark on
@@ -85,7 +88,7 @@
   position: relative;
   display: inline-block;
   color: var(--red);
-  font-size: 1.5rem;
+  font-size: 1.7rem;
   line-height: 1;
 }
 
@@ -98,10 +101,10 @@
 }
 
 .gpa .pen--circle {
-  left: -0.42em;
-  top: -0.42em;
-  width: calc(100% + 0.84em);
-  height: calc(100% + 0.7em);
+  left: -0.4em;
+  top: -0.36em;
+  width: calc(100% + 0.8em);
+  height: calc(100% + 0.6em);
   stroke-width: 2px;
 }
 
@@ -132,6 +135,10 @@ button.account__button {
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
+}
+
+button.account__button:focus-visible {
+  outline-offset: -5px;
 }
 
 button.account__button:disabled {
@@ -183,27 +190,29 @@ button.account__button:disabled {
 
 /* ----------------------------------------------------------------- sheets */
 
+/* 39px down from the header's rule puts the first frame on a grid line. */
 .table-container {
   max-width: calc(var(--measure) + 2 * var(--gutter));
   margin-inline: auto;
-  padding: clamp(24px, 4vw, 44px) var(--gutter) 120px;
+  padding: 39px var(--gutter) 120px;
 }
 
-/* Courses flow along the row and wrap down the page. */
+/* Courses flow along the row and wrap down the page. The row gap is two
+   squares less the frame's own rule, which keeps the next row of sheets on
+   the grid. */
 .table-row {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 32px 28px;
+  gap: 39px 28px;
 }
 
-/* One course: the frame the sheet is ruled inside. On a narrow screen the
-   sheet scrolls sideways inside its frame rather than moving the page. */
+/* One course: the frame the sheet is ruled inside. */
 .table-wrapper {
   flex: 1 1 560px;
   min-width: 0;
-  max-width: 680px;
-  border: 1.5px solid var(--ink);
+  max-width: 700px;
+  border: 1px solid var(--ink);
   overflow-x: auto;
 }
 
@@ -217,14 +226,17 @@ button.account__button:disabled {
 
 .table-wrapper table {
   width: 100%;
-  min-width: 472px;
-  border-collapse: collapse;
+  min-width: 480px;
+  border-collapse: separate;
+  border-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 
+/* Two squares to a row, with the row's own rule as the line you write on. */
 .table-wrapper th,
 .table-wrapper td {
-  padding: 6px 10px;
+  height: 40px;
+  padding: 0 10px;
   text-align: left;
   vertical-align: middle;
   border-bottom: 1px solid var(--ink-faint);
@@ -235,16 +247,23 @@ button.account__button:disabled {
   border-left: 1px solid var(--ink-faint);
 }
 
+/* The last evaluation is ruled off in ink from the answer below it. */
+.table-wrapper tr:nth-last-child(2) > td {
+  border-bottom-color: var(--ink);
+}
+
 /* Title block: course, topic and units as on the pad's own header, then the
-   tools for this sheet. */
+   two things you can do to the whole sheet. Three squares tall. */
 .table-wrapper td.courseHeader {
+  height: 60px;
   padding: 0;
-  border-bottom: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
 }
 
 .titleBox {
   display: flex;
   align-items: stretch;
+  min-height: 59px;
 }
 
 .titleCell {
@@ -252,7 +271,7 @@ button.account__button:disabled {
   align-content: center;
   gap: 3px;
   min-width: 0;
-  padding: 9px 12px 8px;
+  padding: 0 12px;
   border-left: 1px solid var(--ink-faint);
 }
 
@@ -261,7 +280,7 @@ button.account__button:disabled {
 }
 
 .titleCell--code {
-  flex: 0 0 128px;
+  flex: 0 0 132px;
   cursor: text;
 }
 
@@ -290,12 +309,7 @@ button.account__button:disabled {
 .titleCell input::placeholder {
   font-weight: 500;
   color: var(--ink-soft);
-  opacity: 0.65;
-}
-
-.titleCell input:focus-visible,
-.titleCell select:focus-visible {
-  outline-offset: 4px;
+  opacity: 0.55;
 }
 
 .titleCell select {
@@ -307,88 +321,75 @@ button.account__button:disabled {
   cursor: pointer;
 }
 
-/* The syllabus is a field on the form like the others, and what is written
-   in it is the thing to press. */
-.titleCell--syllabus {
-  flex: none;
+/* The field being written in gets paper under it and a firmer line, in ink.
+   Red is kept for marks. */
+.titleCell:focus-within,
+.header-cell--term:focus-within {
+  background: var(--sheet);
+  box-shadow: inset 0 -2px 0 var(--ink);
 }
 
-.syllabusButton {
+.titleCell input:focus-visible,
+.titleCell select:focus-visible,
+#semesterName:focus-visible {
+  outline: none;
+}
+
+.titleCell--tools:focus-within {
+  background: none;
+  box-shadow: none;
+}
+
+/* Fold and Remove, as words in the pad's own printed style. */
+.titleCell--tools {
+  flex: none;
+  justify-items: start;
+  gap: 7px;
+}
+
+.titleCell--tools button,
+.sheetFoot button,
+.modal .close {
   padding: 0;
   background: none;
   border: 0;
   border-radius: 0;
-  font-size: 1.12rem;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 650;
+  font-stretch: 82%;
   line-height: 1.2;
-  text-align: left;
-  text-decoration: underline;
-  text-decoration-color: rgba(23, 33, 27, 0.38);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
+  transition: color 0.12s ease;
 }
 
-.syllabusButton:hover {
-  text-decoration-color: var(--red);
-}
-
-.titleCell--tools {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 2px;
-  padding: 0 6px;
-}
-
-.titleCell--tools button {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius);
-  color: var(--ink-soft);
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.titleCell--tools button::before {
-  content: "";
-  width: 19px;
-  height: 19px;
-  background: currentColor;
-  -webkit-mask: var(--glyph) center / contain no-repeat;
-  mask: var(--glyph) center / contain no-repeat;
-  transition: rotate 0.2s ease;
-}
-
-.titleCell--tools button:hover {
-  background: var(--paper-deep);
+.titleCell--tools button:hover,
+.sheetFoot button:hover,
+.modal .close:hover {
   color: var(--ink);
-}
-
-/* Crossed out, as you would strike a course off a list. */
-.deleteButton {
-  --glyph: var(--glyph-cross);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .titleCell--tools .deleteButton:hover {
   color: var(--red);
 }
 
-.fullScreen {
-  --glyph: var(--glyph-chevron);
+.when-folded,
+table.collapsed .when-open {
+  display: none;
 }
 
-/* Column heads, printed like the pad's own labels. */
+table.collapsed .when-folded {
+  display: inline;
+}
+
+/* Column heads, printed like the pad's own labels. Two squares. */
 .table-wrapper .columnTitles th {
-  padding-block: 9px;
-  border-bottom: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
   font-size: 0.72rem;
   font-weight: 650;
   font-stretch: 82%;
@@ -402,7 +403,7 @@ button.account__button:disabled {
 }
 
 .columnTitles th:nth-child(3) {
-  width: 72px;
+  width: 74px;
 }
 
 .columnTitles th:nth-child(4) {
@@ -410,11 +411,11 @@ button.account__button:disabled {
 }
 
 .columnTitles th:nth-child(5) {
-  width: 92px;
+  width: 72px;
 }
 
 .columnTitles th:nth-child(6) {
-  width: 102px;
+  width: 58px;
 }
 
 .columnTitles th:nth-child(n + 3):nth-child(-n + 5),
@@ -427,26 +428,23 @@ button.account__button:disabled {
 .table-wrapper td:nth-child(4),
 .columnTitles th:nth-child(3),
 .columnTitles th:nth-child(4) {
-  padding-inline: 7px;
+  padding-inline: 5px;
 }
 
-/* The row buttons explain themselves, so their column needs no title. */
+/* The row tools explain themselves, so their column needs no title. */
 .table-wrapper .columnTitles th:nth-child(6) {
   font-size: 0;
 }
 
-/* A cell you can write in. Names and dates sit in their cells as plain text,
-   the way the home page's example sets them. Marks and weights, the figures
-   everything else is worked out from, are written on a ruled blank. All of
-   them get paper under the pen while you are writing. */
+/* A cell you can write in. There is no box and no extra underline: the row's
+   rule is the line, and the cell gets paper under the pen while you write. */
 .table-wrapper td > input {
   display: block;
   width: 100%;
-  min-height: 40px;
-  padding: 4px 4px 0;
+  height: 38px;
+  padding: 0 4px;
   background: transparent;
   border: 0;
-  border-bottom: 1.5px solid transparent;
   border-radius: 0;
   text-overflow: ellipsis;
   transition: background-color 0.15s ease;
@@ -458,8 +456,8 @@ button.account__button:disabled {
 
 .table-wrapper td > input:focus-visible {
   background: var(--sheet);
-  border-bottom-color: transparent;
-  outline-offset: 0;
+  box-shadow: inset 0 -2px 0 var(--ink);
+  outline: none;
 }
 
 .table-wrapper td:first-child > input {
@@ -470,7 +468,7 @@ button.account__button:disabled {
 .table-wrapper td > input::placeholder {
   font-weight: 400;
   color: var(--ink-soft);
-  opacity: 0.6;
+  opacity: 0.5;
 }
 
 .table-wrapper td > .dueInput {
@@ -479,15 +477,15 @@ button.account__button:disabled {
   color: var(--ink-soft);
 }
 
+/* Marks and weights are written in by hand, and never cut short. */
 .table-wrapper td > .gradeInput,
 .table-wrapper td > .weightInput {
   padding-inline: 0;
-  border-bottom-color: rgba(23, 33, 27, 0.38);
-  text-overflow: clip;
   font-family: var(--hand);
   font-size: 1.3rem;
   line-height: 1.1;
   text-align: right;
+  text-overflow: clip;
   -moz-appearance: textfield;
   appearance: textfield;
 }
@@ -500,45 +498,40 @@ button.account__button:disabled {
   margin: 0;
 }
 
-/* What a piece of work cost, in red pen. The width is reserved because this
-   is the one cell whose content changes size as you type. */
+/* What a piece of work cost, in red pen. Each row leans a little differently,
+   as the home page's example does, so the column does not look stamped. */
 .lostOutput {
   display: inline-block;
-  min-width: 64px;
   font-family: var(--hand);
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   line-height: 1;
   white-space: nowrap;
+  rotate: -3deg;
+}
+
+.table-wrapper tr:nth-child(4n) .lostOutput {
+  rotate: -1deg;
+  translate: 2px 1px;
+}
+
+.table-wrapper tr:nth-child(4n + 1) .lostOutput {
+  rotate: -4.5deg;
+}
+
+.table-wrapper tr:nth-child(4n + 2) .lostOutput {
   rotate: -2deg;
+  translate: -1px 0;
 }
 
 .lostOutput[data-sign="loss"] {
   color: var(--red);
 }
 
-.lostOutput[data-sign="gain"] {
-  color: var(--print);
-}
-
-/* Nothing to score yet: a short dash, ruled rather than typed. */
-.lostOutput:empty {
-  rotate: none;
-}
-
-.lostOutput:empty::before {
-  content: "";
-  display: inline-block;
-  width: 12px;
-  border-top: 1.5px solid rgba(23, 33, 27, 0.38);
-  vertical-align: middle;
-}
-
-/* Row tools: add below, remove, and the handle to drag a row by. Their text
-   stays for screen readers and the glyph is drawn over it. Where there is a
-   pointer to hover with, they stay quiet until the row is in use, so nine
-   buttons do not shout over three marks. */
+/* Row tools: strike a row out, or take it by the handle. They are pen marks
+   too, and on a page of figures a loose cross reads as "times", so where
+   there is a pointer to hover with they only show on the row in use. */
 .table-wrapper td.actionsColumn {
-  padding-inline: 6px;
+  padding-inline: 4px;
   text-align: right;
   white-space: nowrap;
 }
@@ -546,7 +539,7 @@ button.account__button:disabled {
 .actionsColumn button {
   display: inline-grid;
   place-items: center;
-  width: 28px;
+  width: 24px;
   height: 30px;
   padding: 0;
   background: transparent;
@@ -564,15 +557,11 @@ button.account__button:disabled {
 
 .actionsColumn button::before {
   content: "";
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   background: currentColor;
   -webkit-mask: var(--glyph) center / contain no-repeat;
   mask: var(--glyph) center / contain no-repeat;
-}
-
-.addRowBtn {
-  --glyph: var(--glyph-plus);
 }
 
 .removeRowBtn {
@@ -594,13 +583,19 @@ button.account__button:disabled {
 
 @media (hover: hover) {
   .actionsColumn button {
-    opacity: 0.45;
+    opacity: 0;
   }
 
   .table-wrapper tr:hover .actionsColumn button,
   .table-wrapper tr:focus-within .actionsColumn button {
     opacity: 1;
   }
+}
+
+/* A course always keeps one row, so its last row offers no way to strike it
+   out. (The fourth row of the table is the second evaluation.) */
+.table-wrapper table:not(:has(tr:nth-child(4) .gradeInput)) .removeRowBtn {
+  visibility: hidden;
 }
 
 /* The handle claims the gesture, so dragging a row on a touch screen reorders
@@ -615,19 +610,15 @@ tr.dragging {
   position: relative;
   z-index: 1;
   background: var(--sheet);
-  outline: 2px solid var(--red);
+  outline: 2px solid var(--ink);
   outline-offset: -2px;
   touch-action: none;
 }
 
-/* The answer row: the current mark, boxed. */
+/* The answer row: the current mark, boxed, always in ink like the example on
+   the home page. Four squares, less the rule of the foot below it. */
 .table-wrapper #finalGradeRow td {
-  padding-block: 10px;
-  border-top: 1.5px solid var(--ink);
-  border-bottom: 0;
-}
-
-.table-wrapper tr:nth-last-child(2) td {
+  height: 79px;
   border-bottom: 0;
 }
 
@@ -645,92 +636,70 @@ tr.dragging {
   text-align: right;
 }
 
-.finalGrade[data-standing="good"] {
-  color: var(--print);
-}
-
-.finalGrade[data-standing="low"] {
-  color: var(--red);
-}
-
-/* Nothing graded yet, so there is no answer to box. */
-.answer:has(.finalGrade:not([data-standing])),
-.answer:has(.finalGrade[data-standing="pending"]) {
-  font-size: 1.35rem;
-  color: var(--ink-soft);
+/* Nothing graded yet: the box is there, faint and empty, waiting. The word
+   stays in the page for screen readers and for the script that reads it. */
+.finalGrade:not([data-standing]),
+.finalGrade[data-standing="pending"] {
+  color: transparent;
 }
 
 .answer:has(.finalGrade:not([data-standing])) .pen--box,
 .answer:has(.finalGrade[data-standing="pending"]) .pen--box {
-  display: none;
+  opacity: 0.3;
 }
 
-/* -------------------------------------------------------------- collapsed */
-
-/* A collapsed course keeps its name, its tools, the marks and the answer, and
-   gives the rest of its width back to the row. */
-.table-wrapper:has(table.collapsed) {
-  flex: 0 0 auto;
-  width: 280px;
-}
-
-.table-wrapper table.collapsed {
-  min-width: 0;
-}
-
-table.collapsed .collapse-hide,
-table.collapsed td:nth-child(2),
-table.collapsed td:nth-child(4),
-table.collapsed td:nth-child(5),
-table.collapsed td:nth-child(6) {
-  display: none;
-}
-
-/* The answer row has two cells of its own and keeps both. */
-table.collapsed #finalGradeRow td {
-  display: table-cell;
-}
-
-table.collapsed .titleBox {
-  flex-wrap: wrap;
-}
-
-table.collapsed .titleCell--units {
-  display: none;
-}
-
-table.collapsed .titleCell--code {
-  flex: 1 1 0;
-}
-
-table.collapsed .titleCell--topic {
-  order: 3;
-  flex: 1 0 100%;
-  border-left: 0;
+/* The foot of the sheet: the two things you do to its rows, as quiet printed
+   words. Two squares. */
+.sheetFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 40px;
+  padding: 0 12px;
   border-top: 1px solid var(--ink-faint);
 }
 
-table.collapsed .fullScreen::before {
-  rotate: 180deg;
+.addLastRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.addLastRow::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  background: currentColor;
+  -webkit-mask: var(--glyph-plus) center / contain no-repeat;
+  mask: var(--glyph-plus) center / contain no-repeat;
+}
+
+/* ----------------------------------------------------------------- folded */
+
+/* A folded course is its title block and its current mark, in the same place
+   and at the same width, so a page of them reads as a list of marks. */
+table.collapsed tr:not(:first-child):not(#finalGradeRow),
+.table-wrapper:has(table.collapsed) .sheetFoot {
+  display: none;
 }
 
 /* ------------------------------------------------------------- add course */
 
-/* A blank sheet waiting at the end of the row. */
+/* The next blank form in the row: an empty title block the width of a sheet. */
 #addTable {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 10px;
-  min-width: 190px;
-  min-height: 112px;
-  padding: 0 24px;
+  flex: 1 1 560px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 700px;
+  height: 61px;
+  padding: 0 14px;
   background: transparent;
-  border: 1.5px dashed rgba(23, 33, 27, 0.45);
+  border: 1px solid var(--rule);
   border-radius: 0;
   color: var(--ink-soft);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 650;
   font-stretch: 84%;
   letter-spacing: 0.11em;
@@ -745,8 +714,8 @@ table.collapsed .fullScreen::before {
 
 #addTable::before {
   content: "";
-  width: 24px;
-  height: 24px;
+  width: 17px;
+  height: 17px;
   background: currentColor;
   -webkit-mask: var(--glyph-plus) center / contain no-repeat;
   mask: var(--glyph-plus) center / contain no-repeat;
@@ -755,13 +724,20 @@ table.collapsed .fullScreen::before {
 #addTable:hover {
   background: rgba(251, 251, 246, 0.6);
   border-color: var(--ink);
-  border-style: solid;
   color: var(--ink);
+}
+
+/* Half the row at most where sheets sit two up, the same as a sheet. */
+@media (min-width: 1260px) {
+  #addTable {
+    max-width: calc((100% - 28px) / 2);
+  }
 }
 
 /* --------------------------------------------------------- syllabus dialog */
 
-/* Shown and hidden by modal.js through its inline display. */
+/* Shown and hidden by modal.js through its inline display. The pad stays
+   visible behind it, and the dialog is one loose sheet you paste onto. */
 .modal {
   position: fixed;
   inset: 0;
@@ -770,16 +746,15 @@ table.collapsed .fullScreen::before {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(23, 33, 27, 0.5);
+  background: rgba(233, 241, 225, 0.82);
 }
 
 .modal-content {
   display: flex;
   flex-direction: column;
-  gap: 14px;
   width: min(720px, 100%);
   max-height: calc(100vh - 40px);
-  padding: 20px 24px 24px;
+  padding: 0 28px;
   animation: sheet-down 0.22s ease-out;
 }
 
@@ -794,55 +769,25 @@ table.collapsed .fullScreen::before {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 52px;
+  border-bottom: 1px solid var(--ink-faint);
 }
 
-.modal .close {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  margin-right: -8px;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: var(--radius);
-  color: var(--ink-soft);
-  font-size: 0;
-  cursor: pointer;
-}
-
-.modal .close::before {
-  content: "";
-  width: 18px;
-  height: 18px;
-  background: currentColor;
-  -webkit-mask: var(--glyph-cross) center / contain no-repeat;
-  mask: var(--glyph-cross) center / contain no-repeat;
-}
-
-.modal .close:hover {
-  background: var(--paper-deep);
-  color: var(--ink);
-}
-
-/* Where the outline is pasted. It is set in the page's own face, and when it
-   has focus its border turns red rather than gaining a second ring. */
+/* Where the outline is pasted: the sheet itself, with no box inside it. */
 .syllabusTextbox {
   flex: 1 1 auto;
   width: 100%;
-  min-height: min(320px, 42vh);
-  padding: 14px 16px;
-  background: #ffffff;
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius);
+  min-height: min(340px, 44vh);
+  padding: 18px 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   font-size: 0.98rem;
   line-height: 1.5;
-  resize: vertical;
+  resize: none;
 }
 
 .syllabusTextbox:focus-visible {
-  border-color: var(--red);
-  box-shadow: 0 0 0 1px var(--red);
   outline: none;
 }
 
@@ -856,10 +801,12 @@ table.collapsed .fullScreen::before {
   align-items: center;
   justify-content: space-between;
   gap: 14px 24px;
+  padding-block: 16px 22px;
+  border-top: 1px solid var(--ink-faint);
 }
 
 .syllabusNote {
-  max-width: 48ch;
+  max-width: 52ch;
   font-size: 0.85rem;
   line-height: 1.4;
   color: var(--ink-soft);
@@ -876,37 +823,42 @@ table.collapsed .fullScreen::before {
 }
 
 @media (max-width: 560px) {
+  .modal-content {
+    padding-inline: 18px;
+  }
+
   .modal-footer {
     flex-direction: column;
     align-items: stretch;
   }
 }
 
-/* ------------------------------------------------------------- undo toast */
+/* ------------------------------------------------------------- undo notice */
 
+/* A slip of paper at the foot of the page, on the left, clear of the stamp. */
 #toastContainer {
   position: fixed;
-  bottom: 24px;
-  left: 50%;
+  bottom: 22px;
+  left: var(--gutter);
   z-index: 3000;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  translate: -50% 0;
 }
 
 .toast {
   display: flex;
   align-items: center;
   gap: 18px;
-  padding: 10px 14px 10px 16px;
-  background: var(--ink);
-  border-radius: var(--radius);
-  color: var(--paper);
+  padding: 9px 14px 9px 16px;
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
   font-size: 0.95rem;
   font-weight: 550;
   white-space: nowrap;
   opacity: 0;
+  rotate: -1deg;
   translate: 0 8px;
   transition:
     opacity 0.2s ease,
@@ -922,15 +874,13 @@ table.collapsed .fullScreen::before {
   padding: 4px 2px;
   background: none;
   border: 0;
-  color: var(--paper);
+  color: var(--ink);
   font-weight: 800;
   text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
   text-underline-offset: 3px;
   cursor: pointer;
-}
-
-.toast-undo:focus-visible {
-  outline-color: var(--paper);
 }
 
 /* ------------------------------------------------------------ save status */
@@ -976,19 +926,17 @@ table.collapsed .fullScreen::before {
 
 /* ------------------------------------------------------------------ phone */
 
-/* On a phone a row of six cells will not fit, so each evaluation takes two
-   lines: its name and figures, then its due date and the row tools. The
-   table's own elements are laid out as grids for this, which leaves the
-   markup, and everything the scripts look for in it, exactly as it is. */
+/* On a phone a row of six cells will not fit, so the table's own elements are
+   laid out as grids, which leaves the markup, and everything the scripts look
+   for in it, exactly as it is. An evaluation takes two lines: its name and
+   figures, then a slimmer line for its due date and its tools. Both lines are
+   always there. Opening the second only for the row in use made the page
+   jump under your finger as focus moved, so taps landed on the wrong thing. */
 @media (max-width: 560px) {
-  .table-row {
-    gap: 24px;
-  }
 
   .table-wrapper,
-  .table-wrapper:has(table.collapsed) {
+  #addTable {
     flex: 1 1 100%;
-    width: auto;
     max-width: none;
     overflow-x: visible;
   }
@@ -1001,16 +949,18 @@ table.collapsed .fullScreen::before {
 
   .table-wrapper tr {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 64px 60px 78px;
+    grid-template-columns: minmax(0, 1fr) 70px 60px 72px;
     align-items: center;
     border-bottom: 1px solid var(--ink-faint);
   }
 
   .table-wrapper th,
-  .table-wrapper td {
+  .table-wrapper td,
+  .table-wrapper tr:nth-last-child(2) > td {
     display: block;
     min-width: 0;
-    padding: 4px 8px;
+    height: auto;
+    padding: 0 8px;
     border: 0;
   }
 
@@ -1027,84 +977,67 @@ table.collapsed .fullScreen::before {
   .table-wrapper td:nth-child(3),
   .table-wrapper th:nth-child(3) {
     grid-area: 1 / 2;
+    padding-inline: 5px;
   }
 
   .table-wrapper td:nth-child(4),
   .table-wrapper th:nth-child(4) {
     grid-area: 1 / 3;
+    padding-inline: 5px;
   }
 
   .table-wrapper td:nth-child(5),
   .table-wrapper th:nth-child(5) {
     grid-area: 1 / 4;
-    padding-right: 12px;
+    padding-right: 10px;
   }
 
-  .lostOutput {
-    min-width: 0;
-    font-size: 1.15rem;
-  }
-
-  /* Second line: the due date, labelled here because its column head is gone,
-     and the row tools. */
-  .table-wrapper tr:not(#finalGradeRow) > td:nth-child(2) {
-    grid-area: 2 / 1;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding-bottom: 8px;
-  }
-
-  .table-wrapper tr:not(#finalGradeRow) > td:nth-child(2)::before {
-    content: "Due";
-    flex: none;
-    font-size: 0.66rem;
-    font-weight: 650;
-    font-stretch: 82%;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--print);
-  }
-
-  .table-wrapper td > .dueInput {
-    min-height: 32px;
-    border-bottom-color: rgba(23, 33, 27, 0.28);
-  }
-
-  .table-wrapper td.actionsColumn {
-    grid-area: 2 / 2 / auto / -1;
-    padding-bottom: 8px;
-  }
-
-  .actionsColumn button {
-    width: 34px;
-    height: 32px;
-  }
-
-  .table-wrapper .columnTitles {
-    border-bottom: 1.5px solid var(--ink);
-  }
-
-  /* The wide-screen column widths must not carry into this grid, or the
-     heads sit to the right of their columns. */
-  .table-wrapper .columnTitles th {
-    width: auto;
-    padding-block: 8px;
-    border-bottom: 0;
-    font-size: 0.66rem;
-    letter-spacing: 0.08em;
-  }
-
-  .table-wrapper td:nth-child(3),
-  .table-wrapper td:nth-child(4),
-  .table-wrapper .columnTitles th:nth-child(3),
-  .table-wrapper .columnTitles th:nth-child(4) {
-    padding-inline: 5px;
+  .table-wrapper td > input {
+    height: 39px;
   }
 
   .table-wrapper td > .gradeInput,
   .table-wrapper td > .weightInput {
     font-size: 1.2rem;
+  }
+
+  .lostOutput {
+    font-size: 1.2rem;
+  }
+
+  /* Second line: the due date and the row tools. */
+  .table-wrapper tr:not(#finalGradeRow) > td:nth-child(2) {
+    grid-area: 2 / 1;
+  }
+
+  .table-wrapper td > .dueInput {
+    height: 30px;
+    margin-bottom: 9px;
+    padding-inline: 4px;
+    font-size: 0.88rem;
+  }
+
+  .table-wrapper td.actionsColumn {
+    grid-area: 2 / 2 / auto / -1;
+    padding: 0 6px 9px;
+  }
+
+  .actionsColumn button {
+    width: 38px;
+    height: 30px;
+  }
+
+  .table-wrapper .columnTitles {
+    min-height: 40px;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  /* The wide-screen column widths must not carry into this grid. */
+  .table-wrapper .columnTitles th {
+    width: auto;
+    border-bottom: 0;
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
   }
 
   .table-wrapper .columnTitles th:nth-child(2),
@@ -1119,8 +1052,9 @@ table.collapsed .fullScreen::before {
   }
 
   .table-wrapper td.courseHeader {
+    height: auto;
     padding: 0;
-    border-bottom: 1.5px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
   }
 
   .titleBox {
@@ -1128,7 +1062,8 @@ table.collapsed .fullScreen::before {
   }
 
   .titleCell {
-    padding-inline: 8px;
+    min-height: 59px;
+    padding-inline: 10px;
   }
 
   .titleCell--code {
@@ -1138,18 +1073,16 @@ table.collapsed .fullScreen::before {
   .titleCell--topic {
     order: 3;
     flex: 1 0 100%;
+    min-height: 60px;
     border-left: 0;
     border-top: 1px solid var(--ink-faint);
-  }
-
-  .titleCell--tools {
-    padding-inline: 2px;
   }
 
   /* The answer row: label on the left, the boxed mark on the right. */
   .table-wrapper #finalGradeRow {
     grid-template-columns: auto minmax(0, 1fr);
-    border-top: 1.5px solid var(--ink);
+    min-height: 80px;
+    border-top: 1px solid var(--ink);
     border-bottom: 0;
   }
 
@@ -1158,8 +1091,8 @@ table.collapsed .fullScreen::before {
   }
 
   .table-wrapper #finalGradeRow td {
-    padding: 10px 8px;
-    border: 0;
+    height: auto;
+    padding: 0 8px;
   }
 
   .table-wrapper #finalGradeRow td.finalLabel {
@@ -1168,31 +1101,10 @@ table.collapsed .fullScreen::before {
 
   .table-wrapper #finalGradeRow td.finalCell {
     grid-area: 1 / 2;
-    display: block;
   }
 
-  /* Collapsed on a phone: the name and the mark, across the full width. */
-  .table-wrapper table.collapsed tr {
-    grid-template-columns: minmax(0, 1fr) 72px;
-  }
-
-  .table-wrapper table.collapsed #finalGradeRow {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  /* The due date's own line goes when the course is collapsed, like its
-     column does on a wide screen. */
-  .table-wrapper table.collapsed tr:not(#finalGradeRow) > td:nth-child(2) {
-    display: none;
-  }
-
-  .table-wrapper table.collapsed #finalGradeRow td {
-    display: block;
-  }
-
-  #addTable {
-    flex: 1 1 100%;
-    min-height: 72px;
+  #toastContainer {
+    left: 16px;
   }
 }
 

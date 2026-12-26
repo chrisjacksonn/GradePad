@@ -69,11 +69,11 @@
               <div class="titleBox">
                 <label class="titleCell titleCell--code">
                   <span class="label">Course</span>
-                  <input type="text" placeholder="Code" class="courseCode">
+                  <input type="text" placeholder="MATH 211" class="courseCode">
                 </label>
                 <label class="titleCell titleCell--topic">
                   <span class="label">Topic</span>
-                  <input type="text" placeholder="Course name" class="courseTopic">
+                  <input type="text" placeholder="Calculus 3" class="courseTopic">
                 </label>
                 <label class="titleCell titleCell--units">
                   <span class="label">Units</span>
@@ -86,13 +86,9 @@
                     <option value="2.00">2.00</option>
                   </select>
                 </label>
-                <div class="titleCell titleCell--syllabus">
-                  <span class="label">Syllabus</span>
-                  <button class="syllabusButton hand" type="button" title="Fill this course in from its syllabus">paste it in</button>
-                </div>
                 <div class="titleCell titleCell--tools">
-                  <button class="deleteButton" type="button" title="Delete this course" aria-label="Delete this course"></button>
-                  <button class="fullScreen" type="button" title="Collapse or expand this course" aria-label="Collapse or expand this course"></button>
+                  <button class="fullScreen" type="button"><span class="when-open">Fold</span><span class="when-folded">Unfold</span></button>
+                  <button class="deleteButton" type="button" aria-label="Remove this course">Remove</button>
                 </div>
               </div>
             </div>
@@ -108,38 +104,35 @@
         </tr>
         <tr>
           <td><input type="text" placeholder="Evaluation 1"></td>
-          <td><input type="text" class="dueInput"></td>
+          <td><input type="text" class="dueInput" placeholder="date"></td>
           <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
           <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
           <td><span class="lostOutput"></span></td>
           <td class="actionsColumn">
-            <button class="addRowBtn" title="Add row below">+</button>
-            <button class="removeRowBtn" title="Remove selected row">-</button>
-            <button class="moveRowBtn" title="Move selected row">&#9776;</button>
+            <button class="removeRowBtn" type="button" title="Remove this row" aria-label="Remove this row"></button>
+            <button class="moveRowBtn" type="button" title="Drag to reorder" aria-label="Drag to reorder this row"></button>
           </td>
         </tr>
         <tr>
           <td><input type="text" placeholder="Evaluation 2"></td>
-          <td><input type="text" class="dueInput"></td>
+          <td><input type="text" class="dueInput" placeholder="date"></td>
           <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
           <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
           <td><span class="lostOutput"></span></td>
           <td class="actionsColumn">
-            <button class="addRowBtn" title="Add row below">+</button>
-            <button class="removeRowBtn" title="Remove selected row">-</button>
-            <button class="moveRowBtn" title="Move selected row">&#9776;</button>
+            <button class="removeRowBtn" type="button" title="Remove this row" aria-label="Remove this row"></button>
+            <button class="moveRowBtn" type="button" title="Drag to reorder" aria-label="Drag to reorder this row"></button>
           </td>
         </tr>
         <tr>
           <td><input type="text" placeholder="Evaluation 3"></td>
-          <td><input type="text" class="dueInput"></td>
+          <td><input type="text" class="dueInput" placeholder="date"></td>
           <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
           <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
           <td><span class="lostOutput"></span></td>
           <td class="actionsColumn">
-            <button class="addRowBtn" title="Add row below">+</button>
-            <button class="removeRowBtn" title="Remove selected row">-</button>
-            <button class="moveRowBtn" title="Move selected row">&#9776;</button>
+            <button class="removeRowBtn" type="button" title="Remove this row" aria-label="Remove this row"></button>
+            <button class="moveRowBtn" type="button" title="Drag to reorder" aria-label="Drag to reorder this row"></button>
           </td>
         </tr>
         <tr id="finalGradeRow">
@@ -149,15 +142,19 @@
           </td>
         </tr>
       </table>
-      <div class="syllabusModal modal">
+      <div class="sheetFoot">
+        <button class="addLastRow" type="button">Add a row</button>
+        <button class="syllabusButton" type="button">Fill from syllabus</button>
+      </div>
+      <div class="syllabusModal modal" role="dialog" aria-modal="true" aria-label="Fill this course from its syllabus">
         <div class="modal-content sheet">
           <div class="modal-head">
             <p class="label">From the syllabus</p>
-            <button class="close" type="button" aria-label="Close">&times;</button>
+            <button class="close" type="button">Close</button>
           </div>
           <textarea class="syllabusTextbox" placeholder="Paste the course syllabus here..."></textarea>
           <div class="modal-footer">
-            <p class="syllabusNote">Note: Syllabus parsing is not always 100% accurate. Please double check all values match the syllabus.</p>
+            <p class="syllabusNote">Note: Syllabus parsing is not always 100% accurate. Please double check all values match the syllabus. Parsing replaces the rows already in this course.</p>
             <button class="parseSyllabusButton btn btn--ink" type="button">Parse Syllabus</button>
           </div>
         </div>

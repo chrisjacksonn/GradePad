@@ -12,24 +12,30 @@ function newEvalId() {
 }
 
 
+// The cells of one evaluation row. Every place that makes a row uses this, so
+// the cells cannot drift apart. The placeholder is one of our own strings,
+// never something a user typed.
+export function evaluationRowHTML(placeholder = "") {
+  return `
+    <td><input type="text"${placeholder ? ` placeholder="${placeholder}"` : ""}></td>
+    <td><input type="text" class="dueInput" placeholder="date"></td>
+    <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
+    <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
+    <td><span class="lostOutput"></span></td>
+    <td class="actionsColumn">
+      <button class="removeRowBtn" type="button" title="Remove this row" aria-label="Remove this row"></button>
+      <button class="moveRowBtn" type="button" title="Drag to reorder" aria-label="Drag to reorder this row"></button>
+    </td>
+  `;
+}
+
 export function addRow(event) {
   const clickedButton = event.target;
   const currentRow = clickedButton.closest("tr");
   const table = currentRow.closest("table");
 
   const newRow = document.createElement("tr");
-  newRow.innerHTML = `
-    <td><input type="text"></td>
-    <td><input type="text" class="dueInput"></td>
-    <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
-    <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
-    <td><span class="lostOutput"></span></td>
-    <td class="actionsColumn">
-      <button class="addRowBtn" title="Add row below">+</button>
-      <button class="removeRowBtn" title="Remove selected row">-</button>
-      <button class="moveRowBtn" title="Move selected row">&#9776;</button>
-    </td>
-  `;
+  newRow.innerHTML = evaluationRowHTML();
   currentRow.insertAdjacentElement("afterend", newRow);
   attachEventListeners(table.closest(".table-wrapper"));
   calculateFinalGrade({ target: table });
@@ -98,12 +104,6 @@ export function attachEventListeners(wrapper) {
   table.querySelectorAll('.courseUnitsDropdown').forEach((dropdown) => {
     dropdown.removeEventListener("change", calculateCurrentGPA); // avoid duplicates
     dropdown.addEventListener("change", calculateCurrentGPA);
-  });
-
-  table.querySelectorAll(".addRowBtn").forEach((btn) => {
-    if (btn.dataset.wired === "true") return;
-    btn.dataset.wired = "true";
-    btn.addEventListener("click", addRow);
   });
 
   table.querySelectorAll(".removeRowBtn").forEach((btn) => {
@@ -240,6 +240,20 @@ export function attachEventListeners(wrapper) {
     });
   }
 
+  // One "Add a row" for the sheet: it goes after the last evaluation, and the
+  // cursor follows it there.
+  const addLast = wrapper.querySelector(".addLastRow");
+  if (addLast && addLast.dataset.wired !== "true") {
+    addLast.dataset.wired = "true";
+    addLast.addEventListener("click", () => {
+      const rows = [...table.querySelectorAll("tr")].filter((row) => row.querySelector(".gradeInput"));
+      const last = rows[rows.length - 1];
+      if (!last) return;
+      addRow({ target: last });
+      last.nextElementSibling?.querySelector("input")?.focus();
+    });
+  }
+
   const collapseBtn = wrapper.querySelector(".fullScreen");
   if (collapseBtn && collapseBtn.dataset.wired !== "true") {
     collapseBtn.dataset.wired = "true";
@@ -274,11 +288,11 @@ export function createNewTable(evaluations = []) {
               <div class="titleBox">
                 <label class="titleCell titleCell--code">
                   <span class="label">Course</span>
-                  <input type="text" placeholder="Code" class="courseCode">
+                  <input type="text" placeholder="MATH 211" class="courseCode">
                 </label>
                 <label class="titleCell titleCell--topic">
                   <span class="label">Topic</span>
-                  <input type="text" placeholder="Course name" class="courseTopic">
+                  <input type="text" placeholder="Calculus 3" class="courseTopic">
                 </label>
                 <label class="titleCell titleCell--units">
                   <span class="label">Units</span>
@@ -291,13 +305,9 @@ export function createNewTable(evaluations = []) {
                     <option value="2.00">2.00</option>
                   </select>
                 </label>
-                <div class="titleCell titleCell--syllabus">
-                  <span class="label">Syllabus</span>
-                  <button class="syllabusButton hand" type="button" title="Fill this course in from its syllabus">paste it in</button>
-                </div>
                 <div class="titleCell titleCell--tools">
-                  <button class="deleteButton" type="button" title="Delete this course" aria-label="Delete this course"></button>
-                  <button class="fullScreen" type="button" title="Collapse or expand this course" aria-label="Collapse or expand this course"></button>
+                  <button class="fullScreen" type="button"><span class="when-open">Fold</span><span class="when-folded">Unfold</span></button>
+                  <button class="deleteButton" type="button" aria-label="Remove this course">Remove</button>
                 </div>
               </div>
             </div>
@@ -318,15 +328,19 @@ export function createNewTable(evaluations = []) {
           </td>
         </tr>
       </table>
-      <div class="syllabusModal modal">
+      <div class="sheetFoot">
+        <button class="addLastRow" type="button">Add a row</button>
+        <button class="syllabusButton" type="button">Fill from syllabus</button>
+      </div>
+      <div class="syllabusModal modal" role="dialog" aria-modal="true" aria-label="Fill this course from its syllabus">
         <div class="modal-content sheet">
           <div class="modal-head">
             <p class="label">From the syllabus</p>
-            <button class="close" type="button" aria-label="Close">&times;</button>
+            <button class="close" type="button">Close</button>
           </div>
           <textarea class="syllabusTextbox" placeholder="Paste the course syllabus here..."></textarea>
           <div class="modal-footer">
-            <p class="syllabusNote">Note: Syllabus parsing is not always 100% accurate. Please double check all values match the syllabus.</p>
+            <p class="syllabusNote">Note: Syllabus parsing is not always 100% accurate. Please double check all values match the syllabus. Parsing replaces the rows already in this course.</p>
             <button class="parseSyllabusButton btn btn--ink" type="button">Parse Syllabus</button>
           </div>
         </div>
@@ -362,18 +376,7 @@ export function createNewTable(evaluations = []) {
       // Remember the stable evaluation id so edits/deletes/reorders target the
       // correct stored record rather than a positional index.
       if (id) row.dataset.evalId = id;
-      row.innerHTML = `
-        <td><input type="text" placeholder="Evaluation ${index + 1}"></td>
-        <td><input type="text" class="dueInput"></td>
-        <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
-        <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
-        <td><span class="lostOutput"></span></td>
-        <td class="actionsColumn">
-          <button class="addRowBtn" title="Add row below">+</button>
-          <button class="removeRowBtn" title="Remove selected row">-</button>
-          <button class="moveRowBtn" title="Move selected row">&#9776;</button>
-        </td>
-      `;
+      row.innerHTML = evaluationRowHTML(`Evaluation ${index + 1}`);
       // Set saved values as properties, never interpolated into HTML, so a
       // stored value like `"><img onerror=...>` cannot execute on load.
       row.querySelector("td:nth-child(1) input").value = name;
@@ -387,35 +390,13 @@ export function createNewTable(evaluations = []) {
     const toAdd = Math.max(0, minRows - evaluations.length);
     for (let i = 0; i < toAdd; i++) {
       const row = document.createElement("tr");
-      row.innerHTML = `
-        <td><input type="text" placeholder="Evaluation ${evaluations.length + i + 1}"></td>
-        <td><input type="text" class="dueInput"></td>
-        <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
-        <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
-        <td><span class="lostOutput"></span></td>
-        <td class="actionsColumn">
-          <button class="addRowBtn" title="Add row below">+</button>
-          <button class="removeRowBtn" title="Remove selected row">-</button>
-          <button class="moveRowBtn" title="Move selected row">&#9776;</button>
-        </td>
-      `;
+      row.innerHTML = evaluationRowHTML(`Evaluation ${evaluations.length + i + 1}`);
       finalRow.before(row);
     }
   } else {
     for (let i = 0; i < 3; i++) {
       const row = document.createElement("tr");
-      row.innerHTML = `
-        <td><input type="text" placeholder="Evaluation ${i + 1}"></td>
-        <td><input type="text" class="dueInput"></td>
-        <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
-        <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
-        <td><span class="lostOutput"></span></td>
-        <td class="actionsColumn">
-          <button class="addRowBtn" title="Add row below">+</button>
-          <button class="removeRowBtn" title="Remove selected row">-</button>
-          <button class="moveRowBtn" title="Move selected row">&#9776;</button>
-        </td>
-      `;
+      row.innerHTML = evaluationRowHTML(`Evaluation ${i + 1}`);
       finalRow.before(row);
     }
   }

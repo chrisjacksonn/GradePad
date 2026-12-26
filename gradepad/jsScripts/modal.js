@@ -1,5 +1,5 @@
 import { saveCourse, clearEvaluations, saveEvaluation } from './db.js';
-import { attachEventListeners } from './tableOps.js';
+import { attachEventListeners, evaluationRowHTML } from './tableOps.js';
 import { calculateFinalGrade } from './gradeCalc.js';
 
 export function attachSyllabusButtonListeners(tableElement) {
@@ -87,18 +87,7 @@ export function attachSyllabusButtonListeners(tableElement) {
 
         filtered.forEach(assignment => {
           const newRow = document.createElement("tr");
-          newRow.innerHTML = `
-            <td><input type="text"></td>
-            <td><input type="text" class="dueInput"></td>
-            <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
-            <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
-            <td><span class="lostOutput"></span></td>
-            <td class="actionsColumn">
-              <button class="addRowBtn" title="Add row below">+</button>
-              <button class="removeRowBtn" title="Remove selected row">-</button>
-              <button class="moveRowBtn" title="Move selected row">&#9776;</button>
-            </td>
-          `;
+          newRow.innerHTML = evaluationRowHTML();
           // Parser output is attacker-influenceable (a malicious syllabus); set
           // values as properties so they can never execute as HTML.
           newRow.querySelector("td:nth-child(1) input").value = assignment.name || 'Assignment';
@@ -198,18 +187,7 @@ export function attachSyllabusButtonListeners(tableElement) {
       })
       .forEach(({ name, weight }) => {
       const newRow = document.createElement("tr");
-      newRow.innerHTML = `
-        <td><input type="text"></td>
-        <td><input type="text" class="dueInput"></td>
-        <td><input type="number" class="gradeInput" step="0.01" min="0"></td>
-        <td><input type="number" class="weightInput" step="0.01" min="0" max="100"></td>
-        <td><span class="lostOutput"></span></td>
-        <td class="actionsColumn">
-          <button class="addRowBtn" title="Add row below">+</button>
-          <button class="removeRowBtn" title="Remove selected row">-</button>
-          <button class="moveRowBtn" title="Move selected row">&#9776;</button>
-        </td>
-      `;
+      newRow.innerHTML = evaluationRowHTML();
       newRow.querySelector("td:nth-child(1) input").value = name;
       newRow.querySelector(".weightInput").value = weight;
       finalGradeRow.before(newRow);

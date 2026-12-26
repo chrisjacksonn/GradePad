@@ -1,33 +1,11 @@
+// Fold a course down to its title block and current mark, or open it again.
+// What a folded sheet shows is decided in the stylesheet, off table.collapsed.
 export function toggleCollapse(event) {
-    const tableWrapper = event.target.closest(".table-wrapper");
-    const table = tableWrapper?.querySelector("table");
-    if (!table) return;
-
-    const finalGradeRow = table.querySelector("#finalGradeRow");
-    if (!finalGradeRow) return;
-
-    const finalMarkLabel = finalGradeRow.children[0];
-    const finalMarkValue = finalGradeRow.children[1];
-
-    // Measure the course header before anything is hidden. Collapsing takes the
-    // delete and syllabus buttons out of the flow, which shortened the whole
-    // table and left it no longer lining up with the courses beside it.
-    const titleBox = table.querySelector(".titleBox");
-    const expandedTitleHeight = titleBox ? titleBox.offsetHeight : 0;
-
-    // The stylesheet does the hiding (the units cell and the columns marked
-    // collapse-hide) and turns the chevron, all off table.collapsed.
-    const isCollapsed = table.classList.toggle("collapsed");
-
-    if (titleBox) {
-      titleBox.style.minHeight = isCollapsed ? `${expandedTitleHeight}px` : "";
-    }
-
-    // Keep the answer row's two cells matched to the columns still showing:
-    // two when collapsed, all six when not.
-    finalMarkLabel.setAttribute("colspan", isCollapsed ? "1" : "2");
-    finalMarkValue.setAttribute("colspan", isCollapsed ? "1" : "4");
-  }
+  const tableWrapper = event.target.closest(".table-wrapper");
+  const table = tableWrapper?.querySelector("table");
+  if (!table) return;
+  table.classList.toggle("collapsed");
+}
 
 // --- Undo toast -------------------------------------------------------------
 // Shows a transient toast with an Undo button. onUndo runs if the user clicks
