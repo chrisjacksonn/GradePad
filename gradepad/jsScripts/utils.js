@@ -200,11 +200,12 @@ export function markSaved() {
 // back false, so a save that ends in `return markSaveFailed()` tells saveNow()
 // to keep the edit and try it again.
 export function markSaveFailed(message) {
-  // The connection is only to blame when there is none. A guest's grades are
-  // kept in the browser, where a failed save has nothing to do with it, and
-  // the page keeps the edit and tries again on the next save either way.
+  // The connection is only to blame when there is none: a guest's grades are
+  // kept in the browser, where a failed save has nothing to do with it. The
+  // words promise nothing either. An edit made in a field is kept and tried
+  // again (see saveNow), but not every save comes from one.
   const offline = typeof navigator !== "undefined" && navigator.onLine === false;
-  finishSave(message || (offline ? "Not saved - you are offline" : "Not saved - it will be tried again"));
+  finishSave(message || (offline ? "Not saved - you are offline" : "Not saved - try again"));
   return false;
 }
 
@@ -304,5 +305,11 @@ if (typeof document !== "undefined") {
   window.addEventListener("pagehide", saveAllNow);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") saveAllNow();
+  });
+  // An edit that failed while the connection was away is tried again as soon
+  // as the browser says it is back, without waiting for the student to touch
+  // the field. Edits still being typed keep their own timers.
+  window.addEventListener("online", () => {
+    [...waiting].forEach(([key, entry]) => { if (!entry.holding) saveNow(key); });
   });
 }
