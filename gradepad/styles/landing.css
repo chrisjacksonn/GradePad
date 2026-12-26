@@ -377,7 +377,6 @@
   background: var(--rule);
 }
 
-.goal__aside,
 .syllabus__caveat,
 .average__aside {
   max-width: 36ch;
@@ -819,11 +818,6 @@
   width: calc(100% + 0.84em);
   height: calc(100% + 0.6em);
   stroke-width: 2px;
-}
-
-.average__caption {
-  max-width: 64ch;
-  margin-top: 14px;
 }
 
 @media (max-width: 560px) {
