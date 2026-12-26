@@ -372,8 +372,11 @@ body.gradebook {
   text-overflow: ellipsis;
 }
 
+/* Smaller and lighter than an entry, so it does not pass for one, and so the
+   example code fits its box. */
 .titleCell input::placeholder {
-  font-weight: 500;
+  font-size: 0.9em;
+  font-weight: 400;
   color: var(--ink-soft);
   opacity: 0.55;
 }

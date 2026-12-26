@@ -446,11 +446,11 @@ export function createNewTable(evaluations = []) {
               <div class="titleBox">
                 <label class="titleCell titleCell--code">
                   <span class="label">Course</span>
-                  <input type="text" placeholder="MATH 211" class="courseCode">
+                  <input type="text" placeholder="e.g. MATH 211" class="courseCode">
                 </label>
                 <label class="titleCell titleCell--topic">
                   <span class="label">Topic</span>
-                  <input type="text" placeholder="Calculus 3" class="courseTopic">
+                  <input type="text" placeholder="e.g. Calculus 3" class="courseTopic">
                 </label>
                 <label class="titleCell titleCell--units">
                   <span class="label">Units</span>
