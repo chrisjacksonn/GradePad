@@ -331,7 +331,13 @@ export async function loadSemesters() {
 // `goal` is the mark the student wants to finish the course with, in percent.
 // Leave it out to keep whatever is stored, pass null to clear it, or a number
 // to set it.
-export async function saveCourse({ semesterId, code, topic, units, goal, courseId = null }) {
+//
+// `after` (optional, for a new course) is the ids of the saved courses that
+// stand before it on the page. The course is stored straight after the last of
+// them, or first when there is none. Without it a new course goes last, which
+// is only right for the last sheet on the page: a blank sheet in the middle,
+// filled in after a later one had been saved, came back at the end on reload.
+export async function saveCourse({ semesterId, code, topic, units, goal, courseId = null, after = null }) {
   try {
     return await mutate((data) => {
       const semester = data.semesters.find(s => s.id === semesterId);
@@ -357,7 +363,12 @@ export async function saveCourse({ semesterId, code, topic, units, goal, courseI
 
       // Create new course
       const newCourseId = generateId();
-      semester.courses.push({
+      let at = semester.courses.length;
+      if (Array.isArray(after)) {
+        at = 0;
+        semester.courses.forEach((c, i) => { if (after.includes(c.id)) at = i + 1; });
+      }
+      semester.courses.splice(at, 0, {
         id: newCourseId,
         code,
         topic,

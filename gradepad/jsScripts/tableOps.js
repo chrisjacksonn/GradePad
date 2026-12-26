@@ -249,7 +249,13 @@ export function attachEventListeners(wrapper) {
         const code = codeInput?.value.trim() || "";
         const topic = topicInput?.value.trim() || "";
         const units = parseFloat(unitsDropdown?.value || "0.50");
-        wrapper._coursePromise = Promise.resolve(saveCourse({ semesterId, code, topic, units, goal: goalValue() }))
+        // Storage is told which saved courses stand before this sheet, so the
+        // course is stored where it stands on the page and not at the end.
+        const sheets = [...document.querySelectorAll(".table-wrapper")];
+        const after = sheets.slice(0, sheets.indexOf(wrapper))
+          .map((sheet) => sheet.dataset.courseId)
+          .filter(Boolean);
+        wrapper._coursePromise = Promise.resolve(saveCourse({ semesterId, code, topic, units, goal: goalValue(), after }))
           .then((newId) => {
             if (newId) wrapper.dataset.courseId = newId;
             wrapper._coursePromise = null;

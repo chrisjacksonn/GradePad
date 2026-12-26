@@ -191,3 +191,24 @@ test('a restored course keeps its evaluations and is never added twice', { skip 
   const course = (await db.loadCourses(SEMESTER)).find((c) => c.id === 'b');
   assert.equal(course.evaluations[0].name, 'Midterm');
 });
+
+test('a new course is stored where it stands on the page', { skip }, async () => {
+  gradebook(['A', 'B', 'D']);
+  // A blank sheet between B and D, typed in only now.
+  const middle = await db.saveCourse({ semesterId: SEMESTER, code: 'C', topic: '', units: 0.5, after: ['A', 'B'] });
+  assert.deepEqual(stored(), ['A', 'B', middle, 'D']);
+
+  // A blank sheet that stands first on the page.
+  const first = await db.saveCourse({ semesterId: SEMESTER, code: 'Z', topic: '', units: 0.5, after: [] });
+  assert.deepEqual(stored(), [first, 'A', 'B', middle, 'D']);
+});
+
+test('a new course with no place given, or after unknown courses, still saves', { skip }, async () => {
+  gradebook(['A', 'B']);
+  const last = await db.saveCourse({ semesterId: SEMESTER, code: 'C', topic: '', units: 0.5 });
+  assert.deepEqual(stored(), ['A', 'B', last], 'no place given: it goes last, as before');
+
+  // The courses named are not in storage (still being saved, say): it goes first.
+  const early = await db.saveCourse({ semesterId: SEMESTER, code: 'D', topic: '', units: 0.5, after: ['not-stored-yet'] });
+  assert.deepEqual(stored(), [early, 'A', 'B', last]);
+});
