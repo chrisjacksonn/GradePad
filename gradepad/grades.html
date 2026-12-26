@@ -270,6 +270,7 @@
        only to this browser, and there was no way to sign out. -->
   <script type="module">
     import { signInWithGoogle, onAuthChange, signOutUser } from "./jsScripts/firebase.js";
+    import { confirmSignOut } from "./jsScripts/confirmDialog.js";
 
     const accountButton = document.getElementById("accountButton");
     const accountMenu = document.getElementById("accountMenu");
@@ -309,6 +310,7 @@
 
     signOutButton.addEventListener("click", async () => {
       closeMenu();
+      if (!(await confirmSignOut(accountButton))) return;
       try {
         await signOutUser();
       } finally {

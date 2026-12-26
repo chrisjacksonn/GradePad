@@ -98,7 +98,7 @@ Every page shares one look, an engineering computation pad, set out in
 | `jsScripts/modal.js` | The syllabus dialog. Puts what was read on the sheet, and takes it back on Undo |
 | `jsScripts/settings.js` | The student's settings: the chosen GPA scale, read from and written to storage |
 | `jsScripts/settingsDialog.js` | The Settings dialog: the list of scales and the bands of the chosen one |
-| `jsScripts/confirmDialog.js` | The question asked before a course is removed |
+| `jsScripts/confirmDialog.js` | The question asked before something is thrown away, or before signing out |
 | `jsScripts/dragDrop.js` | Row reordering, pointer events so it works on touch |
 | `jsScripts/siteHeader.js` | Sign-in header shared by the content pages |
 | `jsScripts/landing.js` | The live example table on the home page, run on `grading.js` |

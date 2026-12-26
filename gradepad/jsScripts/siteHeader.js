@@ -7,6 +7,7 @@
 // looks in each state is decided in the stylesheet, so nothing here writes an
 // inline style.
 import { signInWithGoogle, onAuthChange, signOutUser } from './firebase.js';
+import { confirmSignOut } from './confirmDialog.js';
 
 const GOOGLE_SVG = `
     <svg class="account__g" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
@@ -63,14 +64,14 @@ export function setupSiteHeader() {
     }
   };
 
-  // Lightweight confirm: the account button opens a small menu, and the button
-  // in it signs out. The menu sits beside the account button rather than inside
-  // it, since a button nested in a link is invalid and its clicks would bubble
-  // into the account button's own handler.
+  // The account button opens a small menu, and the button in it asks before
+  // signing out. The menu sits beside the account button rather than inside it,
+  // since a button nested in a link is invalid and its clicks would bubble into
+  // the account button's own handler.
   const ensureMenu = () => {
     if (menu || !btn) return menu;
     menu = document.createElement('div');
-    menu.id = 'gpSignOutConfirm';
+    menu.id = 'gpAccountMenu';
     menu.className = 'account-menu';
     menu.hidden = true;
     const signOut = document.createElement('button');
@@ -100,14 +101,12 @@ export function setupSiteHeader() {
   };
 
   const doSignOut = async () => {
+    closeMenu();
+    if (!(await confirmSignOut(btn))) return;
     try {
       await signOutUser();
     } catch (err) {
       console.error('Sign-out failed:', err);
-    } finally {
-      // The auth listener closes the menu once the sign-out lands. Closing it
-      // here as well keeps a failed sign-out from leaving it open.
-      closeMenu();
     }
   };
 

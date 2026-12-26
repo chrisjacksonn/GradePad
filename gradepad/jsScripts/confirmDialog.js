@@ -1,6 +1,6 @@
-// A question to answer before something is thrown away. The dialog is the same
-// loose sheet as the syllabus one, cut down to a slip: what is about to go, and
-// the two answers. It is built here and taken away again once it is answered,
+// A question to answer before something is thrown away, or before signing out.
+// The dialog is the same loose sheet as the syllabus one, cut down to a slip:
+// what is about to go, and the two answers. It is built here and taken away again once it is answered,
 // so no page needs markup for it.
 
 let serial = 0;
@@ -129,5 +129,17 @@ export function confirmAction({
     modal.style.display = "flex";
     cancelButton.focus();
     ignoreHeldKey();
+  });
+}
+
+// Asked before signing out, on every page that offers it. What a student would
+// worry about is their grades, so it says where those will be.
+export function confirmSignOut(returnFocus) {
+  return confirmAction({
+    title: "Sign out?",
+    message: "Your grades stay saved in your account. Sign in again to get back to them.",
+    confirmLabel: "Sign out",
+    cancelLabel: "Stay signed in",
+    returnFocus,
   });
 }
