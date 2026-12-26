@@ -65,8 +65,14 @@ out of reach.
 weights. Its output is written to inputs as values, never as markup, and a local
 parser takes over if the call fails.
 
-**Nothing is quietly lost.** Guest grades move into your account the first time you
-sign in, and a failed write says so instead of showing a green tick anyway.
+**Nothing is quietly lost.** A field saves a moment after you stop typing, not only
+when you leave it. Removing a course asks first, and removing a row or a course can be
+undone. A syllabus that cannot be read leaves the course as it was. Guest grades move
+into your account the first time you sign in, and a failed write says so instead of
+showing a green tick anyway.
+
+**Marks are read the way they are written.** `17/20` is 85 and `85,5` is 85.5. A mark
+that cannot be right is ringed in red and left out until it is corrected.
 
 ## Architecture
 
@@ -95,7 +101,7 @@ own pages add.
 | `jsScripts/siteHeader.js` | Sign-in header shared by the content pages |
 | `jsScripts/landing.js` | The live example table on the home page, run on `grading.js` |
 | `jsScripts/landingSections.js` | The home page sections under it: the syllabus reveal and the term average |
-| `jsScripts/utils.js` | Collapse, undo toasts, save status |
+| `jsScripts/utils.js` | Folding, undo notices, the save stamp and saving as you type |
 | `netlify/functions/groq.js` | Syllabus parsing proxy. Same-origin only, model and size capped |
 
 Writes run through a single promise chain and rewrite the whole document, so
@@ -133,8 +139,9 @@ One document per user, at `users/{uid}` in Firestore or under `gradepad_data` in
 | `npm run preview` | Serve the built output |
 | `npm test` | Unit tests, Node's built-in runner, no test dependencies |
 
-Tests cover `grading.js`, `gpaScales.js`, `target.js` and `ordering.js`. Anything
-touching the page still needs checking in a browser.
+Tests cover `grading.js`, `gpaScales.js`, `target.js`, `ordering.js` and the course
+order kept by `db.js` (those need Node 22.15 or newer). Anything touching the page still
+needs checking in a browser.
 
 Firestore access is restricted to each user's own document. Those rules live in
 [`firestore.rules`](firestore.rules) so they are reviewable next to the code, and ship
