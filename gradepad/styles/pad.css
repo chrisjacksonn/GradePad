@@ -1,5 +1,5 @@
 /* GradePad pad system.
-   The shared look of the content pages (home, about, support).
+   The shared look of the content pages (home and support).
 
    One idea runs through all of it: an engineering computation pad. Pale green
    paper with a printed grid, ink for content, and a single accent, a red pen,
@@ -348,29 +348,10 @@ html:not([data-auth="in"]) .signed-in-only {
   stroke-linecap: round;
 }
 
-.site-nav {
-  display: flex;
-  align-items: stretch;
-  border-left: 1px solid var(--rule);
-}
-
-.site-nav a {
-  display: flex;
-  align-items: center;
-  padding-inline: 22px;
+/* On the content pages the logo is a cell of its own, ruled off on the right.
+   The gradebook's next cell brings that rule itself. */
+body:not(.gradebook) .brand {
   border-right: 1px solid var(--rule);
-  font-size: 0.95rem;
-  font-weight: 550;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.site-nav a:hover {
-  background: var(--paper-deep);
-}
-
-.site-nav a[aria-current="page"] {
-  box-shadow: inset 0 -3px 0 var(--red);
 }
 
 .header-right {
@@ -496,13 +477,13 @@ html:not([data-auth="in"]) .signed-in-only {
     --header-h: 98px;
   }
 
-  /* Two ruled rows: brand and the way in, then the link and the account. */
+  /* Two ruled rows: brand and the way in, then the account. */
   .site-header__inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "brand cta"
-      "nav account";
+      "account account";
     padding-inline: 0;
   }
 
@@ -521,20 +502,6 @@ html:not([data-auth="in"]) .signed-in-only {
     padding-inline: 18px;
   }
 
-  .site-nav {
-    grid-area: nav;
-    border-left: 0;
-    border-top: 1px solid var(--rule);
-  }
-
-  /* One cell at the left edge. The gutter on both sides of the word puts it
-     under the logo. */
-  .site-nav a {
-    min-height: 45px;
-    padding-inline: var(--gutter);
-    font-size: 0.9rem;
-  }
-
   .account {
     grid-area: account;
     border-top: 1px solid var(--rule);
@@ -547,6 +514,66 @@ html:not([data-auth="in"]) .signed-in-only {
 
   .account__label {
     max-width: 11ch;
+  }
+
+  /* On the content pages the account has the second row to itself. It starts
+     at the gutter, under the logo, and the logo's own rule would only run
+     into the filled cell beside it. */
+  body:not(.gradebook) .brand {
+    border-right: 0;
+  }
+
+  body:not(.gradebook) .account {
+    border-left: 0;
+  }
+
+  body:not(.gradebook) .account__button {
+    min-height: 45px;
+    padding-left: var(--gutter);
+  }
+
+  /* Its menu opens under the name, which is now at the left. */
+  body:not(.gradebook) .account-menu {
+    left: var(--gutter);
+    right: auto;
+  }
+}
+
+/* The content pages have three cells, which fit one row down to here. The
+   gradebook has more and keeps its two rows, so this is theirs alone. */
+@media (min-width: 561px) and (max-width: 880px) {
+  body:not(.gradebook) {
+    --header-h: 60px;
+  }
+
+  body:not(.gradebook) .site-header__inner {
+    display: flex;
+    padding-inline: var(--gutter);
+  }
+
+  body:not(.gradebook) .header-right {
+    display: flex;
+  }
+
+  body:not(.gradebook) .brand {
+    min-height: 0;
+    padding-left: 0;
+    border-right: 1px solid var(--rule);
+  }
+
+  body:not(.gradebook) .account {
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+  }
+
+  body:not(.gradebook) .account__button {
+    min-height: 0;
+    padding-left: 16px;
+  }
+
+  body:not(.gradebook) .account-menu {
+    left: auto;
+    right: 0;
   }
 }
 
@@ -564,10 +591,6 @@ html:not([data-auth="in"]) .signed-in-only {
     gap: 6px;
     padding-inline: 12px;
     font-size: 0.88rem;
-  }
-
-  .site-nav a {
-    font-size: 0.84rem;
   }
 
   .account__button {
