@@ -1,6 +1,6 @@
-/* The other content pages: about, features and support.
+/* The other content pages: about and support.
    Built on pad.css, which supplies the paper, the header and footer, the type
-   classes and the buttons. Only what these three pages need is here. */
+   classes and the buttons. Only what these two pages need is here. */
 
 /* ------------------------------------------------------------ page intro */
 
@@ -41,23 +41,6 @@
   stroke-width: clamp(2.6px, 0.05em, 4.4px);
 }
 
-/* A phrase too long to hold on one line of the smallest phones: let it wrap
-   there and rule it with a plain red line instead of the drawn one. */
-@media (max-width: 345px) {
-  .marked--long {
-    display: inline;
-    white-space: normal;
-    text-decoration: underline;
-    text-decoration-color: var(--red);
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.14em;
-  }
-
-  .marked--long .pen {
-    display: none;
-  }
-}
-
 /* -------------------------------------------------------------- sections */
 
 /* Each section is ruled off in the pad's green, with its heading in the left
@@ -88,101 +71,6 @@
   max-width: 62ch;
   font-size: 1.125rem;
   line-height: 1.62;
-}
-
-/* ------------------------------------------------------------- features */
-
-/* The feature list as a ruled ledger: number and name on the left, what it
-   does on the right, one hairline between rows and one down the middle. */
-.spec {
-  --gap: clamp(28px, 4vw, 64px);
-  position: relative;
-  border-top: 1.5px solid var(--ink);
-  border-bottom: 1.5px solid var(--ink);
-}
-
-/* The list ends on its own ink rule, so on this page the closing section
-   drops its green one and the list supplies the space between them. */
-.features .page-section {
-  padding-bottom: clamp(44px, 6.5vw, 84px);
-}
-
-.features .closing__inner::before {
-  display: none;
-}
-
-.spec::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc((100% - var(--gap)) / 3 + var(--gap) / 2);
-  width: 1px;
-  background: var(--ink-faint);
-}
-
-.spec__row {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: var(--gap);
-  align-items: start;
-  padding-block: clamp(22px, 2.8vw, 34px);
-  border-bottom: 1px solid var(--ink-faint);
-}
-
-.spec__row:last-child {
-  border-bottom: 0;
-}
-
-.spec__head {
-  display: grid;
-  grid-template-columns: 3.1rem minmax(0, 1fr);
-  align-items: baseline;
-}
-
-.spec__no {
-  position: relative;
-  justify-self: start;
-  font-variant-numeric: tabular-nums;
-}
-
-.spec__name {
-  font-size: clamp(1.2rem, 1.85vw, 1.5rem);
-  font-weight: 750;
-  line-height: 1.18;
-  letter-spacing: -0.015em;
-}
-
-.spec__text {
-  max-width: 58ch;
-}
-
-/* The one that matters most, ringed the way a marker rings a question number. */
-.spec__no .pen--circle {
-  left: -0.85em;
-  top: -0.8em;
-  width: calc(100% + 1.6em);
-  height: calc(100% + 1.5em);
-  stroke-width: 2px;
-}
-
-@media (max-width: 900px) {
-  .spec::before {
-    display: none;
-  }
-
-  .spec__row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-
-  .spec__head {
-    grid-template-columns: 2.6rem minmax(0, 1fr);
-  }
-
-  .spec__text {
-    padding-left: 2.6rem;
-  }
 }
 
 /* --------------------------------------------------------------- support */
