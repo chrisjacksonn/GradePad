@@ -1058,11 +1058,13 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
   border-bottom: 1px solid var(--ink-faint);
 }
 
-/* Where the outline is pasted: the sheet itself, with no box inside it. */
+/* Where the outline is pasted: the sheet itself, with no box inside it. On a
+   small screen it gives up its room to what is under it, so the foot of the
+   sheet and its button stay in view. */
 .syllabusTextbox {
-  flex: 1 1 auto;
+  flex: 1 1 min(340px, 44vh);
   width: 100%;
-  min-height: min(340px, 44vh);
+  min-height: min(120px, 20vh);
   padding: 18px 0;
   background: transparent;
   border: 0;
@@ -1081,6 +1083,11 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
   opacity: 0.75;
 }
 
+/* A phone on its side can be too short even so, and then the sheet scrolls. */
+.syllabusModal .modal-content {
+  overflow-y: auto;
+}
+
 /* What a parse could not do, said in red pen above the foot of the sheet.
    modal.js makes it, and shows it only while there is something to say. */
 .syllabusMessage {
@@ -1090,13 +1097,6 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
   font-size: 0.92rem;
   font-weight: 600;
   line-height: 1.4;
-}
-
-/* On a small screen the message takes its room from the box above it, so
-   the foot of the sheet and its button stay in view. */
-.syllabusTextbox:has(+ .syllabusMessage:not([hidden])) {
-  flex-basis: min(340px, 44vh);
-  min-height: min(120px, 20vh);
 }
 
 .modal-footer {
@@ -1574,7 +1574,8 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
 
 /* ------------------------------------------------------------- undo notice */
 
-/* A slip of paper at the foot of the page, on the left, clear of the stamp. */
+/* A slip of paper at the foot of the page, on the left, clear of the stamp: a
+   long notice wraps before it reaches the widest thing the stamp can say. */
 #toastContainer {
   position: fixed;
   bottom: 22px;
@@ -1582,7 +1583,18 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
   z-index: 3000;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 8px;
+  max-width: calc(100% - var(--gutter) - 290px);
+}
+
+/* A small screen has no room for the two side by side, so the slip goes above
+   the stamp. */
+@media (max-width: 720px) {
+  #toastContainer {
+    bottom: 74px;
+    max-width: calc(100% - 2 * var(--gutter));
+  }
 }
 
 .toast {
@@ -1595,7 +1607,6 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
   color: var(--ink);
   font-size: 0.95rem;
   font-weight: 550;
-  white-space: nowrap;
   opacity: 0;
   rotate: -1deg;
   translate: 0 8px;
@@ -1609,8 +1620,12 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
   translate: 0 0;
 }
 
+/* Tall enough to tap. The margins take the extra height back, so it does not
+   make the slip any taller. */
 .toast-undo {
-  padding: 4px 2px;
+  flex: none;
+  margin-block: -5px;
+  padding: 9px 2px;
   background: none;
   border: 0;
   color: var(--ink);
@@ -2002,6 +2017,7 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
 
   #toastContainer {
     left: 16px;
+    max-width: calc(100% - 32px);
   }
 }
 
