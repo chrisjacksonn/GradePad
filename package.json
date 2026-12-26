@@ -2,6 +2,11 @@
   "name": "gradepad",
   "version": "1.0.0",
   "description": "A modern grade tracking application for students",
+  "homepage": "https://gradepad.netlify.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chrisjacksonn/GradePad.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
