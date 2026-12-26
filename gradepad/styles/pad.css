@@ -243,6 +243,12 @@ html:not([data-auth="in"]) .signed-in-only {
   margin-top: 10px;
 }
 
+/* Who made it, said once and quietly under the way in. */
+.closing__by {
+  margin-top: 12px;
+  color: var(--ink-soft);
+}
+
 /* ------------------------------------------------------------------ type */
 
 /* Small printed caps, as on the pad's own header boxes. */
