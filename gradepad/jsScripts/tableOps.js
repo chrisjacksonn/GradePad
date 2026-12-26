@@ -125,11 +125,11 @@ async function restoreEvalRow(row, wrapper, semesterId, deleteSent) {
   // has to be sent after the delete to land after it. Waiting for the delete
   // to land would leave a gap in which the course could be removed and brought
   // back with the row on its sheet but missing from storage. The one real wait
-  // is for a course that is still being created. If it could not be, the row
-  // was never stored either. A row that has left its sheet again by then
-  // (removed once more, say) stays deleted.
+  // is for a course that is still being created, or being put back itself. If
+  // it could not be, the row was never stored either. A row that has left its
+  // sheet again by then (removed once more, say) stays deleted.
   await deleteSent;
-  const courseId = wrapper.dataset.courseId;
+  const courseId = await (wrapper._coursePromise || wrapper.dataset.courseId);
   if (!courseId || !wrapper.contains(row)) return;
 
   // Saved the way saveEvalRow saves any row: what its fields hold now, with
@@ -242,9 +242,11 @@ export function attachEventListeners(wrapper) {
     const goalValue = () => (goalInput ? readGoal(goalInput.value).value : undefined);
 
     // Create the course exactly once, even under rapid concurrent blurs, so two
-    // quick edits cannot each create a duplicate course.
+    // quick edits cannot each create a duplicate course. A promise that is
+    // already there is a course on its way to storage, being created or being
+    // put back by an Undo, and is waited for.
     const ensureCourse = () => {
-      if (wrapper.dataset.courseId) return Promise.resolve(wrapper.dataset.courseId);
+      if (wrapper.dataset.courseId && !wrapper._coursePromise) return Promise.resolve(wrapper.dataset.courseId);
       if (!wrapper._coursePromise) {
         const code = codeInput?.value.trim() || "";
         const topic = topicInput?.value.trim() || "";
@@ -610,15 +612,16 @@ export function createNewTable(evaluations = []) {
       // Delete from storage straight away and let Undo put it back. Deferring
       // the delete until the toast timed out meant a reload during those few
       // seconds left the course gone from the screen but still in storage, so
-      // it reappeared on the next load.
+      // it reappeared on the next load. The one real wait is for a course that
+      // an Undo is still putting back, which would land after this delete.
       const removal = (semesterId && courseId)
-        ? deleteCourse(semesterId, courseId)
+        ? Promise.resolve(newTable._coursePromise).then(() => deleteCourse(semesterId, courseId))
         : Promise.resolve(null);
 
       newTable.remove();
       calculateCurrentGPA();
       focusNext?.focus();
-      showUndoToast("Course removed", async () => {
+      showUndoToast("Course removed", () => {
         // Back in front of the first sheet made after this one, or in front of
         // "Add a course" when there is none. The sheet that stood next to it
         // is no guide: it may have been removed as well, and this one then
@@ -627,16 +630,24 @@ export function createNewTable(evaluations = []) {
           el.id === "addTable" || el._sheetNumber > newTable._sheetNumber);
         parent.insertBefore(newTable, next || null);
         calculateCurrentGPA();
-        const removed = await removal;
-        if (removed && semesterId) {
-          // Storage is given the order now on screen, so the course takes the
-          // same place there. The index it was removed from stops being right
-          // as soon as another course goes or comes back in the meantime.
-          const orderedIds = [...document.querySelectorAll(".table-wrapper")]
-            .map((sheet) => sheet.dataset.courseId)
-            .filter(Boolean);
-          await restoreCourse(semesterId, removed, orderedIds);
-        }
+        if (!courseId) return;
+        // Until the course is back in storage, a save for its sheet would find
+        // nothing to update there and start a second course. So this is left
+        // where a save looks for a course that is on its way.
+        const back = removal.then(async (removed) => {
+          if (removed) {
+            // Storage is given the order now on screen, so the course takes the
+            // same place there. The index it was removed from stops being right
+            // as soon as another course goes or comes back in the meantime.
+            const orderedIds = [...document.querySelectorAll(".table-wrapper")]
+              .map((sheet) => sheet.dataset.courseId)
+              .filter(Boolean);
+            await restoreCourse(semesterId, removed, orderedIds);
+          }
+          if (newTable._coursePromise === back) newTable._coursePromise = null;
+          return courseId;
+        });
+        newTable._coursePromise = back;
       }, {
         // The sheet is back, so focus goes back to the button it was on.
         focusAfterUndo: () => deleteBtn,
