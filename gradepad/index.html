@@ -183,6 +183,82 @@
             </div>
         </section>
 
+        <!-- A goal goes in, the mark still needed comes out. -->
+        <section class="section goal" id="goal">
+            <div class="wrap">
+                <div class="split">
+                    <div class="section__head">
+                        <p class="label">Before the final</p>
+                        <h2 class="title">Set a goal. See what the final has to be.</h2>
+                        <p class="lede">For any course, write the mark you want to finish with. GradePad works out what you need on the work that is left and pencils it into the empty marks.</p>
+                        <p class="small goal__aside">It also says when a goal is already secured, and when it is out of reach.</p>
+                    </div>
+
+                    <div class="goal__figure" data-goal>
+                        <div class="ledger-frame">
+                            <div class="titleblock">
+                                <div class="titleblock__cell">
+                                    <span class="label">Course</span>
+                                    <span class="titleblock__value">PHYS 122</span>
+                                </div>
+                                <div class="titleblock__cell titleblock__cell--grow">
+                                    <span class="label">Topic</span>
+                                    <span class="titleblock__value">Electricity and Magnetism</span>
+                                </div>
+                            </div>
+
+                            <table class="ledger goal__table">
+                                <caption class="visually-hidden">The example course from the top of this page, with a goal. The mark still needed is pencilled in.</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Evaluation</th>
+                                        <th scope="col" class="num">Mark</th>
+                                        <th scope="col" class="num">Weight</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr data-goal-row>
+                                        <th scope="row">Assignments</th>
+                                        <td class="num entry"><span data-mark>91</span></td>
+                                        <td class="num entry" data-weight>10</td>
+                                    </tr>
+                                    <tr data-goal-row>
+                                        <th scope="row">Labs</th>
+                                        <td class="num entry"><span data-mark>84</span></td>
+                                        <td class="num entry" data-weight>15</td>
+                                    </tr>
+                                    <tr data-goal-row>
+                                        <th scope="row">Midterm</th>
+                                        <td class="num entry"><span data-mark>72</span></td>
+                                        <td class="num entry" data-weight>25</td>
+                                    </tr>
+                                    <tr data-goal-row>
+                                        <th scope="row">Final exam</th>
+                                        <td class="num entry" data-pencilled><span class="visually-hidden">Pencilled in: </span><span data-mark>90.6</span></td>
+                                        <td class="num entry" data-weight>50</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="goal__foot">
+                                <label class="goal__entry">
+                                    <span class="label">Goal</span>
+                                    <input class="entry goal__blank" type="text" inputmode="decimal" autocomplete="off" maxlength="6" value="85" data-goal-input aria-label="Goal: the mark you want to finish this course with, in percent">
+                                </label>
+                                <output class="hand goal__needs" data-goal-note aria-live="off">need <b>90.6%</b> on the 50% left</output>
+                            </div>
+                        </div>
+
+                        <div class="working">
+                            <p class="label">Working</p>
+                            <p class="hand working__line" data-goal-working>(85&nbsp;&times;&nbsp;100 &minus;&nbsp;91&nbsp;&times;&nbsp;10 &minus;&nbsp;84&nbsp;&times;&nbsp;15 &minus;&nbsp;72&nbsp;&times;&nbsp;25) &divide;&nbsp;50&nbsp;=&nbsp;90.6%</p>
+                        </div>
+                        <p class="small goal__caption">This is the course at the top of this page. Change the goal here or a mark there and the pencilled one moves. It is rounded up, so reaching it always reaches the goal.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- An outline goes in, a table comes out. -->
         <section class="section syllabus" id="syllabus">
             <div class="wrap">
@@ -285,6 +361,7 @@
                         <h2 class="title">One average, weighted by units.</h2>
                         <p class="lede">The average follows course units, so a 1.00-unit course moves it twice as far as a 0.50-unit one.</p>
                         <p class="small average__aside">A course with nothing graded yet is left out, not counted as a zero.</p>
+                        <p class="small average__aside average__gpa">The gradebook can also show the average as a GPA on your school's scale, such as 4.0, 4.3 or 12-point, and you can edit the cut-offs if yours are different.</p>
                     </div>
 
                     <div class="average__figure" data-term>

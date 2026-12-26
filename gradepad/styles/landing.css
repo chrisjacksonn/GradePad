@@ -200,8 +200,9 @@
 }
 
 /* A blank on the form: a line to write on, and paper under the pen while
-   you are writing. */
-.demo__input {
+   you are writing. The goal further down is written on the same blank. */
+.demo__input,
+.goal__blank {
   display: block;
   width: 100%;
   max-width: 4.4em;
@@ -217,11 +218,13 @@
   transition: background-color 0.15s ease;
 }
 
-.demo__input:hover {
+.demo__input:hover,
+.goal__blank:hover {
   background: rgba(251, 251, 246, 0.75);
 }
 
-.demo__input:focus-visible {
+.demo__input:focus-visible,
+.goal__blank:focus-visible {
   background: var(--sheet);
   border-bottom-color: transparent;
   outline-offset: 0;
@@ -355,16 +358,19 @@
 
 /* -------------------------------------------------------- lower sections */
 
-/* The sections below the hero: the syllabus example and the term average.
-   They reuse the hero's boxed answer and working line. */
+/* The sections below the hero: the goal example, the syllabus example and
+   the term average. They reuse the hero's blank, boxed answer and working
+   line. */
 
 /* Each section opens with a printed rule across the content, the same way
    the closing section does. */
+.goal,
 .syllabus,
 .average {
   padding-top: 0;
 }
 
+.goal > .wrap::before,
 .syllabus > .wrap::before,
 .average > .wrap::before {
   content: "";
@@ -374,10 +380,145 @@
   background: var(--rule);
 }
 
+.goal__aside,
 .syllabus__caveat,
 .average__aside {
   max-width: 36ch;
   margin-top: 14px;
+}
+
+/* ------------------------------------------------------------------ goal */
+
+/* The hero's course again, with a goal written at the foot of the sheet. */
+.goal {
+  /* Graphite, for a figure the pad has worked out and you have not earned
+     yet. Keep it the same as --pencil in styles.css, where the gradebook
+     pencils the same figure in. */
+  --pencil: #5f6c63;
+}
+
+/* Whole squares: three for the title block and two for each row. A height
+   that follows its text is rounded up to the next square, in a browser that
+   can round one. The rules of the sheet then all keep one distance from the
+   grid, and the sections below are not moved against it. */
+.goal,
+.goal .titleblock,
+.goal__foot {
+  block-size: calc-size(auto, round(up, size, 20px));
+}
+
+.goal .titleblock {
+  min-height: 60px;
+}
+
+.goal__table tr {
+  height: 40px;
+}
+
+.goal__figure {
+  min-width: 0;
+}
+
+/* Side by side, the sheet starts level with the label's capitals. On a wide
+   screen that also keeps the blank's rule clear of a grid line. */
+@media (min-width: 901px) {
+  .goal__figure {
+    margin-top: 2px;
+  }
+}
+
+.goal__table thead th:nth-child(n + 2) {
+  width: 22%;
+}
+
+.goal__table tbody th,
+.goal__table tbody td {
+  padding-block: 6px;
+}
+
+.goal__table tbody th {
+  font-size: 1.05rem;
+}
+
+/* Its own box, so a figure that has just been rewritten can move. */
+.goal__table [data-mark] {
+  display: inline-block;
+}
+
+/* The mark still needed, pencilled into the empty Mark cell. */
+.goal__table [data-pencilled] {
+  color: var(--pencil);
+}
+
+/* The foot of the sheet: the blank for the goal and, beside it, what the
+   goal takes. Ruled off like the answer row of the other sheets. */
+.goal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  padding: 9px 14px;
+  border-top: 1.5px solid var(--ink);
+}
+
+.goal__entry {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: text;
+}
+
+/* The printed word sits on the figure's baseline, not on its middle. */
+.goal__entry .label {
+  padding-top: 5px;
+}
+
+.goal__blank {
+  width: 3.6em;
+  max-width: none;
+  margin-left: 0;
+  text-align: center;
+}
+
+/* What the goal takes, in the hand. One square to a line, so a note that
+   wraps adds whole squares to the sheet. */
+.goal__needs {
+  flex: 1 1 12ch;
+  min-width: 0;
+  min-height: 20px;
+  font-size: 1.2rem;
+  line-height: 20px;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+/* The part to read first, the figure or the verdict. The hand has one
+   weight, so it is picked out in ink and not in bold. */
+.goal__needs b {
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.goal__caption {
+  max-width: 64ch;
+  margin-top: 14px;
+}
+
+@media (max-width: 560px) {
+  .goal__table tbody th {
+    font-size: 0.95rem;
+  }
+
+  /* On a phone the note takes a line of its own, clear of the blank's rule. */
+  .goal__foot {
+    row-gap: 14px;
+    padding: 7px 8px 17px;
+  }
+
+  .goal__needs {
+    flex-basis: 100%;
+  }
 }
 
 /* -------------------------------------------------------------- syllabus */
@@ -628,6 +769,13 @@
 }
 
 /* --------------------------------------------------------------- average */
+
+/* One square to a line and whole squares in all: in one column this stands
+   above the sheet, and whatever is under it keeps its place on the grid. */
+.average__gpa {
+  padding-bottom: 6px;
+  line-height: 20px;
+}
 
 .average__figure {
   min-width: 0;
