@@ -418,6 +418,8 @@ onAuthChange(async (user) => {
       // wiring attaches and nothing the user types is lost.
       await ensureSemester("My Semester");
       if (token !== renderToken) return;
+      // That name is what was just saved, so show it rather than an empty field.
+      if (semesterNameInput && !semesterNameInput.value) semesterNameInput.value = "My Semester";
       resetTables();
       createNewTable([]);
       return;
