@@ -4,6 +4,7 @@ import { toggleCollapse, showUndoToast, markSaving, markSaved, markSaveFailed } 
 import { attachSyllabusButtonListeners } from './modal.js';
 import { confirmAction } from './confirmDialog.js';
 import { saveCourse, saveEvaluation, deleteCourse, restoreCourse, deleteEvaluation } from './db.js';
+import { parseNumber } from './grading.js';
 
 // Client-side stable id for a new evaluation row, stamped synchronously so
 // concurrent saves for the same row upsert one record instead of duplicating.
@@ -101,6 +102,13 @@ export function attachEventListeners(wrapper) {
     input.addEventListener('input', calculateFinalGrade);
   });
 
+  // The goal is worked out as it is typed, like a mark.
+  table.querySelectorAll('.goalInput').forEach((input) => {
+    if (input.dataset.calcWired === "true") return;
+    input.dataset.calcWired = "true";
+    input.addEventListener('input', calculateFinalGrade);
+  });
+
   // Add change listener to units dropdown to immediately recalculate GPA when units change
   table.querySelectorAll('.courseUnitsDropdown').forEach((dropdown) => {
     dropdown.removeEventListener("change", calculateCurrentGPA); // avoid duplicates
@@ -130,6 +138,9 @@ export function attachEventListeners(wrapper) {
     const codeInput = wrapper.querySelector(".courseCode");
     const topicInput = wrapper.querySelector(".courseTopic");
     const unitsDropdown = wrapper.querySelector(".courseUnitsDropdown");
+    const goalInput = wrapper.querySelector(".goalInput");
+    // An empty blank is "no goal": null clears whatever was stored.
+    const goalValue = () => (goalInput ? parseNumber(goalInput.value) : undefined);
 
     // Create the course exactly once, even under rapid concurrent blurs, so two
     // quick edits cannot each create a duplicate course.
@@ -139,7 +150,7 @@ export function attachEventListeners(wrapper) {
         const code = codeInput?.value.trim() || "";
         const topic = topicInput?.value.trim() || "";
         const units = parseFloat(unitsDropdown?.value || "0.50");
-        wrapper._coursePromise = Promise.resolve(saveCourse({ semesterId, code, topic, units }))
+        wrapper._coursePromise = Promise.resolve(saveCourse({ semesterId, code, topic, units, goal: goalValue() }))
           .then((newId) => {
             if (newId) wrapper.dataset.courseId = newId;
             wrapper._coursePromise = null;
@@ -162,7 +173,7 @@ export function attachEventListeners(wrapper) {
         // Both of these return null when the write did not land, so report the
         // failure instead of finishing with a green "Saved ✓" either way.
         if (!courseId) return markSaveFailed();
-        const saved = await saveCourse({ semesterId, code, topic, units, courseId });
+        const saved = await saveCourse({ semesterId, code, topic, units, goal: goalValue(), courseId });
         if (!saved) return markSaveFailed();
         markSaved();
       } catch (error) {
@@ -176,6 +187,8 @@ export function attachEventListeners(wrapper) {
     // reload.
     [codeInput, topicInput].forEach((el) => el && el.addEventListener("blur", saveCourseHeader));
     if (unitsDropdown) unitsDropdown.addEventListener("change", saveCourseHeader);
+    // The goal saves on change too: it is part of the course, like its units.
+    if (goalInput) goalInput.addEventListener("change", saveCourseHeader);
 
     // Persist one evaluation row, creating the course on first edit.
     const saveEvalRow = async (row) => {
@@ -323,7 +336,16 @@ export function createNewTable(evaluations = []) {
           <th class="collapse-hide">Actions</th>
         </tr>
         <tr id="finalGradeRow">
-          <td colspan="2" class="finalLabel">Current mark</td>
+          <td colspan="2" class="finalLabel">
+            <span class="finalLabel__name">Current mark</span>
+            <span class="goal" data-state="none">
+              <label class="goal__field">
+                <span class="label">Goal</span>
+                <input class="goalInput hand" type="number" inputmode="decimal" min="0" max="100" step="0.1" aria-label="Goal: the mark you want to finish this course with, in percent">
+              </label>
+              <output class="goal__note hand"></output>
+            </span>
+          </td>
           <td colspan="4" class="finalCell">
             <span class="finalPoints hand"></span>
             <span class="answer"><span class="finalGrade hand">Pending</span><svg class="pen pen--ink pen--box" aria-hidden="true"><use href="#pen-box"/></svg></span>

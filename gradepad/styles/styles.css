@@ -25,6 +25,10 @@
   --glyph-grip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.6 5.9C7.8 5.5 12.2 5.9 16.5 5.4'/%3E%3Cpath d='M3.5 10.2C7.8 9.8 12.3 10.3 16.5 9.8'/%3E%3Cpath d='M3.6 14.5C7.9 14.2 12.2 14.6 16.4 14.1'/%3E%3C/svg%3E");
   /* The same hand, in ink, as the arrow on a drop-down. */
   --glyph-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2317211b' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.6 7.4C6.5 9.4 8.3 11.3 10 13.1'/%3E%3Cpath d='M10 13.1C11.8 11.2 13.6 9.4 15.5 7.3'/%3E%3C/svg%3E");
+
+  /* Graphite, for a figure the pad has worked out and you have not earned
+     yet. Faint beside ink, and still dark enough on the paper to read. */
+  --pencil: #5f6c63;
 }
 
 @media (max-width: 1500px) {
@@ -512,6 +516,14 @@ table.collapsed .when-folded {
   font-weight: 550;
 }
 
+/* The mark needed on a piece of work still to come, pencilled into its empty
+   Mark cell. It is the input's placeholder, so it gives way to the real mark
+   the moment one is typed. */
+.table-wrapper td > .gradeInput::placeholder {
+  color: var(--pencil);
+  opacity: 1;
+}
+
 .table-wrapper td > input::placeholder {
   font-weight: 400;
   color: var(--ink-soft);
@@ -675,7 +687,113 @@ tr.dragging {
   font-stretch: 82%;
   letter-spacing: 0.11em;
   text-transform: uppercase;
+}
+
+/* The label cell holds two things: the printed label, and under it the goal
+   with what it takes. The label with its gap is 19px and every line under it
+   is one square, so three lines sit inside the row's four squares and a
+   fourth adds exactly one more: the sheet stays on the grid either way. */
+.finalLabel__name {
+  display: block;
+  line-height: 15px;
   white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ goal */
+
+/* The mark the student wants to finish with, and what that takes. It undoes
+   the label cell's printed capitals for what is written in by hand. */
+.goal {
+  display: flex;
+  align-items: flex-start;
+  gap: 0 10px;
+  margin-top: 4px;
+  font-stretch: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 20px;
+  text-transform: none;
+}
+
+.goal__field {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 20px;
+  cursor: text;
+}
+
+/* The blank is one square tall, which is small to aim at. The label round it
+   reaches a little further on every side, and a click anywhere on it lands
+   in the blank. The blank itself stays on top, so the cursor can still be
+   placed inside the figure. */
+.goal__field::before {
+  content: "";
+  position: absolute;
+  inset: -9px -8px;
+}
+
+/* The printed word sits on the figure's baseline, not on its middle. */
+.goal__field .label {
+  padding-top: 3px;
+}
+
+/* A blank to fill in: a short rule, and the figure written on it. The rule
+   is a shadow, so the blank is one square tall with it. */
+.goalInput {
+  position: relative;
+  width: 2.6em;
+  height: 20px;
+  padding: 0 2px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 -1px 0 var(--ink-faint);
+  font-size: 1.3rem;
+  line-height: 20px;
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.goalInput::-webkit-outer-spin-button,
+.goalInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.goalInput:hover {
+  background-color: rgba(251, 251, 246, 0.75);
+}
+
+.goalInput:focus-visible {
+  background-color: var(--sheet);
+  box-shadow: inset 0 -2px 0 var(--ink);
+  outline: none;
+}
+
+/* What the goal takes, as a note in the hand beside it. One square to a
+   line, so a note that wraps keeps the sheet on the grid. */
+.goal__note {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 1.1rem;
+  line-height: 20px;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+.goal__note:empty {
+  display: none;
+}
+
+/* The part to read first, the figure or the verdict. The hand has one
+   weight, so it is picked out in ink and not in bold. */
+.goal__note b {
+  font-weight: 400;
+  color: var(--ink);
 }
 
 .table-wrapper #finalGradeRow td.finalCell {
@@ -1386,9 +1504,14 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
     border-top: 1px solid var(--ink-faint);
   }
 
-  /* The answer row: label on the left, the boxed mark on the right. */
+  /* The answer row: the label and the goal stack on the left, beside the
+     boxed mark, and the goal's note takes a line of its own under all three.
+     With no goal there is no note and the row is as tall as it was. The
+     label cell and the goal step out of the way, so their children can be
+     placed on the row's own grid. */
   .table-wrapper #finalGradeRow {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 29px 50px;
     min-height: 80px;
     border-top: 1px solid var(--ink);
     border-bottom: 0;
@@ -1403,12 +1526,67 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
     padding: 0 8px;
   }
 
-  .table-wrapper #finalGradeRow td.finalLabel {
-    grid-area: 1 / 1;
+  .table-wrapper #finalGradeRow td.finalLabel,
+  .goal {
+    display: contents;
   }
 
+  .finalLabel__name {
+    grid-area: 1 / 1;
+    align-self: end;
+    padding: 0 8px 1px;
+  }
+
+  /* A finger needs more than one square: the blank is a square and a half
+     tall here, with the figure and its rule kept at the foot. */
+  .goal__field {
+    grid-area: 2 / 1;
+    align-self: start;
+    justify-self: start;
+    align-items: flex-end;
+    height: 30px;
+    margin: 0 8px;
+  }
+
+  .goal__field .label {
+    padding-bottom: 3px;
+  }
+
+  .goalInput {
+    height: 30px;
+    padding-top: 10px;
+  }
+
+  /* The letter and its points drop under the boxed mark here. Beside it they
+     sat right against the goal, and read as the goal's grade. */
   .table-wrapper #finalGradeRow td.finalCell {
-    grid-area: 1 / 2;
+    grid-area: 1 / 2 / span 2 / auto;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .finalPoints {
+    margin-right: 4px;
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+
+  /* One square for each line of the note: it starts in the foot of the row
+     above and leaves the same again under it. */
+  .goal__note {
+    grid-area: 3 / 1 / auto / -1;
+    margin-top: -14px;
+    padding: 0 8px 14px;
+    font-size: 1.05rem;
+  }
+
+  /* With a letter under the boxed mark, the note starts one square lower, so
+     its first line cannot run into it. */
+  .table-wrapper #finalGradeRow:has(.finalPoints:not(:empty)) .goal__note {
+    margin-top: 6px;
   }
 
   #toastContainer {

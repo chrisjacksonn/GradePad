@@ -1,6 +1,7 @@
 import { parseNumber, lostPoints, courseMark } from './grading.js';
 import { gpa, formatGpa, gradeNote } from './gpaScales.js';
 import { activeScale } from './settings.js';
+import { updateGoal } from './goal.js';
 
 export function calculateFinalGrade(event) {
   const table = event?.target?.closest?.("table") || event;
@@ -56,6 +57,10 @@ export function calculateFinalGrade(event) {
     finalGradeCell.dataset.standing = mark >= 80 ? "good" : mark >= 50 ? "fair" : "low";
     if (note) note.textContent = gradeNote(activeScale(), Number(printed));
   }
+
+  // What the goal takes depends on every mark and weight above, and on the
+  // scale, so it is worked out again here, where each of those changes ends up.
+  updateGoal(table);
 
   calculateCurrentGPA();
 }

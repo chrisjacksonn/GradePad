@@ -140,7 +140,16 @@
           </td>
         </tr>
         <tr id="finalGradeRow">
-          <td colspan="2" class="finalLabel">Current mark</td>
+          <td colspan="2" class="finalLabel">
+            <span class="finalLabel__name">Current mark</span>
+            <span class="goal" data-state="none">
+              <label class="goal__field">
+                <span class="label">Goal</span>
+                <input class="goalInput hand" type="number" inputmode="decimal" min="0" max="100" step="0.1" aria-label="Goal: the mark you want to finish this course with, in percent">
+              </label>
+              <output class="goal__note hand"></output>
+            </span>
+          </td>
           <td colspan="4" class="finalCell">
             <span class="finalPoints hand"></span>
             <span class="answer"><span class="finalGrade hand">Pending</span><svg class="pen pen--ink pen--box" aria-hidden="true"><use href="#pen-box"/></svg></span>
@@ -273,6 +282,7 @@ import { createNewTable, attachEventListeners, attachAllEventListeners } from ".
 import { calculateCurrentGPA } from "./jsScripts/gradeCalc.js";
 import { markSaving, markSaved, markSaveFailed } from "./jsScripts/utils.js";
 import { refreshSettings } from "./jsScripts/settings.js";
+import { updateGoal } from "./jsScripts/goal.js";
 
 let currentSemesterId = new URLSearchParams(window.location.search).get("semesterId");
 const semesterNameInput = document.getElementById("semesterName");
@@ -467,7 +477,7 @@ onAuthChange(async (user) => {
       createNewTable([]);
     } else {
       courses.forEach((course) => {
-        const { id, code, topic, units, evaluations = [] } = course;
+        const { id, code, topic, units, goal, evaluations = [] } = course;
 
         const table = createNewTable(evaluations);
 
@@ -480,6 +490,14 @@ onAuthChange(async (user) => {
         if (codeInput) codeInput.value = code || "";
         if (topicInput) topicInput.value = topic || "";
         if (unitsDropdown) unitsDropdown.value = (units != null ? Number(units).toFixed(2) : "0.50");
+
+        // The sheet was worked out once when it was built, before its goal
+        // was known, so the goal is written in and worked out here.
+        const goalInput = table.querySelector(".goalInput");
+        if (goalInput && goal != null) {
+          goalInput.value = goal;
+          updateGoal(table);
+        }
 
         attachEventListeners(table);
       });

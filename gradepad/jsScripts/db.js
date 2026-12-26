@@ -315,7 +315,10 @@ export async function loadSemesters() {
 }
 
 // --- Save Course ---
-export async function saveCourse({ semesterId, code, topic, units, courseId = null }) {
+// `goal` is the mark the student wants to finish the course with, in percent.
+// Leave it out to keep whatever is stored, pass null to clear it, or a number
+// to set it.
+export async function saveCourse({ semesterId, code, topic, units, goal, courseId = null }) {
   try {
     return await mutate((data) => {
       const semester = data.semesters.find(s => s.id === semesterId);
@@ -332,6 +335,8 @@ export async function saveCourse({ semesterId, code, topic, units, courseId = nu
           course.code = code;
           course.topic = topic;
           course.units = units;
+          if (goal === null) delete course.goal;
+          else if (goal !== undefined) course.goal = goal;
           course.updatedAt = new Date().toISOString();
           return courseId;
         }
@@ -344,6 +349,7 @@ export async function saveCourse({ semesterId, code, topic, units, courseId = nu
         code,
         topic,
         units,
+        ...(goal != null ? { goal } : {}),
         createdAt: new Date().toISOString(),
         evaluations: []
       });
@@ -458,6 +464,7 @@ export async function loadCourses(semesterId) {
       code: course.code,
       topic: course.topic,
       units: course.units,
+      goal: course.goal ?? null,
       evaluations: sortByIndex(course.evaluations || [])
     }));
   } catch (error) {
