@@ -3,183 +3,207 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap">
+    <title>GradePad: know where you stand before the final</title>
+    <meta name="description" content="A grade tracker for students. Paste a syllabus, get a grade table, and see your weighted mark in every course as you type.">
+    <meta name="theme-color" content="#e9f1e1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Mynerve&display=swap">
+    <link rel="stylesheet" href="styles/pad.css">
     <link rel="stylesheet" href="styles/landing.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><rect x=%224%22 y=%222%22 width=%2216%22 height=%2220%22 rx=%222%22/><path d=%22M8 6h8%22/><circle cx=%228%22 cy=%2210%22 r=%221%22/><circle cx=%2210%22 cy=%2210%22 r=%221%22/><circle cx=%2212%22 cy=%2210%22 r=%221%22/><circle cx=%228%22 cy=%2213%22 r=%221%22/><circle cx=%2210%22 cy=%2213%22 r=%221%22/><circle cx=%2212%22 cy=%2213%22 r=%221%22/><circle cx=%228%22 cy=%2216%22 r=%221%22/><circle cx=%2210%22 cy=%2216%22 r=%221%22/><circle cx=%2212%22 cy=%2216%22 r=%221%22/><rect x=%2214%22 y=%2210%22 width=%224%22 height=%227%22 rx=%221%22/></svg>">
-    <title>GradePad - Track Your Grades</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect x=%224%22 y=%222%22 width=%2224%22 height=%2228%22 rx=%223%22 fill=%22%23e9f1e1%22 stroke=%22%2317211b%22 stroke-width=%222.2%22/><path d=%22M4 10h24%22 stroke=%22%2317211b%22 stroke-width=%221.8%22/><path d=%22M10 19.5l4.2 4.5 8.3-10%22 fill=%22none%22 stroke=%22%23c8201a%22 stroke-width=%223.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
 </head>
 <body>
-    <!-- Top Navigation Bar -->
-    <header class="top-header">
-        <a href="/gradepad/index.html" class="header-left">
-            <i data-lucide="calculator" style="width: 32px; height: 32px; color: white; margin-right: 10px;"></i>
-            <span class="brand-name">GradePad</span>
-        </a>
-        <nav class="header-nav">
-            <a href="/gradepad/about.html">About</a>
-            <a href="/gradepad/features.html">Features</a>
-            <a href="/gradepad/support.html">Support</a>
-        </nav>
-        <div class="header-right">
-            <a id="googleSignInButton" href="#" aria-label="Sign in with Google" style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;background:#ffffff;color:#1f2937;border-radius:6px;font-weight:600;text-decoration:none;border:1px solid rgba(0,0,0,0.08);box-shadow:0 1px 2px rgba(0,0,0,0.06);margin-right:10px;position:relative;">
-                <i data-lucide="log-in" style="width:18px;height:18px;color:#1f2937"></i>
-                <span>Sign in</span>
+    <!-- Pen strokes, drawn once here and reused with <use>. -->
+    <svg class="pen-sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+      <symbol id="pen-underline" viewBox="0 0 200 12" preserveAspectRatio="none" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M2.5 7.6C34 5.4 78 4.3 118 4.9C150 5.4 178 6.9 197.5 3.6"/>
+      </symbol>
+      <symbol id="pen-underline-2" viewBox="0 0 200 12" preserveAspectRatio="none" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M3 5.8C22 7.6 52 8.2 84 7.6C124 6.8 164 5.4 197.5 4.4"/>
+      </symbol>
+      <symbol id="pen-circle" viewBox="0 0 200 100" preserveAspectRatio="none" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M49 9.6C35 11.8 14 25 13 49C11.5 75 42 94.5 94 93.5C144 92.5 191 80 193 52C194.6 30 160 11 116 10.5C86 10.2 52 11 34 15.5C22 18.5 11 26 6.5 37"/>
+      </symbol>
+      <symbol id="pen-box" viewBox="0 0 200 100" preserveAspectRatio="none" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M3 10.8C62 9.2 138 9.2 197 7.4"/>
+        <path vector-effect="non-scaling-stroke" d="M191.6 3.2C192.6 34 191.2 66 192.6 97"/>
+        <path vector-effect="non-scaling-stroke" d="M4.5 91.2C68 92.4 134 91.6 196 89.8"/>
+        <path vector-effect="non-scaling-stroke" d="M9.2 4C8.4 34 9.8 66 8.4 95.5"/>
+      </symbol>
+      <symbol id="pen-arrow" viewBox="0 0 120 80" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M110 12C78 5 44 26 13.5 67.5"/>
+        <path vector-effect="non-scaling-stroke" d="M12.6 68.8C18 66.4 23.6 63.6 29.4 60.4"/>
+        <path vector-effect="non-scaling-stroke" d="M13.2 69.4C13.8 63.4 15 57.2 17.2 51"/>
+      </symbol>
+      <symbol id="pen-check" viewBox="0 0 40 40" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M6.5 20.5C9.5 24 12.5 28.5 14.8 33.5C18.5 22.5 25.5 12 35 4.5"/>
+      </symbol>
+      <symbol id="pen-bracket" viewBox="0 0 16 100" preserveAspectRatio="none" overflow="visible">
+        <path vector-effect="non-scaling-stroke" d="M14 2.8C10 2.4 6.6 2.9 4.4 3.8C3.2 30 4.9 66 3.4 96C6.4 97.1 9.6 97.3 12.8 96.4"/>
+      </symbol>
+    </svg>
+
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="brand" href="/gradepad/index.html">
+                <svg class="brand__mark" viewBox="0 0 26 26" aria-hidden="true">
+                    <rect x="3" y="2" width="20" height="22" rx="2" fill="#fbfbf6" stroke="#17211b" stroke-width="1.8"/>
+                    <path d="M3 8.5h20" stroke="#17211b" stroke-width="1.4"/>
+                    <path d="M8 15.5l3.4 3.6 6.8-8.2" fill="none" stroke="#c8201a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="brand__name">GradePad</span>
             </a>
-            <a href="/gradepad/grades.html" class="cta-button">→ Continue as guest</a>
+            <nav class="site-nav" aria-label="Main">
+                <a href="/gradepad/about.html">About</a>
+                <a href="/gradepad/features.html">Features</a>
+                <a href="/gradepad/support.html">Support</a>
+            </nav>
+            <div class="header-right">
+                <div class="account">
+                    <a id="googleSignInButton" class="account__button" href="#" role="button" aria-label="Sign in with Google"><span class="account__label">Sign in</span></a>
+                </div>
+                <a class="cta-button" href="/gradepad/grades.html">Open gradebook</a>
+            </div>
         </div>
     </header>
 
-    <!-- Main Hero Section -->
-    <main class="hero-section">
-        <div class="hero-left">
-            <h1 class="hero-title">
-                Track your grades,
-                <br>
-                <span class="gradient-text">ace your future!</span>
-            </h1>
-            <p class="hero-subtitle">The intelligent grade tracker that helps students achieve their academic goals with smart analytics and real-time insights.</p>
-            <div class="hero-buttons">
-                <a href="about.html" class="btn-primary">Learn More</a>
-                <a id="getStartedButton" href="#" class="btn-secondary">→ Get Started</a>
+    <main>
+        <!-- The hero is laid out as a worked problem on the pad: given, find, solution. -->
+        <section class="hero">
+            <div class="wrap">
+                <div class="hero__top">
+                    <p class="label hero__eyebrow">Grade tracker for students</p>
+                    <h1 class="display hero__title">
+                        <span class="hero__line">Know where you stand</span>
+                        <span class="hero__line">in every course,</span>
+                        <span class="hero__line marked">before the final.<svg class="pen pen--underline" aria-hidden="true"><use href="#pen-underline"/></svg></span>
+                    </h1>
+                    <!-- The mark on the corner of the page. Mirrors the table below. -->
+                    <p class="hero__grade" aria-hidden="true">
+                        <span class="hand" data-demo-grade>79.4%</span>
+                        <svg class="pen pen--circle"><use href="#pen-circle"/></svg>
+                    </p>
+                </div>
+
+                <div class="split hero__problem">
+                    <div class="hero__brief">
+                        <dl class="given">
+                            <div class="given__row">
+                                <dt class="label">Given</dt>
+                                <dd>The marks you have so far and the weights from your syllabus.</dd>
+                            </div>
+                            <div class="given__row">
+                                <dt class="label">Find</dt>
+                                <dd>Your mark in each course right now, and what that is doing to your average.</dd>
+                            </div>
+                        </dl>
+                        <a class="btn btn--ink" href="/gradepad/grades.html">Open the gradebook <span class="btn__arrow" aria-hidden="true">&rarr;</span></a>
+                        <p class="small hero__note signed-out-only">No account needed. <a id="getStartedButton" href="#">Sign in with Google</a> when you want it on every device.</p>
+                    </div>
+
+                    <div class="solution" data-demo>
+                        <div class="solution__bar">
+                            <p class="label">Solution</p>
+                            <p class="hand red solution__hint" aria-hidden="true">go on, change a mark<svg class="pen pen--arrow"><use href="#pen-arrow"/></svg></p>
+                        </div>
+
+                        <div class="ledger-frame">
+                            <div class="titleblock">
+                                <div class="titleblock__cell">
+                                    <span class="label">Course</span>
+                                    <span class="titleblock__value">PHYS 122</span>
+                                </div>
+                                <div class="titleblock__cell titleblock__cell--grow">
+                                    <span class="label">Topic</span>
+                                    <span class="titleblock__value">Electricity and Magnetism</span>
+                                </div>
+                                <div class="titleblock__cell">
+                                    <span class="label">Units</span>
+                                    <span class="titleblock__value">0.50</span>
+                                </div>
+                            </div>
+
+                            <table class="ledger demo">
+                                <caption class="visually-hidden">An example course. Change a mark or a weight and the current mark updates.</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Evaluation</th>
+                                        <th scope="col" class="demo__due">Due</th>
+                                        <th scope="col" class="num">Mark</th>
+                                        <th scope="col" class="num">Weight</th>
+                                        <th scope="col" class="num">Lost</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr data-row>
+                                        <th scope="row">Assignments</th>
+                                        <td class="demo__due">Weekly</td>
+                                        <td class="num"><input class="entry demo__input" type="text" inputmode="decimal" autocomplete="off" maxlength="5" value="91" data-mark aria-label="Mark for Assignments, as a percent"></td>
+                                        <td class="num"><input class="entry demo__input" type="text" inputmode="decimal" autocomplete="off" maxlength="5" value="10" data-weight aria-label="Weight of Assignments, as a percent"></td>
+                                        <td class="num"><output class="hand red demo__lost" data-lost>&minus;0.9</output></td>
+                                    </tr>
+                                    <tr data-row>
+                                        <th scope="row">Labs</th>
+                                        <td class="demo__due">Biweekly</td>
+                                        <td class="num"><input class="entry demo__input" type="text" inputmode="decimal" autocomplete="off" maxlength="5" value="84" data-mark aria-label="Mark for Labs, as a percent"></td>
+                                        <td class="num"><input class="entry demo__input" type="text" inputmode="decimal" autocomplete="off" maxlength="5" value="15" data-weight aria-label="Weight of Labs, as a percent"></td>
+                                        <td class="num"><output class="hand red demo__lost" data-lost>&minus;2.4</output></td>
+                                    </tr>
+                                    <tr data-row>
+                                        <th scope="row">Midterm</th>
+                                        <td class="demo__due">Oct 23</td>
+                                        <td class="num"><input class="entry demo__input" type="text" inputmode="decimal" autocomplete="off" maxlength="5" value="72" data-mark aria-label="Mark for Midterm, as a percent"></td>
+                                        <td class="num"><input class="entry demo__input" type="text" inputmode="decimal" autocomplete="off" maxlength="5" value="25" data-weight aria-label="Weight of Midterm, as a percent"></td>
+                                        <td class="num"><output class="hand red demo__lost" data-lost>&minus;7.0</output></td>
+                                    </tr>
+                                    <tr data-row>
+                                        <th scope="row">Final exam</th>
+                                        <td class="demo__due">Dec 11</td>
+                                        <td class="num"><input class="entry demo__input" type="text" inputmode="decimal" autocomplete="off" maxlength="5" value="" data-mark aria-label="Mark for Final exam, as a percent"></td>
+                                        <td class="num"><input class="entry demo__input" type="text" inputmode="decimal" autocomplete="off" maxlength="5" value="50" data-weight aria-label="Weight of Final exam, as a percent"></td>
+                                        <td class="num"><output class="hand red demo__lost" data-lost></output></td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th scope="row">Current mark</th>
+                                        <td class="demo__due"></td>
+                                        <td colspan="3" class="num">
+                                            <span class="answer">
+                                                <output class="hand" data-answer aria-live="polite">79.4%</output>
+                                                <svg class="pen pen--ink pen--box" aria-hidden="true"><use href="#pen-box"/></svg>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <div class="working">
+                            <p class="label">Working</p>
+                            <p class="hand working__line" data-working>(91&nbsp;&times;&nbsp;10 + 84&nbsp;&times;&nbsp;15 + 72&nbsp;&times;&nbsp;25) &divide;&nbsp;50&nbsp;=&nbsp;79.4%</p>
+                            <button class="working__reset" type="button" data-reset hidden>Reset the example</button>
+                        </div>
+                        <p class="small solution__caption">Your mark is worked out over what has been graded so far, so a final you have not written yet does not count against you. The red column is what each piece cost you against full marks.</p>
+                    </div>
+                </div>
             </div>
-        </div>
-        <div class="hero-right">
-            <div class="background-gradient"></div>
-        </div>
+        </section>
+
+        <section class="section closing">
+            <div class="wrap closing__inner">
+                <h2 class="title closing__title">Start with one course.</h2>
+                <p class="lede">Type in the marks you have or paste the syllabus. The rest works itself out.</p>
+                <a class="btn btn--ink" href="/gradepad/grades.html">Open the gradebook <span class="btn__arrow" aria-hidden="true">&rarr;</span></a>
+            </div>
+        </section>
     </main>
 
-    <!-- Features Preview Section -->
-    <section class="features-preview">
-        <div class="container">
-            <h2 class="section-title">Why Choose GradePad?</h2>
-            <div class="features-grid">
-                <div class="feature-preview">
-                    <div class="feature-icon">
-                        <i data-lucide="trending-up"></i>
-                    </div>
-                    <h3>Smart Analytics</h3>
-                    <p>Get insights into your academic performance with intelligent grade tracking and trend analysis.</p>
-                </div>
-                <div class="feature-preview">
-                    <div class="feature-icon">
-                        <i data-lucide="calendar"></i>
-                    </div>
-                    <h3>Due Date Tracking</h3>
-                    <p>Never miss an assignment with visual indicators and smart notifications for upcoming deadlines.</p>
-                </div>
-                <div class="feature-preview">
-                    <div class="feature-icon">
-                        <i data-lucide="target"></i>
-                    </div>
-                    <h3>Goal Setting</h3>
-                    <p>Set grade targets and see exactly what you need to achieve your academic goals.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Stats Section -->
-    <section class="stats-section">
-        <div class="container">
-            <div class="stats-grid">
-                <div class="stat-item">
-                    <div class="stat-number">1,000+</div>
-                    <div class="stat-label">Students</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-number">40,000+</div>
-                    <div class="stat-label">Grades Tracked</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-number">4.9/5</div>
-                    <div class="stat-label">User Rating</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-number">99.9%</div>
-                    <div class="stat-label">Uptime</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- How It Works Section -->
-    <section class="how-it-works">
-        <div class="container">
-            <h2 class="section-title">How It Works</h2>
-            <div class="steps-grid">
-                <div class="step-item">
-                    <div class="step-number">1</div>
-                    <h3>Sign Up</h3>
-                    <p>Create your account in seconds. No complex setup required.</p>
-                </div>
-                <div class="step-item">
-                    <div class="step-number">2</div>
-                    <h3>Add Courses</h3>
-                    <p>Import your courses and assignments with our simple interface.</p>
-                </div>
-                <div class="step-item">
-                    <div class="step-number">3</div>
-                    <h3>Track Progress</h3>
-                    <p>Watch your grades and get insights to improve your performance.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Testimonials Section -->
-    <section class="testimonials">
-        <div class="container">
-            <h2 class="section-title">What Students Say</h2>
-            <div class="testimonials-grid">
-                <div class="testimonial-card">
-                    <div class="testimonial-content">
-                        <p>"GradePad helped me improve my GPA by 0.3 points this semester. The insights are incredible!"</p>
-                    </div>
-                    <div class="testimonial-author">
-                        <div class="author-name">Sarah M.</div>
-                        <div class="author-role">Computer Science Student</div>
-                    </div>
-                </div>
-                <div class="testimonial-card">
-                    <div class="testimonial-content">
-                        <p>"GradePad actually made me look forward to tracking my grades! The interface is so clean and the insights keep me motivated to improve."</p>
-                    </div>
-                    <div class="testimonial-author">
-                        <div class="author-name">Mike R.</div>
-                        <div class="author-role">Engineering Student</div>
-                    </div>
-                </div>
-                <div class="testimonial-card">
-                    <div class="testimonial-content">
-                        <p>"The analytics feature is game-changing. I can see exactly where I need to focus my efforts."</p>
-                    </div>
-                    <div class="testimonial-author">
-                        <div class="author-name">Emily K.</div>
-                        <div class="author-role">Business Student</div>
-                    </div>
-                </div>
-                <div class="testimonial-card">
-                    <div class="testimonial-content">
-                        <p>"I never thought I'd say this, but I actually enjoy checking my grades now! GradePad makes it feel like a game I want to win."</p>
-                    </div>
-                    <div class="testimonial-author">
-                        <div class="author-name">Alex T.</div>
-                        <div class="author-role">Psychology Student</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        // Initialize Lucide icons
-        lucide.createIcons();
-    </script>
+    <script type="module" src="jsScripts/landing.js"></script>
     <script type="module">
         import { setupSiteHeader } from './jsScripts/siteHeader.js';
         setupSiteHeader();
     </script>
 </body>
 </html>
-
