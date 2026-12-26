@@ -69,6 +69,27 @@
     <span>This browser is blocking storage for GradePad. Any grades saved here before cannot be shown, and nothing you type now will be kept. Allow cookies and site data for this site, then reload the page.</span>
   </p>
 
+  <!-- The same slip for a page that never finishes loading. The sheets take
+       nothing until the page is ready, and without this they would just sit
+       there. A plain script shows it: one with nothing to import still runs
+       when the page's own scripts cannot be fetched at all. -->
+  <p id="loadNotice" class="save-notice" role="alert" hidden>
+    <strong>Not loaded</strong>
+    <span>GradePad has not finished loading, so the sheets are not taking anything yet. Check your connection, then <button type="button" id="loadNoticeReload">reload the page</button>.</span>
+  </p>
+  <script>
+    (() => {
+      const notice = document.getElementById("loadNotice");
+      const ready = () => document.body.classList.contains("is-ready");
+      // Ten seconds is twice what the page needs on a slow phone connection.
+      setTimeout(() => { if (!ready()) notice.hidden = false; }, 10000);
+      // A page that gets there in the end takes the slip away again.
+      new MutationObserver(() => { if (ready()) notice.hidden = true; })
+        .observe(document.body, { attributes: true, attributeFilter: ["class"] });
+      document.getElementById("loadNoticeReload").addEventListener("click", () => location.reload());
+    })();
+  </script>
+
   <!-- One course sheet for the first paint. tableOps.js builds every sheet you
        actually use from the same markup, so keep the two in step. It is inert,
        like the semester name above, until the start-up script has put the
