@@ -85,8 +85,19 @@ export function removeRow(event) {
   // neighbours instead would go wrong once one of them was removed too, and
   // this way several removals can be undone in any order.
   const place = document.createComment("removed row");
+  // A click made from the keyboard reports no clicks of the mouse. The button
+  // that had focus is about to go with its row, so the keyboard moves to the
+  // row that takes its place, or the one before, or "Add a row". A mouse or a
+  // finger is left alone: focusing a field there would only open a phone's
+  // keyboard.
+  const fromKeyboard = event.detail === 0;
+  const isEvalRow = (row) => row?.querySelector?.(".gradeInput");
+  const neighbour = [rowToRemove.nextElementSibling, rowToRemove.previousElementSibling].find(isEvalRow);
   rowToRemove.replaceWith(place);
   calculateFinalGrade({ target: table });
+  if (fromKeyboard) {
+    (neighbour?.querySelector("input") || wrapper?.querySelector(".addLastRow"))?.focus();
+  }
 
   showUndoToast("Row removed", () => {
     // The sheet itself may have gone since (its course removed, or the page
