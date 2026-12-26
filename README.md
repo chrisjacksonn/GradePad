@@ -55,6 +55,11 @@ US, and for the Australian, Indian and Nigerian scales. Each course is converted
 its own and then weighted by units, the way a registrar does it, and the letter and
 grade points are written beside each course mark.
 
+**What you need on the final.** Type the mark you want to finish a course with in its
+Goal blank. GradePad writes what that takes on the work still to come, pencils the
+figure into each empty mark, and says so plainly when the goal is already secured or
+out of reach.
+
 **Syllabi become tables.** An LLM pulls out the course code, assignments, dates and
 weights. Its output is written to inputs as values, never as markup, and a local
 parser takes over if the call fails.
@@ -76,8 +81,10 @@ own pages add.
 | `jsScripts/db.js` | Storage. Firestore for signed-in users, `localStorage` for guests, behind one serialized read-modify-write queue |
 | `jsScripts/grading.js` | Weighted marks, lost points, unit-weighted average. Pure, no DOM |
 | `jsScripts/gpaScales.js` | The grading scales and the conversion from a mark to grade points. Pure, no DOM |
+| `jsScripts/target.js` | What a goal takes on the work still to come, and which case applies. Pure, no DOM |
 | `jsScripts/ordering.js` | Evaluation ordering and renumbering. Pure, no DOM |
 | `jsScripts/gradeCalc.js` | Reads the table into `grading.js` and writes the result back |
+| `jsScripts/goal.js` | Writes a course's goal onto its sheet: the note, and the pencilled marks |
 | `jsScripts/tableOps.js` | Builds course tables and wires them to storage |
 | `jsScripts/modal.js` | Syllabus dialog and parsing, AI and local |
 | `jsScripts/settings.js` | The student's settings: the chosen GPA scale, read from and written to storage |
@@ -125,8 +132,8 @@ One document per user, at `users/{uid}` in Firestore or under `gradepad_data` in
 | `npm run preview` | Serve the built output |
 | `npm test` | Unit tests, Node's built-in runner, no test dependencies |
 
-Tests cover `grading.js`, `gpaScales.js` and `ordering.js`. Anything touching the page
-still needs checking in a browser.
+Tests cover `grading.js`, `gpaScales.js`, `target.js` and `ordering.js`. Anything
+touching the page still needs checking in a browser.
 
 Firestore access is restricted to each user's own document. Those rules live in
 [`firestore.rules`](firestore.rules) so they are reviewable next to the code, and ship
