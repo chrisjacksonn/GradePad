@@ -693,8 +693,8 @@
   }
 }
 
-/* The one reveal on the page: the scroll draws the pen marks and then fills in
-   the table, and scrolling back up undoes it. landingSections.js adds is-armed
+/* The one reveal on the page: the scroll draws the pen marks and fills in the
+   table to match, and scrolling back up undoes it. landingSections.js adds is-armed
    and sets --p on each piece, how much of it is there from 0 to 1. Without the
    script, or with reduced motion, everything is simply there. */
 .syllabus__figure.is-armed .outline .pen {
@@ -710,12 +710,12 @@
   clip-path: inset(-20% -10% -20% calc(110% - 120% * var(--p, 1)));
 }
 
-.syllabus__figure.is-armed :is(.titleblock__value, .syllabus__table tbody tr, .syllabus__sum) {
+.syllabus__figure.is-armed :is(.titleblock__value, .syllabus__table tbody :is(th, td), .syllabus__sum) {
   opacity: var(--p, 1);
 }
 
 @media print {
-  .syllabus__figure.is-armed :is(.pen, .titleblock__value, tbody tr, .syllabus__sum) {
+  .syllabus__figure.is-armed :is(.pen, .titleblock__value, tbody :is(th, td), .syllabus__sum) {
     --p: 1 !important;
   }
 }

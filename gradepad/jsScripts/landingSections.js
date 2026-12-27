@@ -296,7 +296,7 @@ function linkOutlineToTable(root) {
   }
 }
 
-// How many pieces are on the go at once as the reveal moves along.
+// How many steps are on the go at once as the reveal moves along.
 const REVEAL_OVERLAP = 1.6;
 
 // Milliseconds the reveal trails the scroll by, so that the notches of a mouse
@@ -306,12 +306,13 @@ const REVEAL_TRAIL = 70;
 const clamp01 = (n) => Math.min(1, Math.max(0, n));
 
 // How far through its reveal a box is, 0 to 1, from where it sits on the
-// screen: it starts as its top comes up from the foot, and is done once it is
-// about centred, or its top is near the top of the screen if it is a tall one.
-function revealProgress(box) {
+// screen: it starts as its top passes `start`, in pixels down, and is done once
+// it is about centred, or its top is near the top of the screen if it is a
+// tall one.
+function revealProgress(box, start) {
   const screen = document.documentElement.clientHeight;
-  const from = screen * 0.85;
   const to = Math.max(screen * 0.55 - box.height / 2, screen * 0.12);
+  const from = Math.max(start, to + 100);
 
   // A page already that far down with nothing scrolled has it finished.
   const topAtRest = box.top + window.scrollY;
@@ -319,10 +320,10 @@ function revealProgress(box) {
   return clamp01((Math.min(from, topAtRest) - box.top) / (Math.min(from, topAtRest) - to));
 }
 
-// The scroll draws the outline's pen marks and then fills in the table, a
-// piece at a time: stop and it stops, scroll back up and it is undone. Read
-// past, it stays finished. A reader who asked for less motion just gets the
-// finished figure.
+// The scroll marks up the outline, and each thing goes into the table as it is
+// marked: stop and it stops, scroll back up and it is undone. Read past, it
+// stays finished. A reader who asked for less motion just gets the finished
+// figure.
 function revealOnScroll(root) {
   const outline = root.querySelector('.outline');
   const result = root.querySelector('.syllabus__result');
@@ -330,40 +331,72 @@ function revealOnScroll(root) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const marks = [...outline.querySelectorAll('.pen')];
-  const table = [
-    ...root.querySelectorAll('.syllabus__arrow'),
-    ...result.querySelectorAll('.titleblock__value'),
-    ...result.querySelectorAll('.syllabus__table tbody tr'),
-    ...result.querySelectorAll('.syllabus__sum'),
+  const [course, topic] = result.querySelectorAll('.titleblock__value');
+  const rows = [...result.querySelectorAll('tbody tr')].map((row) => {
+    const [name, due, weight] = row.children;
+    return { ref: row.dataset.ref, name, due, weight };
+  });
+  const arrow = result.querySelector('.syllabus__arrow');
+  const sum = result.querySelector('.syllabus__sum');
+
+  // What a pen mark puts in the table. data-ref on the words it marks says
+  // which rows they are about, and data-fills which cells they fill.
+  const filledBy = (mark) => {
+    const { ref, fills } = mark.parentElement.dataset;
+    if (!fills) return [];
+    if (fills === 'course') return [course];
+    if (fills === 'topic') return [topic];
+    return rows
+      .filter((row) => ref.split(' ').includes(row.ref))
+      .flatMap((row) => fills.split(' ').map((cell) => row[cell]));
+  };
+
+  // Each step is the pieces that come in together. Side by side, a mark and
+  // what it fills are one step, with the arrow across once the title is done.
+  const together = marks.map((mark) => [mark, ...filledBy(mark)]);
+  together.splice(2, 0, [arrow]);
+  together.push([sum]);
+
+  // Stacked, as on a phone, the table is still off the screen while the marks
+  // go on, so each has its own run, and the table fills in by rows.
+  const marksAlone = marks.map((mark) => [mark]);
+  const tableAlone = [
+    [arrow],
+    [course],
+    [topic],
+    ...rows.map(({ name, due, weight }) => [name, due, weight]),
+    [sum],
   ];
 
-  const draw = (pieces, progress) => {
-    const along = progress * (pieces.length - 1 + REVEAL_OVERLAP);
-    pieces.forEach((piece, i) => {
-      piece.style.setProperty('--p', clamp01((along - i) / REVEAL_OVERLAP).toFixed(3));
+  const draw = (steps, progress) => {
+    const along = progress * (steps.length - 1 + REVEAL_OVERLAP);
+    steps.forEach((pieces, i) => {
+      const there = clamp01((along - i) / REVEAL_OVERLAP).toFixed(3);
+      pieces.forEach((piece) => piece.style.setProperty('--p', there));
     });
   };
 
-  // Side by side, the two are one run, marks first. Stacked, as on a phone,
-  // the table is still off the screen while the marks go on, so each has its
-  // own run from its own place.
+  // Side by side it starts a little later, with a good 290 pixels showing, so
+  // that what a mark fills is up on the screen by the time it is marked.
   let stacked = false;
   const wanted = () => {
+    const screen = document.documentElement.clientHeight;
     const paper = outline.getBoundingClientRect();
     const sheet = result.getBoundingClientRect();
     stacked = sheet.top >= paper.bottom;
-    if (stacked) return [revealProgress(paper), revealProgress(sheet)];
-    const whole = revealProgress(root.getBoundingClientRect());
+    if (stacked) return [paper, sheet].map((box) => revealProgress(box, screen * 0.85));
+    const start = Math.min(screen * 0.72, screen - 290);
+    const whole = revealProgress(root.getBoundingClientRect(), start);
     return [whole, whole];
   };
 
   let shown = wanted();
   const render = () => {
     if (stacked) {
-      draw(marks, shown[0]);
-      draw(table, shown[1]);
+      draw(marksAlone, shown[0]);
+      draw(tableAlone, shown[1]);
     } else {
-      draw([...marks, ...table], shown[0]);
+      draw(together, shown[0]);
     }
   };
   render();
