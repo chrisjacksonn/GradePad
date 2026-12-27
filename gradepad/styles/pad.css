@@ -274,7 +274,7 @@ html:not([data-auth="in"]) .signed-in-only {
   margin-bottom: 18px;
 }
 
-/* The way out of each page: a rule, a heading and the button. */
+/* The way out of the home page: a rule, a heading and the button. */
 .closing {
   padding-top: 0;
 }
