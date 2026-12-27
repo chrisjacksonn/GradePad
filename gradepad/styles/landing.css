@@ -693,67 +693,30 @@
   }
 }
 
-/* The one reveal on the page: as the outline scrolls into view the pen marks
-   go on, then the table fills in, and as it scrolls away they go in reverse.
-   landingSections.js adds is-armed, so without the script, or with reduced
-   motion, everything is simply there. --i is each piece's place in the order,
-   and --back its place in the order they go. */
+/* The one reveal on the page: the scroll draws the pen marks and then fills in
+   the table, and scrolling back up undoes it. landingSections.js adds is-armed
+   and sets --p on each piece, how much of it is there from 0 to 1. Without the
+   script, or with reduced motion, everything is simply there. */
 .syllabus__figure.is-armed .outline .pen {
-  clip-path: inset(-60% 104% -60% -4%);
+  clip-path: inset(-60% calc(104% - 108% * var(--p, 1)) -60% -4%);
 }
 
 .syllabus__figure.is-armed .outline .pen--bracket {
-  clip-path: inset(-2% -80% 102% -80%);
+  clip-path: inset(-2% -80% calc(102% - 104% * var(--p, 1)) -80%);
 }
 
 /* The arrow is drawn from its tail, which is on its right before the flip. */
 .syllabus__figure.is-armed .syllabus__arrow {
-  clip-path: inset(-20% -10% -20% 110%);
+  clip-path: inset(-20% -10% -20% calc(110% - 120% * var(--p, 1)));
 }
 
-.syllabus__figure.is-armed .syllabus__result .titleblock__value,
-.syllabus__figure.is-armed .syllabus__table tbody tr,
-.syllabus__figure.is-armed .syllabus__sum {
-  opacity: 0;
-}
-
-.syllabus__figure.is-armed.is-revealed .outline .pen {
-  clip-path: inset(-60% -4% -60% -4%);
-}
-
-.syllabus__figure.is-armed.is-revealed .outline .pen--bracket {
-  clip-path: inset(-2% -80% -2% -80%);
-}
-
-.syllabus__figure.is-armed.is-revealed .syllabus__arrow {
-  clip-path: inset(-20% -10% -20% -10%);
-}
-
-.syllabus__figure.is-armed.is-revealed .syllabus__result .titleblock__value,
-.syllabus__figure.is-armed.is-revealed .syllabus__table tbody tr,
-.syllabus__figure.is-armed.is-revealed .syllabus__sum {
-  opacity: 1;
-}
-
-.syllabus__figure.is-moving :is(.outline .pen, .syllabus__arrow, .titleblock__value, tbody tr, .syllabus__sum) {
-  transition:
-    clip-path 0.3s ease-out calc(var(--back, 0) * 30ms),
-    opacity 0.3s ease-out calc(var(--back, 0) * 30ms);
-}
-
-.syllabus__figure.is-moving.is-revealed :is(.outline .pen, .syllabus__arrow, .titleblock__value, tbody tr, .syllabus__sum) {
-  transition-delay: calc(var(--i, 0) * 45ms);
+.syllabus__figure.is-armed :is(.titleblock__value, .syllabus__table tbody tr, .syllabus__sum) {
+  opacity: var(--p, 1);
 }
 
 @media print {
-  .syllabus__figure.is-armed .pen {
-    clip-path: none;
-  }
-
-  .syllabus__figure.is-armed .syllabus__result .titleblock__value,
-  .syllabus__figure.is-armed .syllabus__table tbody tr,
-  .syllabus__figure.is-armed .syllabus__sum {
-    opacity: 1;
+  .syllabus__figure.is-armed :is(.pen, .titleblock__value, tbody tr, .syllabus__sum) {
+    --p: 1 !important;
   }
 }
 

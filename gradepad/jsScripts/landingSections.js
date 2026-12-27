@@ -296,58 +296,101 @@ function linkOutlineToTable(root) {
   }
 }
 
-// As the outline scrolls into view the pen marks go on, then the table fills
-// in, and as it scrolls away they go again in reverse, every time. A reader who
-// asked for less motion just gets the finished figure.
+// How many pieces are on the go at once as the reveal moves along.
+const REVEAL_OVERLAP = 1.6;
+
+// Milliseconds the reveal trails the scroll by, so that the notches of a mouse
+// wheel run together. Short enough that a trackpad does not feel it.
+const REVEAL_TRAIL = 70;
+
+const clamp01 = (n) => Math.min(1, Math.max(0, n));
+
+// How far through its reveal a box is, 0 to 1, from where it sits on the
+// screen: it starts as its top comes up from the foot, and is done once it is
+// about centred, or its top is near the top of the screen if it is a tall one.
+function revealProgress(box) {
+  const screen = document.documentElement.clientHeight;
+  const from = screen * 0.85;
+  const to = Math.max(screen * 0.55 - box.height / 2, screen * 0.12);
+
+  // A page already that far down with nothing scrolled has it finished.
+  const topAtRest = box.top + window.scrollY;
+  if (topAtRest <= to) return 1;
+  return clamp01((Math.min(from, topAtRest) - box.top) / (Math.min(from, topAtRest) - to));
+}
+
+// The scroll draws the outline's pen marks and then fills in the table, a
+// piece at a time: stop and it stops, scroll back up and it is undone. Read
+// past, it stays finished. A reader who asked for less motion just gets the
+// finished figure.
 function revealOnScroll(root) {
   const outline = root.querySelector('.outline');
-  if (!outline) return;
+  const result = root.querySelector('.syllabus__result');
+  if (!outline || !result) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const pieces = [
-    ...outline.querySelectorAll('.pen'),
+  const marks = [...outline.querySelectorAll('.pen')];
+  const table = [
     ...root.querySelectorAll('.syllabus__arrow'),
-    ...root.querySelectorAll('.syllabus__result .titleblock__value'),
-    ...root.querySelectorAll('.syllabus__table tbody tr'),
-    ...root.querySelectorAll('.syllabus__sum'),
+    ...result.querySelectorAll('.titleblock__value'),
+    ...result.querySelectorAll('.syllabus__table tbody tr'),
+    ...result.querySelectorAll('.syllabus__sum'),
   ];
-  pieces.forEach((piece, i) => {
-    piece.style.setProperty('--i', i);
-    piece.style.setProperty('--back', pieces.length - 1 - i);
-  });
 
-  // It goes on once a good part of the outline is up from the foot of the
-  // screen, and off again a little lower down, so resting at the line does not
-  // set it flickering. Read past, it stays until the whole figure has left the
-  // top, since the table is still being read by then.
-  const shouldShow = (shown) => {
+  const draw = (pieces, progress) => {
+    const along = progress * (pieces.length - 1 + REVEAL_OVERLAP);
+    pieces.forEach((piece, i) => {
+      piece.style.setProperty('--p', clamp01((along - i) / REVEAL_OVERLAP).toFixed(3));
+    });
+  };
+
+  // Side by side, the two are one run, marks first. Stacked, as on a phone,
+  // the table is still off the screen while the marks go on, so each has its
+  // own run from its own place.
+  let stacked = false;
+  const wanted = () => {
     const paper = outline.getBoundingClientRect();
-    const figure = root.getBoundingClientRect();
-    const line = window.innerHeight - paper.height * (shown ? 0.15 : 0.35);
-    return paper.top < line && figure.bottom > (shown ? 0 : window.innerHeight * 0.15);
+    const sheet = result.getBoundingClientRect();
+    stacked = sheet.top >= paper.bottom;
+    if (stacked) return [revealProgress(paper), revealProgress(sheet)];
+    const whole = revealProgress(root.getBoundingClientRect());
+    return [whole, whole];
   };
 
-  let shown = shouldShow(false);
+  let shown = wanted();
+  const render = () => {
+    if (stacked) {
+      draw(marks, shown[0]);
+      draw(table, shown[1]);
+    } else {
+      draw([...marks, ...table], shown[0]);
+    }
+  };
+  render();
   root.classList.add('is-armed');
-  root.classList.toggle('is-revealed', shown);
 
-  let queued = false;
-  const update = () => {
-    queued = false;
-    const next = shouldShow(shown);
-    if (next === shown) return;
-    shown = next;
-    // Only from here on do the pieces move: the first state is just there.
-    root.classList.add('is-moving');
-    root.classList.toggle('is-revealed', shown);
+  let last = null; // when the last frame was, while it is catching up
+  const step = (now) => {
+    const target = wanted();
+    const pull = 1 - Math.exp(-Math.max(0, now - last) / REVEAL_TRAIL);
+    shown = shown.map((value, i) => {
+      const gap = target[i] - value;
+      return Math.abs(gap) < 0.001 ? target[i] : value + gap * pull;
+    });
+    render();
+
+    const there = shown.every((value, i) => value === target[i]);
+    last = there ? null : now;
+    if (!there) window.requestAnimationFrame(step);
   };
-  const queue = () => {
-    if (queued) return;
-    queued = true;
-    window.requestAnimationFrame(update);
+  const follow = () => {
+    if (last !== null) return;
+    last = performance.now();
+    window.requestAnimationFrame(step);
   };
-  window.addEventListener('scroll', queue, { passive: true });
-  window.addEventListener('resize', queue);
+  window.addEventListener('scroll', follow, { passive: true });
+  window.addEventListener('resize', follow);
+  window.addEventListener('load', follow);
 }
 
 function setupSyllabus(root) {
