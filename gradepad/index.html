@@ -82,11 +82,11 @@
                         <dl class="given">
                             <div class="given__row">
                                 <dt class="label">Given</dt>
-                                <dd>The marks you have so far and the weights from your syllabus.</dd>
+                                <dd>Your marks so far, the weights from your syllabus, and the mark you want to finish with.</dd>
                             </div>
                             <div class="given__row">
                                 <dt class="label">Find</dt>
-                                <dd>Your mark in each course right now, and what that is doing to your average.</dd>
+                                <dd>Your mark right now, and what you need on the final.</dd>
                             </div>
                         </dl>
                         <a class="btn btn--ink" href="/gradepad/grades.html">Open the gradebook <span class="btn__arrow" aria-hidden="true">&rarr;</span></a>
@@ -116,7 +116,7 @@
                             </div>
 
                             <table class="ledger demo">
-                                <caption class="visually-hidden">An example course. Change a mark or a weight and the current mark updates.</caption>
+                                <caption class="visually-hidden">An example course. Change a mark, a weight or the goal and the rest updates. The mark still needed is pencilled in.</caption>
                                 <thead>
                                     <tr>
                                         <th scope="col">Evaluation</th>
@@ -151,7 +151,7 @@
                                     <tr data-row>
                                         <th scope="row">Final exam</th>
                                         <td class="demo__due">Dec 11</td>
-                                        <td class="num"><input class="entry demo__input" type="text" inputmode="decimal" autocomplete="off" maxlength="5" value="" data-mark aria-label="Mark for Final exam, as a percent"></td>
+                                        <td class="num"><input class="entry demo__input" type="text" inputmode="decimal" autocomplete="off" maxlength="5" value="" placeholder="90.6" data-mark aria-label="Mark for Final exam, as a percent"></td>
                                         <td class="num"><input class="entry demo__input" type="text" inputmode="decimal" autocomplete="off" maxlength="5" value="50" data-weight aria-label="Weight of Final exam, as a percent"></td>
                                         <td class="num"><output class="hand red demo__lost" data-lost></output></td>
                                     </tr>
@@ -169,72 +169,6 @@
                                     </tr>
                                 </tfoot>
                             </table>
-                        </div>
-
-                        <div class="working">
-                            <p class="label">Working</p>
-                            <p class="hand working__line" data-working>(91&nbsp;&times;&nbsp;10 + 84&nbsp;&times;&nbsp;15 + 72&nbsp;&times;&nbsp;25) &divide;&nbsp;50&nbsp;=&nbsp;79.4%</p>
-                            <button class="working__reset" type="button" data-reset hidden>Reset the example</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- A goal goes in, the mark still needed comes out. -->
-        <section class="section goal" id="goal">
-            <div class="wrap">
-                <div class="split">
-                    <div class="section__head">
-                        <h2 class="title">What you need on the final</h2>
-                        <p class="lede">For any course, write the mark you want to finish with. GradePad works out what you need on the work that is left and pencils it into the empty marks.</p>
-                    </div>
-
-                    <div class="goal__figure" data-goal>
-                        <div class="ledger-frame">
-                            <div class="titleblock">
-                                <div class="titleblock__cell">
-                                    <span class="label">Course</span>
-                                    <span class="titleblock__value">PHYS 122</span>
-                                </div>
-                                <div class="titleblock__cell titleblock__cell--grow">
-                                    <span class="label">Topic</span>
-                                    <span class="titleblock__value">Electricity and Magnetism</span>
-                                </div>
-                            </div>
-
-                            <table class="ledger goal__table">
-                                <caption class="visually-hidden">The example course from the top of this page, with a goal. The mark still needed is pencilled in.</caption>
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Evaluation</th>
-                                        <th scope="col" class="num">Mark</th>
-                                        <th scope="col" class="num">Weight</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr data-goal-row>
-                                        <th scope="row">Assignments</th>
-                                        <td class="num entry"><span data-mark>91</span></td>
-                                        <td class="num entry" data-weight>10</td>
-                                    </tr>
-                                    <tr data-goal-row>
-                                        <th scope="row">Labs</th>
-                                        <td class="num entry"><span data-mark>84</span></td>
-                                        <td class="num entry" data-weight>15</td>
-                                    </tr>
-                                    <tr data-goal-row>
-                                        <th scope="row">Midterm</th>
-                                        <td class="num entry"><span data-mark>72</span></td>
-                                        <td class="num entry" data-weight>25</td>
-                                    </tr>
-                                    <tr data-goal-row>
-                                        <th scope="row">Final exam</th>
-                                        <td class="num entry" data-pencilled><span class="visually-hidden">Pencilled in: </span><span data-mark>90.6</span></td>
-                                        <td class="num entry" data-weight>50</td>
-                                    </tr>
-                                </tbody>
-                            </table>
 
                             <div class="goal__foot">
                                 <label class="goal__entry">
@@ -247,9 +181,9 @@
 
                         <div class="working">
                             <p class="label">Working</p>
-                            <p class="hand working__line" data-goal-working>(85&nbsp;&times;&nbsp;100 &minus;&nbsp;91&nbsp;&times;&nbsp;10 &minus;&nbsp;84&nbsp;&times;&nbsp;15 &minus;&nbsp;72&nbsp;&times;&nbsp;25) &divide;&nbsp;50&nbsp;=&nbsp;90.6%</p>
+                            <p class="hand working__line" data-working>(91&nbsp;&times;&nbsp;10 + 84&nbsp;&times;&nbsp;15 + 72&nbsp;&times;&nbsp;25) &divide;&nbsp;50&nbsp;=&nbsp;79.4%</p>
+                            <button class="working__reset" type="button" data-reset hidden>Reset the example</button>
                         </div>
-                        <p class="small goal__caption">Try changing the goal.</p>
                     </div>
                 </div>
             </div>

@@ -101,7 +101,7 @@ Every page shares one look, an engineering computation pad, set out in
 | `jsScripts/confirmDialog.js` | The question asked before something is thrown away, or before signing out |
 | `jsScripts/dragDrop.js` | Row reordering, pointer events so it works on touch |
 | `jsScripts/siteHeader.js` | Sign-in header shared by the content pages |
-| `jsScripts/landing.js` | The live example table on the home page, run on `grading.js` |
+| `jsScripts/landing.js` | The live example table on the home page, goal included, run on `grading.js` and `target.js` |
 | `jsScripts/landingSections.js` | The home page sections under it: the syllabus reveal and the term average |
 | `jsScripts/utils.js` | Folding, undo notices, the save stamp and saving as you type |
 
