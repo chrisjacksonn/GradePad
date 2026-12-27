@@ -220,14 +220,6 @@
   outline-offset: 0;
 }
 
-/* The mark still needed, pencilled into the empty blank. Graphite, for a figure
-   the pad has worked out and you have not earned yet. Keep it the same as
-   --pencil in styles.css, where the gradebook pencils the same figure in. */
-.demo__input::placeholder {
-  color: #5f6c63;
-  opacity: 1;
-}
-
 /* The foot of the sheet: the blank for the goal and, beside it, what the goal
    takes. Ruled off like the answer row above it. */
 .goal__foot {
@@ -408,7 +400,7 @@
   }
 }
 
-/* Phones: room in the blank for a mark with a decimal, such as 90.6. */
+/* Phones: room in the blank for a mark with a decimal, such as 87.5. */
 @media (max-width: 560px) {
   .demo__input {
     padding-inline: 1px;

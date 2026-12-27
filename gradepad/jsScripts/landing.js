@@ -118,9 +118,8 @@ function setupDemo(root) {
   const initial = rows.map(({ mark, weight }) => [mark.value, weight.value]);
   const initialGoal = goal.value;
 
-  // What the goal takes on the work still to come: the note beside it, and the
-  // figure pencilled into each empty mark that carries a weight. That is the
-  // blank's placeholder, so a real mark takes its place as soon as it is typed.
+  // What the goal takes on the work still to come, in the note beside it. The
+  // empty marks stay empty here: only the gradebook pencils the figure in.
   const renderGoal = () => {
     const reading = readGoal(goal.value);
     const target = courseTarget(
@@ -130,10 +129,6 @@ function setupDemo(root) {
       })),
       reading.value,
     );
-    for (const { mark, weight } of rows) {
-      const counts = target.needed !== null && parseNumber(weight.value) > 0;
-      mark.placeholder = counts ? neededFigure(target.needed) : '';
-    }
     if (reading.problem) goal.setAttribute('aria-invalid', 'true');
     else goal.removeAttribute('aria-invalid');
     writeNote(note, reading.problem ? [NOT_A_GOAL] : goalNote(target));
