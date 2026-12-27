@@ -467,7 +467,7 @@ export function createNewTable(evaluations = []) {
                   </select>
                 </label>
                 <div class="titleCell titleCell--tools">
-                  <button class="fullScreen" type="button"><span class="when-open">Fold</span><span class="when-folded">Unfold</span></button>
+                  <button class="fullScreen" type="button"><span class="when-open">Collapse</span><span class="when-folded">Expand</span></button>
                   <button class="deleteButton" type="button" aria-label="Remove this course">Remove</button>
                 </div>
               </div>

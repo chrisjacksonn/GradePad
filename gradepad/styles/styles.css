@@ -409,7 +409,7 @@ body.gradebook {
   box-shadow: none;
 }
 
-/* Fold and Remove, as words in the pad's own printed style. */
+/* Collapse and Remove, as words in the pad's own printed style. */
 .titleCell--tools {
   flex: none;
   justify-items: start;
@@ -436,8 +436,8 @@ body.gradebook {
 }
 
 /* The words are 14px tall, which is little to aim at with a finger. Each one
-   answers to the space round it as well: half the title block for Fold and
-   for Remove, and the full height of the foot or the dialog's head for the
+   answers to the space round it as well: half the title block for Collapse
+   and for Remove, and the full height of the foot or the dialog's head for the
    rest. Nothing moves; only the area that takes a tap grows. */
 .titleCell--tools button,
 .sheetFoot button,
@@ -473,13 +473,25 @@ body.gradebook {
   color: var(--red);
 }
 
+/* Collapse and Expand share one place, as wide as the longer word, so the title
+   block does not shift when one takes over from the other. */
+.titleCell--tools .fullScreen {
+  display: inline-grid;
+  justify-items: start;
+}
+
+.when-open,
+.when-folded {
+  grid-area: 1 / 1;
+}
+
 .when-folded,
 table.collapsed .when-open {
-  display: none;
+  visibility: hidden;
 }
 
 table.collapsed .when-folded {
-  display: inline;
+  visibility: visible;
 }
 
 /* Column heads, printed like the pad's own labels. Two squares. */
@@ -1292,7 +1304,7 @@ table.collapsed tr:not(:first-child):not(#finalGradeRow),
   color: var(--ink-soft);
 }
 
-/* Quiet printed words, as Fold and Remove are on a course. */
+/* Quiet printed words, as Collapse and Remove are on a course. */
 .scale-word {
   padding: 7px 0;
   background: none;

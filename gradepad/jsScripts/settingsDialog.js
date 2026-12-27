@@ -54,8 +54,8 @@ function penBox() {
   return box;
 }
 
-// Something to do to the chosen scale, as one printed word, like Fold and
-// Remove on a course. `meaning` spells the word out in full, for a screen
+// Something to do to the chosen scale, as one printed word, like Collapse
+// and Remove on a course. `meaning` spells the word out in full, for a screen
 // reader and for a pointer resting on it.
 function wordButton(text, action, meaning) {
   const button = element('button', 'scale-word', text);
